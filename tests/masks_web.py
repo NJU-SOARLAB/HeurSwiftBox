@@ -21,7 +21,9 @@ def download(page, selector, folder):
 
 
 def ready(page):
-    page.wait_for_function("()=>state.ready && !state.busy && !maskEditor.pending")
+    page.wait_for_function(
+        "()=>!document.getElementById('error').hidden || (state.ready && !state.busy && !maskEditor.pending)"
+    )
     assert not page.locator("#error").is_visible(), page.locator(
         "#message"
     ).text_content()
@@ -78,6 +80,11 @@ def run(path, folder):
             page.goto(path.resolve().as_uri() + "?task=segment")
             ready(page)
             assert page.locator("#maskTask").get_attribute("aria-pressed") == "true"
+            assert (
+                page.locator("#benchLink")
+                .get_attribute("href")
+                .endswith("?task=mask&a=max")
+            )
             assert page.locator("#maskPick option").count() >= 2
             assert page.locator("#maskBadge").inner_text() == "+999 B"
             assert page.evaluate(

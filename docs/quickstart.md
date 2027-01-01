@@ -2,6 +2,8 @@
 
 SwiftBox finds everyday objects in photos or video on the CPU. The browser downloads its detector once and processes pixels locally. The default model covers 20 PASCAL VOC labels. The 80-class COCO model is experimental.
 
+[Compare 27 programs](https://www.soar-lab.org/swiftbox/benchmarks/) across 32 evaluation groups. Choose a task, inspect per-class scores and change the operating threshold. The file budget can use raw binaries, gzip or source with parameters. The page includes ten small neural configurations, paired AP50 intervals on VOC, COCO and COCO-ReM, single-core CPU timings and desktop Chrome measurements. The camera app loads no neural networks. [Data and reproduction instructions](../benchmarks/README.md)
+
 | Try a model | Source with parameters | Browser engine with parameters | VOC 2007 test mAP@50 | COCO shared AP50 |
 | --- | ---: | ---: | ---: | ---: |
 | [Duo with masks](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) | 8,913 B C | 9,730 B | 24.22% | 8.46% |

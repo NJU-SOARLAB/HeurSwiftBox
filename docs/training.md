@@ -2,6 +2,8 @@
 
 以下命令都从 SwiftBox 项目根目录运行。仅试用网页或命令行时不需要数据集、训练库或 CUDA。
 
+检测与分割程序的训练见下文。[跨数据集评测说明](../benchmarks/README.md)另列 27 款程序的下载校验、量化、逐类评测和计时命令。对照神经网络由独立的评测脚本运行，不参与 HeurSwiftBox 的拟合或网页推理。
+
 ## 实验环境
 
 参考构建使用 Linux x86-64、GCC 13.3、CMake 3.28、Python 3.12、NumPy 2.2.6、SciPy 1.18.1、OpenCV 5.1.0、pybind11 3.1、pycocotools 2.0.11、Wasmtime 51.0、Node.js 24.22 和 Playwright 1.66。使用 CuPy 13.6 加速离线矩阵运算，推理只用 CPU。训练代码依赖 Linux 的编译工具、OpenMP 与多进程 fork。

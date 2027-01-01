@@ -188,6 +188,55 @@ def scores_for_masks(models, mask):
     return [f"{row['mean_iou']:.2%}" for row in prompt]
 
 
+def add_benchmark_summaries(models, mask_wasm):
+    """Reuse only a few verified figures. Never bundle the full report with the camera."""
+    path = ROOT / "reports/benchmarks/results.json"
+    if not path.is_file():
+        return
+    report = json.loads(path.read_bytes())
+    if report["partial"]:
+        return
+    shared_mask = (
+        hashlib.sha256(mask_wasm).hexdigest() == report["mask_program"]["sha256"]
+    )
+    selected = {
+        (row["model"], row["task"], row["split"]): row
+        for row in report["rows"]
+        if row["view"] == "common" and row["split"] in ("voc07", "coco")
+    }
+    for name, model in models.items():
+        key = "max" if name == "swiftbox" else name
+        if key not in report["models"]:
+            continue
+        if name == "duo":
+            compiled = (ROOT / "mask/release/duomask.wasm").read_bytes()
+        elif model.get("compact"):
+            compiled = (ROOT / f"mini/release/{name}.wasm").read_bytes()
+        else:
+            tag = "swiftbox80" if name == "coco80" else "swiftbox"
+            compiled = (ROOT / f"models/{name}.sbx").read_bytes() + (
+                ROOT / f"build/{tag}.wasm"
+            ).read_bytes()
+        sha = hashlib.sha256(compiled).hexdigest()
+        if report["models"][key]["hash"] != sha:
+            continue
+
+        def metrics(task, split):
+            row = selected[key, task, split]
+            assert row["program"] == sha and row["scope"] == 20
+            return row["metrics"]
+
+        results = metrics("box", "coco")
+        model["webShared"] = f"AP50 {results['AP50']:.2%} · AP50:95 {results['AP']:.2%}"
+        if name in ("nano", "pocket"):
+            score = metrics("box", "voc07")["AP50"]
+            model["web"] = f"VOC 2007 test · mAP@50 (11 pt) {score:.2%}"
+        if shared_mask or key == "duo":
+            model["maskAP"] = [
+                f"{metrics('mask', split)['AP50']:.2%}" for split in ("voc07", "coco")
+            ]
+
+
 def build(path, variants, site=False):
     if site:
         path.mkdir(parents=True, exist_ok=True)
@@ -369,6 +418,7 @@ def build(path, variants, site=False):
         promptIoU=scores_for_masks(models, mask_wasm),
         voc=VOC,
     )
+    add_benchmark_summaries(models, mask_wasm)
     cfg = dict(
         remote=site,
         kernels=kernels,
@@ -433,3 +483,8 @@ if __name__ == "__main__":
     build(args.output, variants)
     if args.site:
         build(args.site, variants, True)
+        # Keep the report and its downloads outside the camera's request path.
+        # Use a sibling module explicitly to work with Python's isolated mode.
+        import runpy
+
+        runpy.run_path(str(ROOT / "web/benchmarks.py"))["build"](site=args.site)

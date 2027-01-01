@@ -41,6 +41,7 @@ const waitFor=(ready)=>new Promise((resolve,reject)=>{
   assert(state.mode===3&&state.rasters.length===18&&state.rasters.flat().every(x=>x>=320),'quality by default');
   assert(document.querySelector('[data-mode="3"]').getAttribute('aria-pressed')==='true','quality highlighted');
   assert(state.cut===.40,'standard threshold');
+  assert(byId('benchLink').href.endsWith('/swiftbox/benchmarks/?task=box&a=max'),'default benchmark');
   const shared=variants.swiftbox.webShared||variants.swiftbox.shared;
   if(shared)assert(!byId('sharedScore').hidden&&byId('sharedScore').textContent.includes(shared),'shared COCO categories');
   if(variants.swiftbox.curve){
@@ -90,6 +91,9 @@ const waitFor=(ready)=>new Promise((resolve,reject)=>{
   for(const [id,m] of Object.entries(variants)) {
     variant.value=id;variant.dispatchEvent(new Event('change'));
     await waitFor(()=>modelName===id && !variant.disabled &&state.ready&&!state.busy);
+    const link=new URL(byId('benchLink').href);
+    assert(link.searchParams.get('a')===(id==='swiftbox'?'max':id),'benchmark model '+id);
+    assert(link.searchParams.get('task')==='box','benchmark task '+id);
     const emphasized=document.querySelectorAll('#footprint .major strong');
     assert(emphasized.length===1&&emphasized[0].id===(m.compact&&!m.x64?'sourceSize':'modelSize'),'primary size for '+id);
     assert(parseFloat(getComputedStyle(emphasized[0]).fontSize)>parseFloat(getComputedStyle(byId('engineSize')).fontSize),'size hierarchy');
@@ -243,6 +247,9 @@ with tempfile.TemporaryDirectory() as d:
         print("PASS 320 px model table, file sizes and one-click switching")
         page.locator("#quick").click()
         wait_for("modelName==='s10'&&state.ready&&!state.busy")
+        assert (
+            page.locator("#benchLink").get_attribute("href").endswith("?task=box&a=s10")
+        )
         assert page.evaluate(
             "engine.codeBytes===variants.s10.wbytes && engine.paramBytes===0 && variants.s10.cbytes<=10000 && variants.s10.wbytes<=10000"
         )

@@ -43,6 +43,20 @@ def check(portable=False):
     assert deployed["initial_simd_bytes"] == sum(
         assets[x]["bytes"] for x in deployed["initial_simd_files"]
     )
+    for filename in ("index.html", "summary.csv", "classes.csv", "results.json"):
+        key = "benchmarks/" + filename
+        assert digest("reports/" + key) == assets[key]["sha256"], key
+        assert key not in deployed["initial_simd_files"]
+    assert not any(
+        path.endswith((".onnx", ".param")) or "ort-wasm" in path for path in assets
+    )
+    compare = load("benchmarks/results.json")
+    assert not compare["partial"] and len(compare["rows"]) == 1253
+    assert (
+        compare["models"]["duo"]["mask_cost"]["bytes"]
+        == table["segmentation"]["duomask"]["wasm_with_parameters"]
+    )
+    assert "benchmarks/HeurSwiftBox-Benchmarks.zip" in assets
     for path in [
         *ROOT.glob("mini/release/*.c"),
         *ROOT.glob("mini/release/*.wasm"),

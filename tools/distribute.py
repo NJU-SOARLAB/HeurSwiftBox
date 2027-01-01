@@ -15,6 +15,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "web"))
 from bundle import core_archive
+from benchmarks import FILES as REPORT_FILES, archive as comparison_archive
 
 
 def git(*args):
@@ -149,6 +150,12 @@ def build(out, native):
         "SwiftBox.zip": zip_bytes("SwiftBox", files, executable, stamp),
         "SwiftBox.html": files["SwiftBox.html"],
         "SwiftBox-Core.zip": core_archive(),
+        "HeurSwiftBox-Benchmarks.zip": comparison_archive(
+            {
+                name: files["reports/benchmarks/" + name]
+                for name in (*REPORT_FILES, "index.html")
+            }
+        ),
     }
     meta = json.loads(files["reports/deployment.json"])["assets"]
     if (

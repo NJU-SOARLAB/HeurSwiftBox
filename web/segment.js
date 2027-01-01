@@ -147,6 +147,10 @@ function createMaskEditor(){
     $('maskTools').hidden=!enabled;
     // The Duo header already reports the complete program, including masks.
     $('maskCost').hidden=!enabled||!!variants[modelName]?.bundled;
+    const comparison=modelName==='swiftbox'?'max':modelName;
+    const report=(remote?'./benchmarks/':'https://www.soar-lab.org/swiftbox/benchmarks/')+
+      '?task='+(enabled?'mask':'box')+'&a='+comparison+(comparison==='coco80'?'&set=coco&scope=full':'');
+    if($('benchLink').getAttribute('href')!==report)$('benchLink').href=report;
     const ready=state.ready&&!state.loading;
     const edit=enabled&&ready&&!isLive();
     const current=!!chosen?.mask;

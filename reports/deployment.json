@@ -1,7 +1,7 @@
 {
   "url": "https://www.soar-lab.org/swiftbox/",
-  "site_commit": "56b686fb6de22ecf916845cd4e4b58f87c0f820d",
-  "pages_commit": "d72eec5e457a5beb28d70848b19f1c1c1220fac7",
+  "site_commit": "4ef0674cd4a7ca1105d419d484837fdb72928d78",
+  "pages_commit": "166f7d61e81ad46272dff9e4fcd9f348ea890002",
   "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
   "initial_simd_files": [
     "index.html",
@@ -11,15 +11,35 @@
     "swiftbox.wasm",
     "swiftbox.sbx"
   ],
-  "initial_simd_bytes": 228093,
+  "initial_simd_bytes": 230338,
   "assets": {
     "SwiftBox-Core.zip": {
       "bytes": 47945,
       "sha256": "e0ba2b29b70841bd45aea358a3668dcc32efceb381dfa92071c3235d21011af1"
     },
     "app.js": {
-      "bytes": 66779,
-      "sha256": "0fe8ac54265ec7810eb2763474b5fd5046f5a9396aaf837e60c576be94eb9fb6"
+      "bytes": 67973,
+      "sha256": "72d74f09634d82ef0ab3f0467b8274cff6e271397a8a532646e302e75721fee2"
+    },
+    "benchmarks/HeurSwiftBox-Benchmarks.zip": {
+      "bytes": 3670333,
+      "sha256": "93543331263fd85280486d30a969618e3cb45b38034abede698b0b0937648f9a"
+    },
+    "benchmarks/classes.csv": {
+      "bytes": 4691382,
+      "sha256": "8f2b89754fe37e7398f4c2c37ef03c168265e19f614a6e5f1aa753509f59ded9"
+    },
+    "benchmarks/index.html": {
+      "bytes": 2266591,
+      "sha256": "04974d1baed730f7f3ccb0a9dc34f43d1381465a9fa0332aa808471407522a05"
+    },
+    "benchmarks/results.json": {
+      "bytes": 6644302,
+      "sha256": "3478e4c1fc9e46d1f5004f3f88ef32ccd2ac0ec8f4e510ca1f025cfb76ed620a"
+    },
+    "benchmarks/summary.csv": {
+      "bytes": 558426,
+      "sha256": "e06df0d680464ca127abe96b7b87a6a3423745ff48d5e9c45934b954a97fe8d3"
     },
     "byte.c": {
       "bytes": 824,
@@ -110,8 +130,8 @@
       "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
     },
     "index.html": {
-      "bytes": 13376,
-      "sha256": "cf5fb9e1bbca30c1788b68a71f87f9577904b7eb8e073f30c59f1e532be50cee"
+      "bytes": 13813,
+      "sha256": "c188f31ef175532fe44f3452e9bb6c411e027ff986abd39d921a715bca477b5f"
     },
     "lite.c": {
       "bytes": 3450,
@@ -230,8 +250,8 @@
       "sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c"
     },
     "theme.css": {
-      "bytes": 18986,
-      "sha256": "668761bf941a8d8c962050ef10dfa907b5bd3b6e097bd36cdba864470ac2df3e"
+      "bytes": 19600,
+      "sha256": "4969dcf0b24973bc63d59263aeceb412baf8263bf5c7d7c80fd025d021cbc5d1"
     },
     "trit.c": {
       "bytes": 2559,

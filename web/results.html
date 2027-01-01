@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#006a5b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23006a5b'/%3E%3Cpath d='M8 14V9H14M22 9H28V14M28 22V27H22M14 27H8V22' stroke='white' stroke-width='2.5' fill='none'/%3E%3Crect x='13' y='13' width='10' height='10' rx='2' fill='%2379f0be'/%3E%3C/svg%3E">
+<meta name="description" content="HeurSwiftBox 模型体积、检测和分割精度、CPU 与浏览器速度实测。Compare size, accuracy, memory and CPU speed with tiny neural object detectors and segmenters.">
+<link rel="alternate" type="application/json" href="./results.json">
+<link rel="canonical" href="https://www.soar-lab.org/swiftbox/benchmarks/">
+<title>HeurSwiftBox · Benchmarks / 实测对比 · SOARLAB</title>
+<style>__STYLE__</style>
+<noscript><style>main>section,.jump,#lang,.download{display:none!important}.static-data{margin:18px 0}.static-data h2{margin:20px 0 8px}.static-data td small{display:block}.static-data td:first-child{width:52%}</style></noscript>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<a class="wordmark demo" href="https://www.soar-lab.org/swiftbox/"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#006a5b"/><path d="M8 14V9H14M22 9H28V14M28 22V27H22M14 27H8V22" stroke="#dbfff5" stroke-width="2.5" fill="none"/><rect x="13" y="13" width="10" height="10" rx="2" fill="#79f0be"/></svg>HeurSwiftBox</a>
+<a class="demo back" href="https://www.soar-lab.org/swiftbox/" data-i="try">Try demo</a>
+<a class="repo" href="https://github.com/NJU-SOARLAB/HeurSwiftBox" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+<button id="lang">中文</button>
+</div></header>
+<main class="wrap" id="top">
+<div class="heading">
+  <div><h1 data-i="title">Detection &amp; segmentation benchmarks</h1><p id="summary"></p></div>
+  <a href="#files" class="download"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-i="download">Download</span></a>
+</div>
+<div id="draft" hidden>LOCAL PREVIEW</div>
+<noscript>__FALLBACK__</noscript>
+<section class="paper compare" id="compare">
+  <div class="bar">
+    <div class="toggle" id="tasks" role="group">
+      <button data-task="box" data-i="boxes">Detection</button>
+      <button data-task="mask" data-i="masks">Segmentation</button>
+    </div>
+    <label class="dataset"><span class="sr" data-i="dataset">Dataset</span><select id="dataset"></select></label>
+    <label class="scope"><span class="sr" data-i="scope">Class scope</span><select id="scope"></select></label>
+    <button id="share" class="square"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-8.5 3.5L4 15a4.2 4.2 0 0 0 6 6l4-4a4.2 4.2 0 0 0 0-6m3.5.5L20 9a4.2 4.2 0 0 0-6-6l-4 4a4.2 4.2 0 0 0 0 6"/></svg></button>
+  </div>
+  <div id="meta"></div>
+  <div class="twin">
+    <article class="side a"><label class="choice"><i>A</i><select id="modelA" aria-label="Model A"></select></label><div id="a"></div></article>
+    <article class="side b"><label class="choice"><i>B</i><select id="modelB" aria-label="Model B"></select></label><div id="b"></div></article>
+  </div>
+  <div id="gap" aria-live="polite"></div>
+  <div id="shortcuts"></div>
+  <div id="rule"></div>
+</section>
+<nav class="jump">
+  <a href="#sets" data-i="allSets">Datasets</a>
+  <a href="#rank" data-i="allModels">Models</a>
+  <a href="#metrics" data-i="details">Metrics</a>
+  <a href="#classes" data-i="byClass">Per class</a>
+  <a href="#time" data-i="speed">Speed</a>
+  <a href="#notes" data-i="method">Methods</a>
+</nav>
+<section id="sets" class="paper">
+  <div class="section-head"><h2 data-i="allSets">Datasets</h2><div class="choose-class"><select id="setGroup"></select><select id="setMetric"></select></div></div>
+  <div class="legend"></div>
+  <p id="setHint" class="note"></p>
+  <div id="setTable"></div>
+</section>
+<section id="rank" class="paper">
+  <div class="section-head"><h2 data-i="allModels">Models</h2><div class="choose-class"><select id="rankMetric"></select><select id="order"></select></div></div>
+  <div class="sub"></div>
+  <div class="budget">
+    <label for="basis"><span data-i="basis">Size basis</span><select id="basis"></select></label>
+    <label for="limit"><span data-i="limit">File budget</span><select id="limit"></select></label>
+    <div id="best" role="status"></div>
+  </div>
+  <div class="model-view">
+    <div class="plot"><div id="chart"></div><div id="plotNote" class="note"></div></div>
+    <div id="rankTable"></div>
+  </div>
+</section>
+<section id="metrics" class="paper">
+  <div class="section-head"><h2 data-i="details">Metrics</h2><button class="quiet change" data-i="change">Change models ↑</button></div>
+  <div class="sub"></div><div class="legend"></div>
+  <div id="quality"></div>
+  <div id="intervals" hidden></div>
+  <div id="operating">
+    <div class="slider"><label for="cut" data-i="cut">Score threshold</label><input id="cut" type="range" min="0" max="100" value="25" step="1"><output id="cutNum" for="cut">0.25</output><button class="quiet" id="reset" data-i="reset">Reset</button></div>
+    <p class="note" id="opHint"></p><div class="operating-grid"><div id="profile"></div><div id="diagnostic"></div></div>
+  </div>
+  <p class="note" id="protocol"></p>
+</section>
+<section id="classes" class="paper">
+  <div class="section-head"><h2 data-i="byClass">Per class</h2><div class="choose-class"><select id="classMetric"></select><select id="classOrder"></select></div></div>
+  <div class="sub"></div><div class="legend"></div>
+  <p class="note" id="classHint" hidden></p>
+  <div id="classTable"></div>
+  <button id="moreClasses" class="quiet wide" hidden></button>
+</section>
+<section id="time" class="paper">
+  <div class="section-head"><h2 data-i="sizeSpeed">Storage, speed &amp; memory</h2><button class="quiet change" data-i="change">Change models ↑</button></div>
+  <div class="legend"></div><div id="costs"></div>
+  <div id="cpu"></div>
+  <div id="chrome"></div>
+</section>
+<section id="notes" class="paper">
+  <h2 data-i="notes">Protocol and limitations</h2>
+  <div id="notesText"></div>
+</section>
+<section id="files" class="paper">
+  <h2 data-i="files">Results &amp; reproducibility</h2>
+  <p id="total"></p>
+  <div id="downloads">
+    <a href="./summary.csv" download data-i="csv">Summary CSV</a>
+    <a href="./classes.csv" download data-i="classCsv">Per-class CSV</a>
+    <a href="./results.json" download data-i="json">Full JSON</a>
+    <a href="./HeurSwiftBox-Benchmarks.zip" download data-i="bundle">Offline ZIP</a>
+    <a href="https://github.com/NJU-SOARLAB/HeurSwiftBox/tree/main/benchmarks" target="_blank" rel="noreferrer" data-i="source">Code ↗</a>
+  </div>
+</section>
+<footer><a href="https://www.soar-lab.org/">SOARLAB</a><a href="https://github.com/NJU-SOARLAB/HeurSwiftBox" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top" data-i="top">Back to top ↑</a></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="shareDialog"><form method="dialog"><button value="close" aria-label="Close">×</button></form><label for="url" data-i="share">Share this comparison</label><input type="text" readonly id="url"></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>__PROGRAM__</script>
+</body>
+</html>

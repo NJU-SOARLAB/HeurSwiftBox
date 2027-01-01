@@ -1,12 +1,12 @@
 # HeurSwiftBox
 
-**Heuristic Learning for compact object detection and instance segmentation on CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [Duo in under 10 kB](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) · [English quick start](docs/quickstart.md)
+**Heuristic Learning for compact object detection and instance segmentation on CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [Benchmarks](https://www.soar-lab.org/swiftbox/benchmarks/) · [Duo in under 10 kB](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) · [English quick start](docs/quickstart.md)
 
 SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
 
-[打开手机演示](https://www.soar-lab.org/swiftbox/) · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
+[打开手机演示](https://www.soar-lab.org/swiftbox/) · **[多数据集与神经网络对比](https://www.soar-lab.org/swiftbox/benchmarks/)** · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
 
-[下载 Duo](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v12.0.0/HeurSwiftBox-Duo.zip) · [下载 S10](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v12.0.0/HeurSwiftBox-S10.zip) · [完整发行包与校验值](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/tag/v12.0.0)
+[下载 Duo](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v13.0.0/HeurSwiftBox-Duo.zip) · [下载 S10](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v13.0.0/HeurSwiftBox-S10.zip) · [完整发行包与校验值](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/tag/v13.0.0)
 
 **[Duo](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) 把 20 类目标检测和实例分割放进同一个程序。** [完整 C 源码](mask/release/duomask.c)只有 **8,913 字节**，浏览器运行的 [Wasm](mask/release/duomask.wasm) 为 **9,730 字节**。两种形式任选一种，都包含全部参数，不需要外部模型。连同界面和相机的[单文件网页](https://www.soar-lab.org/swiftbox/duo.html)共 16,996 字节。
 
@@ -23,6 +23,16 @@ SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程
 S10 的 VOC 框 mAP@50 从 V11 的 25.04% 提高到 26.25%。在相同的 0.28 阈值下，精确率从 50.91% 提高到 51.37%，召回率从 18.33% 提高到 18.85%。网页和 Python 默认使用在开发集上选择的阈值。S10 在 0.20 时精确率 41.36%、召回率 23.62%，Duo 在 0.21 时分别为 41.21%、20.89%。默认 Max 在 0.40 时分别为 70.33%、32.16%。小物体、遮挡和密集场景仍容易漏检。
 
 ![演示照片上的人和自行车](reports/cyclist.jpg)
+
+## 在不同场景中比较
+
+[中英双语评测页](https://www.soar-lab.org/swiftbox/benchmarks/)可比较相机页全部 17 款 HeurSwiftBox 程序和 10 款微型神经网络配置。32 个评测分组包含 29 组框评测和 11 组分割评测，部分组别同时测两项。按解码像素去重后共有 87,950 张图片或视频帧。可以按场景筛选、查看逐类 AP、调节分数阈值，或比较单线程 CPU 和浏览器延迟。
+
+- **[Max 与 FastestDet W4](https://www.soar-lab.org/swiftbox/benchmarks/?a=max&b=fast4)** 在 VOC 2007 测试集上的框 mAP@50 为 44.74% 和 45.78%，在 COCO 2017 共同 20 类上的框 AP50 为 17.56% 和 27.81%。
+- **[Duo 与 YOLOv5n-seg W4](https://www.soar-lab.org/swiftbox/benchmarks/?task=mask&a=duo&b=v5w&set=coco)** 的自动掩码程序分别为 9,730 B 和 1,076,473 B，COCO 共同 20 类掩码 AP50 为 6.21% 和 40.21%。Duo 体积含检测与分割程序，神经网络文件只含图和权重，另需运行库和后处理。
+- 这两个 W4 文件是本地量化版本，分别是本次实测的最小神经网络检测和分割方案。手机演示仍只运行非神经网络程序。另有下载后直接实测的公开文件和 INT8 版本，可在同一页面切换。
+
+[下载离线评测包](https://www.soar-lab.org/swiftbox/benchmarks/HeurSwiftBox-Benchmarks.zip) · [离线评测页](reports/benchmarks/index.html) · [汇总 CSV](reports/benchmarks/summary.csv) · [逐类 CSV](reports/benchmarks/classes.csv) · [完整结果](reports/benchmarks/results.json) · [复现脚本和来源](benchmarks/README.md)
 
 ## 实例分割
 
@@ -116,6 +126,7 @@ with Detector(preset="quality", threshold=0.40) as detector:
 | [S10](mini/s10) · [Duo](examples/duo.c) · [SwiftMask](mask) | 紧凑检测器、按框分割器、C 接口与拟合说明 |
 | [web](web) · [tiny](tiny) | 手机页面、Wasm 入口、单文件生成器与极简成品 |
 | [training](training) · [tools](tools) | 训练、量化、评估、字节统计及推理示例 |
+| [benchmarks](benchmarks) | 跨数据集评测、神经网络对照、体积与时延复测 |
 | [tests](tests) · [reports](reports) | 自动化测试、真实数据评测、内存与延时记录 |
 | [examples/CREDITS.md](examples/CREDITS.md) | 示例图片来源 |
 

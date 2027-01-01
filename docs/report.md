@@ -6,6 +6,60 @@
 
 **需要精度时选哪一款？** 首页默认标准版 Max。它在同一套测试图上的网页 mAP@50 为 44.74%，原生 C++ 为 45.05%。其 33,033 B 参数加 39,791 B Wasm 共 72,824 B。S10 和标准版的主要限制都是漏检，尤其是小物体。所有数字均为冻结版本的实测值。
 
+## 跨数据集对照
+
+[进入交互评测](https://www.soar-lab.org/swiftbox/benchmarks/) · [汇总数据](../reports/benchmarks/summary.csv) · [逐类数据](../reports/benchmarks/classes.csv) · [原始指标、曲线与计时](../reports/benchmarks/results.json) · [复现](../benchmarks/README.md)
+
+同一行使用相同图片、类别映射与评测器。32 个分组中有 29 组测框、11 组测分割。分组包含 COCO-O 的六个场景、DAWN 的四种天气、VisDrone 的两个划分和 COCO-ReM 的修订标注。计数时，COCO 的两套标注共用照片，VOC 分割子集也只计一次，共 88,066 个图像条目。对原始宽高和解码后的 BGR 像素做 SHA-256 校验，得到 87,950 张不同图片或视频帧。校验无法排除近似图片与第三方训练集交叉。
+
+**样本量和评测范围。** [CrowdHuman](https://www.soar-lab.org/swiftbox/benchmarks/?set=crowd)含 99,481 个有效全身框。[People-Art](https://www.soar-lab.org/swiftbox/benchmarks/?set=peopleart)排除来自训练来源 VOC 2012 的 49 张照片，保留 1,567 张艺术作品和漫画。[ODinW 车辆](https://www.soar-lab.org/swiftbox/benchmarks/?set=vehicles)的 126 个测试条目实际为 63 张图片各两份，按原划分计分。港口航拍只有 8 个可比标注，只适合诊断。MOTS20 的相邻帧高度相关，按独立单帧分割，不评跟踪。[CUB-200-2011](https://www.soar-lab.org/swiftbox/benchmarks/?task=mask&set=cub)每张图只标注一只主鸟，按图计算最高分鸟的 IoU，并将漏检记为零，不混入多目标 AP。
+
+| 程序 | 检测文件 | 含自动分割 | VOC 框 | COCO 框 | VOC 掩码 | COCO 掩码 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Duo | 9,730 B | 9,730 B | 24.22% | 8.46% | 18.06% | 6.21% |
+| S10 | 9,789 B | 11,301 B | 26.25% | 9.75% | 20.60% | 7.43% |
+| Max | 72,824 B | 74,336 B | 44.74% | 17.56% | 35.78% | 13.01% |
+| FastestDet W4 | 178,424 B | — | 45.78% | 27.81% | — | — |
+| FastestDet INT8 | 348,248 B | — | 50.99% | 31.50% | — | — |
+| YOLO-Fastest 1.1 INT8 | 488,222 B | — | 33.94% | 18.97% | — | — |
+| YOLOv5n-seg W4 | 1,076,473 B | 1,076,473 B | 62.51% | 46.26% | 61.28% | 40.21% |
+| YOLOv5n-seg FP32 | 8,067,994 B | 8,067,994 B | 67.97% | 52.65% | 67.62% | 46.72% |
+
+VOC 使用 11 点 AP50。COCO 使用 5,000 张验证图上 20 个共同类别的 101 点 AP50。自动分割包含检测、类别和掩码失误，未输入真实框。两套协议不能混合平均。Max 与 FastestDet W4 的 VOC 框得分相差 −1.04 个百分点。对测试图配对重采样 2,000 次，95% 区间为 −2.33 至 +0.45 个百分点，包含零。COCO 共同类别的差距为 −10.24 个百分点，95% 配对区间为 −11.48 至 −8.93 个百分点。每个区间只反映对应划分的抽样波动。
+
+**怎样理解体积。** 上表 HeurSwiftBox 一列计入 Wasm 程序和全部参数，神经网络计入模型图与权重，运行库、解码与后处理另计。Duo 用同一文件输出框和掩码，S10 与 Max 增加独立的 1,512 B SwiftMask。W4 卷积权重按四位存储，运行时解量化为浮点数。FastestDet W4 和 YOLOv5n-seg W4 是本次候选中最小的检测和实例分割神经网络文件。两个 W4、三个本地 INT8 版本只用 VOC 2007 train 的 128 张图校准。网页也可单独选择未经本地转换的最小公开模型文件。
+
+**怎样理解训练差异。** 20 类模型使用 VOC 训练划分，Max、S10 和 Duo 还使用过 COCO 的 46,000 张训练图。COCO 80 类版和神经网络面向 COCO。训练数据、输入尺寸和推理开销不同，不能把跨模型得分差归因于单一因素。公开测试集已用于多个版本的报告。详见[数据划分](training.md)及[外部方案与测试协议](../benchmarks/README.md)。
+
+### 同一对模型换到其他场景
+
+下表选取不同拍摄和标注条件，展示 Max 与最小神经网络文件 FastestDet W4 的框 AP50。点进数据集可以查看类别、误报、漏检和完整协议。每行使用相同的类别范围。数据集之间的类别和评测规则不同，不能横跨各行计算一个平均分。
+
+| 数据集 | 图像条目 | 评分范围 | Max | FastestDet W4 |
+| --- | ---: | --- | ---: | ---: |
+| [Open Images V5](https://www.soar-lab.org/swiftbox/benchmarks/?set=oid) | 41,620 | 19 类，仅已验证的图像与类别组合 | 34.96% | 37.70% |
+| [ExDark](https://www.soar-lab.org/swiftbox/benchmarks/?set=night) | 2,563 | 10 类，低光 | 18.24% | 18.12% |
+| [NYU Depth V2](https://www.soar-lab.org/swiftbox/benchmarks/?set=nyu) | 654 | 9 类，室内 RGB | 9.25% | 16.69% |
+| [Penn-Fudan](https://www.soar-lab.org/swiftbox/benchmarks/?set=penn) | 170 | 行人，可见掩码紧框 | 66.01% | 92.28% |
+| [CrowdHuman](https://www.soar-lab.org/swiftbox/benchmarks/?set=crowd) | 4,370 | 行人，密集场景全身框 | 12.23% | 28.81% |
+| [VisDrone test-dev](https://www.soar-lab.org/swiftbox/benchmarks/?set=dronetest) | 1,610 | 5 类，航拍 | 0.56% | 0.73% |
+| [Clipart1k](https://www.soar-lab.org/swiftbox/benchmarks/?set=clipart) | 500 | 20 类，剪贴画 | 20.33% | 13.61% |
+
+这两款程序在 ExDark 的点估计只差 0.12 个百分点，在密集人群中的差距明显更大。两款程序在 VisDrone test-dev 上的 AP50 都不足 1%，不适合依赖它们检测远处的小物体。上述迁移测试未计算配对区间。
+
+### 给定字节数时，哪些模型得分最高？
+
+在 17 款 HeurSwiftBox 中，按 VOC 2007 测试集的 11 点 AP50 排序。框评测用 4,952 张图片，自动掩码评测用 210 张。各列单独应用体积上限。源码列包含 C 或 C++ 代码和参数，Wasm 列包含浏览器执行的程序和参数。分割列已包括检测器。
+
+| 上限 | 框 · 源码 | 框 · Wasm | 掩码 · 源码 | 掩码 · Wasm |
+| ---: | --- | --- | --- | --- |
+| 100 B | C100 · 1.27% | — | — | — |
+| 1,000 B | Grain · 3.66% | Seed · 2.25% | — | — |
+| 5,000 B | Weave · 21.40% | Sweep · 17.61% | Sweep · 13.31% | Fold · 8.31% |
+| 10,000 B | S10 · 26.25% | S10 · 26.25% | Duo · 18.06% | Duo · 18.06% |
+
+例如，[5,000 B 含参源码](https://www.soar-lab.org/swiftbox/benchmarks/?basis=source&budget=5000&a=weave#rank)可以容纳 4,585 B 的 Weave，但它的 Wasm 为 5,705 B。改选[5,000 B 程序文件](https://www.soar-lab.org/swiftbox/benchmarks/?budget=5000&a=sweep#rank)时，4,551 B 的 Sweep 得分最高。预算内排名用于浏览已有结果，不代表在新场景中的最佳选择。
+
 ## 1　源码和程序的体积
 
 | 20 类检测器 | 外部参数 | 含参源码 | 含参 Wasm | 原生 mAP@50 |
@@ -31,8 +85,8 @@
 
 - S10 的 C 字符串解码后为 4,462 B，Wasm 内部二进制表是 3,653 B。这些参数都计入相应文件的大小。两款 512×384 检测器共用 1,548,375 个拟合窗口。Duo 的非零三值系数更少，其[纯检测 C 文件](../mini/release/duo.c)为 7,953 B，Wasm 为 8,306 B。Duo 一体版对检测与分割共用的代码重新压缩。1 kB 按 1,000 B 计，1 KiB 按 1,024 B 计。
 - 标准版 [C++17 源码](../portable/swiftbox.cpp)为 26,884 B，加 [SBX8 参数](../models/swiftbox.sbx)合计 59,917 B。两个文件的 [ZIP](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) 为 47,945 B。浏览器使用 SIMD 版，缺少 SIMD 支持时，标量 38,501 B 加同一参数共 71,534 B。
-- 网站按需下载程序。默认桌面或手机浏览器在支持 SIMD 时首次打开标准版，页面、界面脚本、样式、示例照片、程序和模型六项共 228,093 B，不含 HTTP 压缩、缓存和请求头。[网站部署清单](../reports/deployment.json)记录实际发布文件的长度及 SHA-256。
-- [极简 S10 相机](../tiny/s10.html)连同界面和内嵌程序为 16,419 B，[Duo 相机](../tiny/duo.html)含分割为 16,996 B。二者内嵌兼容版 Wasm，大小分别为 9,743 B 和 9,684 B。[C100](../tiny/c100.html) 为 3,873 B，[Pin](../tiny/pin.html) 为 3,921 B，[Seed](../tiny/seed.html) 为 4,124 B，[Weave](../tiny/weave.html) 为 11,025 B。含检测器、分割器、源码和示例照片的[离线主页面](../SwiftBox.html)共 770,764 B。
+- 网站按需下载程序。默认桌面或手机浏览器在支持 SIMD 时首次打开标准版，页面、界面脚本、样式、示例照片、程序和模型六项共 230,338 B，不含 HTTP 压缩、缓存和请求头。[网站部署清单](../reports/deployment.json)记录实际发布文件的长度及 SHA-256。
+- [极简 S10 相机](../tiny/s10.html)连同界面和内嵌程序为 16,419 B，[Duo 相机](../tiny/duo.html)含分割为 16,996 B。二者内嵌兼容版 Wasm，大小分别为 9,743 B 和 9,684 B。[C100](../tiny/c100.html) 为 3,873 B，[Pin](../tiny/pin.html) 为 3,921 B，[Seed](../tiny/seed.html) 为 4,124 B，[Weave](../tiny/weave.html) 为 11,025 B。含检测器、分割器、源码和示例照片的[离线主页面](../SwiftBox.html)共 773,136 B。
 - [Pin 的汇编源码](../mini/pin/detector.S)为 1,067 B，x86-64 代码段含参数恰好 100 B。它需要 BMI2 指令和宿主程序。网页运行 319 B Wasm。
 - 以上字节是文件长度。图像解码、操作系统、编译器、标准库、工作内存和训练过程单独考虑。除整页一项外，界面也另计。
 
@@ -165,6 +219,28 @@ V10 到 V11 参数减少 2,789 B，含参源码减少 1,480 B，含参 Wasm 减�
 这些区间只反映给定程序和测试集上的抽样波动。同一批图片已用于报告多个版本的结果，一次性盲测会更严格。测试图的标注框和类别未用于权重拟合。另对原始及镜像测试图片做 64 位感知哈希筛查。与训练照片距离不超过 7 的有 6 张，排除后共 4,946 张，标准版网页 mAP@50 为 [44.735%](../reports/web/overlap.json)，S10 为 [26.198%](../reports/mini/s10-overlap.json)，Duo 为 [24.204%](../reports/mini/duo-overlap.json)。感知哈希无法排除所有近重复图片。
 
 ## 6　速度和内存
+
+### 6.1　同一批照片上的端到端延迟
+
+[交互速度表](https://www.soar-lab.org/swiftbox/benchmarks/?order=browser#rank)可切换桌面 CPU 与浏览器排序。[原始计时](../reports/benchmarks/results.json)保留每一帧和设备信息。以下均固定在 AMD EPYC 9T24 的同一个逻辑核心，从已解码图片开始，含缩放、推理、框解码和抑制，不含相机、下载和绘图。分割计时包括检测和最高分目标的一张掩码，精度评测则使用完整候选序列。
+
+| 程序与任务 | CPU P50 / P95 毫秒 | 峰值增量 MiB | Chrome P50 / P95 毫秒 | Wasm 线性内存 MiB |
+| --- | ---: | ---: | ---: | ---: |
+| C100 检测 | 0.62 / 0.96 | 16.7 | 1.20 / 1.47 | 0.8 |
+| Weave 检测 | 20.51 / 28.26 | 18.1 | 18.00 / 25.87 | 1.2 |
+| S10 检测 | 95.71 / 120.14 | 22.9 | 88.55 / 104.49 | 5.4 |
+| Max 检测 | 758.16 / 835.76 | 51.9 | 625.25 / 708.88 | 27.8 |
+| FastestDet W4 检测 | 12.84 / 16.39 | 37.8 | 20.35 / 27.56 | 19.2 |
+| FastestDet FP32 检测 | 8.25 / 9.52 | 47.9 | 19.10 / 25.38 | 19.2 |
+| Duo 自动分割 | 109.47 / 137.53 | 27.7 | 98.35 / 115.47 | 8.4 |
+| Max 自动分割 | 773.76 / 875.44 | 56.2 | 638.00 / 738.35 | 30.4 |
+| YOLOv5n-seg W4 自动分割 | 109.60 / 127.00 | 108.8 | 345.90 / 384.00 | 62.9 |
+
+CPU 使用 Wasmtime、ONNX Runtime 或 ncnn，每项单独启动进程，计 128 张 VOC 测试图各两轮。峰值增量相对于图片驻留且推理引擎还未加载时的 RSS。桌面 Chrome 155 禁用 GPU，计同一序列的前 64 张图各两轮。两种环境均另用 8 张图预热。Wasm 线性内存是计时结束时可寻址的缓冲区总大小，不代表物理内存占用。各项独立计时，小差异会受运行波动影响。手机性能随硬件和浏览器变化。
+
+文件体积和推理时间需要分别判断。Max 用 18 个视图换取更高的检测精度。FastestDet W4 虽然比同架构 FP32 的文件小，仍需展开卷积权重。本次神经网络浏览器环境还加载了三个合计 14,927,386 B 的 ONNX Runtime Web 文件，多个模型可以共享。HeurSwiftBox 相机页面不加载这些文件。
+
+### 6.2　不同模式的内核延迟
 
 以下是 AMD EPYC 9T24 服务器单个固定逻辑核心的内核延时，批量为一张。其他进程可能同时使用其余核心。原生主系列通过 AVX-512 VNNI 路径，网页内核通过 Node.js 的 V8 Wasm。原生和 Wasm 的浮点累加顺序及计算路径有差异。浏览器与 OpenCV 重采样不同，也可能导致具体照片的得分差异。
 
