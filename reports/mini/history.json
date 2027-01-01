@@ -1,0 +1,62 @@
+{
+  "v8": {
+    "weave": {
+      "images": 4952,
+      "size_c": 4593,
+      "size_wasm": 5819,
+      "ap07": 0.18671578019671703,
+      "integral_ap": 0.1525005371311428,
+      "threshold": 0.28,
+      "precision": 0.35766858961607323,
+      "recall": 0.14943484042553193,
+      "tp": 1798,
+      "fp": 3229,
+      "wasm_sha256": "ae1e09e9cd71226f377a6d31085c4c47ed809fdeed02fb246ca8ec6aaabfd440",
+      "c_sha256": "d5849c947b2d9f9cba2d8985a62826fef389f06fb89b10375c1ad11104a897cf"
+    },
+    "sweep": {
+      "images": 4952,
+      "size_c": 3512,
+      "size_wasm": 4755,
+      "ap07": 0.1653556853180373,
+      "integral_ap": 0.1262335580976815,
+      "threshold": 0.28,
+      "precision": 0.3262411347517731,
+      "recall": 0.14145611702127658,
+      "tp": 1702,
+      "fp": 3515,
+      "wasm_sha256": "60713fcb4648b045d606a512d6f9f7272b960faf40cd30217e9f1fbaf5c8d202",
+      "c_sha256": "87b0d657a78d478d9a9d1c47af60a9463abf673b8b47f0069245bdccac293a80"
+    }
+  },
+  "v9": {
+    "weave": {
+      "images": 4952,
+      "size_c": 4585,
+      "size_wasm": 5705,
+      "ap07": 0.2140026038134637,
+      "integral_ap": 0.17338287041282469,
+      "threshold": 0.28,
+      "precision": 0.38642297650130547,
+      "recall": 0.15990691489361702,
+      "tp": 1924,
+      "fp": 3055,
+      "wasm_sha256": "962054997660dd00d721e082f5f6c62e23a92f9c6ab2ac3d2f3e9fae31f8069a",
+      "c_sha256": "5b4b78831a3092002c8f5c1fa90a56712dfe65bcaf40257e7e30a42d0ecb4213"
+    },
+    "sweep": {
+      "images": 4952,
+      "size_c": 3387,
+      "size_wasm": 4551,
+      "ap07": 0.17609761675137828,
+      "integral_ap": 0.1368958694952791,
+      "threshold": 0.28,
+      "precision": 0.3469928644240571,
+      "recall": 0.14145611702127658,
+      "tp": 1702,
+      "fp": 3203,
+      "wasm_sha256": "eab7ef6ee6cec66aa6abaa68ff73e5a3930930555a56bf4204e08d6416a2a4ce",
+      "c_sha256": "b03f791a727fb0a46a325c3a9d79d28edee70bd355de77a2e4ae75d054637eb5"
+    }
+  }
+}

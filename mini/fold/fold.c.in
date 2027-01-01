@@ -1,0 +1,56 @@
+typedef float F;
+F A(F x){return x<0?-x:x;}
+void d(unsigned char*i,F*o){
+    int j=184320,p,q,b,u,v,m,c,k,l,g;
+    F z[512]={0},s[20],r,t=0;
+    char*e="@DATA@";
+    while(j--){
+        unsigned char*a=i+4*j+1;
+        p=j%576;
+        u=p-3u>=570?0:a[12]-a[-12];
+        v=j-1728u>=180864?0:a[6912]-a[-6912];
+        p=A(u);q=A(v);m=p<q?p:q;
+        F*x=z+(j/23040*8+j/72%8)*8;
+        *x+=p-m;x[1]+=q-m;x[2]+=m;x[3]+=u*v<0?-m:m;
+        x[4]+=a[-1]-*a;x[5]+=a[1]-*a;x[6]+=*a-128;x[7]+=p+q;
+    }
+    for(j=512;j--;){
+        k=j%8;
+        if(k==7)t=z[j]+92160;
+        l=e[k]-35;
+        z[j]=z[j]*l*l/(k>3&&k<7?432000:t);
+    }
+    for(b=9;b--;){
+        r=@SMOOTH@;
+        for(c=20;c--;){
+            t=(e[8+c]-35)*90+e[28+c]-4085;
+            for(j=0;j<144;j++){
+                k=j%8;p=j/8%3;
+                if(!(j%@COLS@))m=e[88+(144*c+j)/@COLS@]-35;
+                F*a=z+((b/3+j/24)*8+b%3)*8+k;
+                t+=(a[p*8]+(k==3?-1:1)*a[40-p*8])*(m%@BASE@-@MID@);
+                m/=@BASE@;
+            }
+            s[c]=t;r+=A(t);
+        }
+        for(c=20;c--;){
+            F*a=o+5*c;
+            t=20*s[c]/r+@PRI@*((b%3==1)+(b/3==1)-1);
+            if(b==8||t>a[4]){
+                a[4]=t;g=e[48+c]-35;p=b;
+                for(j=0;j<2;j++){
+                    q=6+2*(p%3);m=1+g%8;
+                    k=j?20:36;
+                    a[j]=(q>m?q-m:0)*k;
+                    a[j+2]=(q+m>16?16:q+m)*k;
+                    p/=3;g/=8;
+                }
+            }
+        }
+    }
+    for(c=20;c--;){
+        k=c*5+4;
+        t=o[k]-(e[68+c]-35)/24.f;
+        o[k]=.5f+.5f*t/(.24f+A(t));
+    }
+}

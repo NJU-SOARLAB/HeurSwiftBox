@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=icon href=data:,>
+<title>SwiftBox · @TITLE@</title>
+<style>
+body{color-scheme:light dark;max-width:620px;margin:3vh auto;padding:0 4%;font:16px/1.6 system-ui}
+h2{margin:0}
+canvas{width:100%;border-radius:8px}
+button{float:right}
+button,label{display:inline-block;width:48%;color:#fff;background:#065;padding:10px 0;border-radius:8px;border:0;text-align:center;font:inherit}
+input{width:100%}
+a{color:inherit}
+</style>
+<h2>SwiftBox · @TITLE@</h2>
+<small>C @CB@ B · Wasm @WB@ B · HTML @SIZE@ B</small>
+<p><canvas hidden width=@WIDTH@ height=@HEIGHT@ id=C></canvas></p>
+<label><b id=L></b><input id=P type=file accept="image/*" hidden></label>
+<button id=K disabled></button>
+<p><b id=T></b> <output id=O></output>
+<input type=range id=R min=5 max=90 value=@CUT@>
+<p id=Z></p>
+<video id=V muted playsinline hidden></video>
+<a href=https://www.soar-lab.org/swiftbox/>SwiftBox ↗</a>
+<script>@JS@</script>

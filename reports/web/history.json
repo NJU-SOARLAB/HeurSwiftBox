@@ -1,0 +1,86 @@
+[
+  {
+    "release": "v5",
+    "parameter_bytes": 72023,
+    "source_with_parameters": 112194,
+    "wasm_with_parameters": 115073,
+    "views": 10,
+    "map07": 0.39605796425167117,
+    "integral_ap": 0.3826831178515118,
+    "at_040": {
+      "precision": 0.6700416914830256,
+      "recall": 0.2805019946808511
+    },
+    "model_then_wasm_sha256": "26082547d425f3c2efb86cbe35559f076560ebbbbbfebba43b66cb7a771494b8"
+  },
+  {
+    "release": "v6",
+    "parameter_bytes": 42990,
+    "source_with_parameters": 74593,
+    "wasm_with_parameters": 86523,
+    "views": 18,
+    "map07": 0.41107217015675834,
+    "integral_ap": 0.39948304946838004,
+    "at_040": {
+      "precision": 0.6565272496831432,
+      "recall": 0.3013630319148936
+    },
+    "model_then_wasm_sha256": "ea943fcaca4de365b8164609fbd695980874bba84902739d58d529659cd53a96"
+  },
+  {
+    "release": "v7",
+    "parameter_bytes": 38082,
+    "source_with_parameters": 64620,
+    "wasm_with_parameters": 81914,
+    "views": 18,
+    "map07": 0.41850632696847195,
+    "integral_ap": 0.40827187023337846,
+    "at_040": {
+      "precision": 0.6649602824360106,
+      "recall": 0.3130817819148936
+    },
+    "model_then_wasm_sha256": "b4221da9c3d27920fa1f2c936545a80aff44274eb0e69839a0ce1e1602164161"
+  },
+  {
+    "release": "v8",
+    "parameter_bytes": 38082,
+    "source_with_parameters": 64802,
+    "wasm_with_parameters": 76121,
+    "views": 18,
+    "map07": 0.42133712704737836,
+    "integral_ap": 0.41172456854322687,
+    "at_040": {
+      "precision": 0.6888307807246918,
+      "recall": 0.3065159574468085
+    },
+    "model_then_wasm_sha256": "cdbed2b67f49baa43f3a5abc7ea39d7b4117306d5203c5f6bc2fc9f1eeadca3d"
+  },
+  {
+    "release": "v9",
+    "parameter_bytes": 37588,
+    "source_with_parameters": 63409,
+    "wasm_with_parameters": 75672,
+    "views": 18,
+    "map07": 0.4247702783030025,
+    "integral_ap": 0.4154309537766303,
+    "at_040": {
+      "precision": 0.6796762589928057,
+      "recall": 0.3140791223404255
+    },
+    "model_then_wasm_sha256": "2be5f32f3e6e7250bef41d2f8f38ffa8736e1e8125b7259defb285918b012726"
+  },
+  {
+    "release": "v10",
+    "parameter_bytes": 35822,
+    "source_with_parameters": 61397,
+    "wasm_with_parameters": 73356,
+    "views": 18,
+    "map07": 0.42401403007073,
+    "integral_ap": 0.4162600062023899,
+    "at_040": {
+      "precision": 0.683525746747297,
+      "recall": 0.3100066489361702
+    },
+    "model_then_wasm_sha256": "1e4cd3d8e1fd13431ddd14492a2af9322d476c56964b6914d98cdc37e508b724"
+  }
+]

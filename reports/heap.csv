@@ -1,0 +1,17 @@
+model,mode,created_bytes,init_peak_bytes,live_bytes,detection_peak_bytes,repeat_allocations
+models/nano.sbx,fast,95952,286728,1704976,1740816,0
+models/nano.sbx,balanced,95952,286728,2375704,2411544,0
+models/nano.sbx,detail,95952,286728,5462246,5616812,0
+models/nano.sbx,quality,95952,286728,16854660,17591212,0
+models/pocket.sbx,fast,158896,461080,2192442,2228282,0
+models/pocket.sbx,balanced,158896,461080,3006708,3042548,0
+models/pocket.sbx,detail,158896,461080,7470710,7722350,0
+models/pocket.sbx,quality,158896,461080,16949860,17686412,0
+models/swiftbox.sbx,fast,248584,741352,2337426,2373266,0
+models/swiftbox.sbx,balanced,248584,741352,3151692,3187532,0
+models/swiftbox.sbx,detail,248584,741352,7615694,7867334,0
+models/swiftbox.sbx,quality,248584,741352,17094844,17831396,0
+models/coco80.sbx,fast,411400,1699064,2199304,2270984,0
+models/coco80.sbx,balanced,411400,1699064,3444556,3516236,0
+models/coco80.sbx,detail,411400,1699064,6047518,6149860,0
+models/coco80.sbx,quality,411400,1699064,17794364,18297060,0

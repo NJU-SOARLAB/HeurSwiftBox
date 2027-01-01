@@ -1,0 +1,168 @@
+{
+  "unit": "B",
+  "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
+  "offline_page_all_detectors": 612846,
+  "detectors": {
+    "c100": {
+      "classes": 20,
+      "embedded_table_bytes": 20,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 100,
+      "wasm_with_parameters": 167,
+      "wasm_sha256": "d368bae330c124bb84195cebc64740c1f89509194fc52c4f028469b993b3f780",
+      "standalone_page": 3808
+    },
+    "pin": {
+      "classes": 20,
+      "embedded_table_bytes": 20,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 196,
+      "wasm_with_parameters": 319,
+      "wasm_sha256": "9ca3a8f75e11fe8cc2ce948cd5a77f217d04cacb15d20ff80121ff090f73242a",
+      "standalone_page": 3856,
+      "assembly_source": 1067,
+      "x86_64_text_with_parameters": 100,
+      "x86_64_shared_object": 13176
+    },
+    "seed": {
+      "classes": 20,
+      "embedded_table_bytes": 40,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 353,
+      "wasm_with_parameters": 532,
+      "wasm_sha256": "4c54c5ded8aac84e68d71ce7e22e771c12cec70444571687ea9bd51f5e1c74c6",
+      "standalone_page": 4059,
+      "assembly_source": 1903,
+      "x86_64_text_with_parameters": 255,
+      "x86_64_shared_object": 13176
+    },
+    "c320": {
+      "classes": 20,
+      "embedded_table_bytes": 60,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 733,
+      "wasm_with_parameters": 952,
+      "wasm_sha256": "75be8cf92df424082ab29371dbe5b85239f65e91736da7927c3afd18cd2ed648"
+    },
+    "byte": {
+      "classes": 20,
+      "embedded_table_bytes": 60,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 824,
+      "wasm_with_parameters": 1053,
+      "wasm_sha256": "997da0ee5ebad0fb079df2995f607f08edbc6810f7e582741da58f44482c0c1b"
+    },
+    "grain": {
+      "classes": 20,
+      "embedded_table_bytes": 240,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 997,
+      "wasm_with_parameters": 1309,
+      "wasm_sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
+    },
+    "fold": {
+      "classes": 20,
+      "embedded_table_bytes": 808,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 1791,
+      "wasm_with_parameters": 2106,
+      "wasm_sha256": "dda37dcb4360f3e8caa90830257027f9b318f0b5b95a2ec872b506b4b5cdff38"
+    },
+    "trit": {
+      "classes": 20,
+      "embedded_table_bytes": 942,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 2559,
+      "wasm_with_parameters": 3693,
+      "wasm_sha256": "0b87c3e231fe5cf5125d83c7b3b53c91fc4ee2963a547d8de10481809388a927"
+    },
+    "sweep": {
+      "classes": 20,
+      "embedded_table_bytes": 1203,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 3387,
+      "wasm_with_parameters": 4551,
+      "wasm_sha256": "eab7ef6ee6cec66aa6abaa68ff73e5a3930930555a56bf4204e08d6416a2a4ce"
+    },
+    "lite": {
+      "classes": 20,
+      "embedded_table_bytes": 1802,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 3450,
+      "wasm_with_parameters": 4553,
+      "wasm_sha256": "c4c349041f2d6168e4dea9dd863db665987364865e2181ae75d592368584a39a"
+    },
+    "weave": {
+      "classes": 20,
+      "embedded_table_bytes": 2302,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_with_parameters": 4585,
+      "wasm_with_parameters": 5705,
+      "wasm_sha256": "962054997660dd00d721e082f5f6c62e23a92f9c6ab2ac3d2f3e9fae31f8069a",
+      "standalone_page": 10960
+    },
+    "swiftbox": {
+      "classes": 20,
+      "external_parameter_bytes": 35822,
+      "source_language": "C++17",
+      "source_only": 25575,
+      "source_with_parameters": 61397,
+      "wasm_only": 37534,
+      "wasm_with_parameters": 73356,
+      "scalar_wasm_with_parameters": 72221,
+      "model_then_wasm_sha256": "1e4cd3d8e1fd13431ddd14492a2af9322d476c56964b6914d98cdc37e508b724",
+      "linux_x86_64_cli_with_parameters": 194872,
+      "linux_x86_64_shared_object_with_parameters": 161150
+    },
+    "pocket": {
+      "classes": 20,
+      "external_parameter_bytes": 24561,
+      "source_language": "C++17",
+      "source_only": 25575,
+      "source_with_parameters": 50136,
+      "wasm_only": 37534,
+      "wasm_with_parameters": 62095,
+      "scalar_wasm_with_parameters": 60960,
+      "model_then_wasm_sha256": "c15be8997d11a779ce21f4b0ea4745d17cb7eec5484cb7ca5a689f19299cf534",
+      "linux_x86_64_cli_with_parameters": 182584,
+      "linux_x86_64_shared_object_with_parameters": 149889
+    },
+    "nano": {
+      "classes": 20,
+      "external_parameter_bytes": 15310,
+      "source_language": "C++17",
+      "source_only": 25575,
+      "source_with_parameters": 40885,
+      "wasm_only": 37534,
+      "wasm_with_parameters": 52844,
+      "scalar_wasm_with_parameters": 51709,
+      "model_then_wasm_sha256": "d497ea2d35154a9856d93ca57c0bc1ffc578f85cf5d1d583c7172ae57f2aeb31",
+      "linux_x86_64_cli_with_parameters": 174392,
+      "linux_x86_64_shared_object_with_parameters": 140638
+    },
+    "coco80": {
+      "classes": 80,
+      "external_parameter_bytes": 75163,
+      "source_language": "C++17",
+      "source_only": 26181,
+      "source_with_parameters": 101344,
+      "wasm_only": 38019,
+      "wasm_with_parameters": 113182,
+      "scalar_wasm_with_parameters": 111955,
+      "model_then_wasm_sha256": "5178ddd1d0fe4e88663d11160cf170a614eff2004dd4285b60ac9096077673aa",
+      "linux_x86_64_cli_with_parameters": 235832,
+      "linux_x86_64_shared_object_with_parameters": 204587
+    }
+  }
+}

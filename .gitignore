@@ -1,0 +1,23 @@
+build*/
+dist/
+work/
+data/
+.venv/
+*.pyc
+__pycache__/
+.ruff_cache/
+*.tmp
+
+# Generated in release archives
+/SHA256SUMS
+/venv/
+.env
+.env.*
+*.o
+*.so
+*.dylib
+*.dll
+*.exe
+node_modules/
+*.tar
+*.zip

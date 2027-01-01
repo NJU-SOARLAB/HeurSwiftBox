@@ -1,0 +1,97 @@
+# SwiftBox
+
+用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
+
+[打开手机演示](https://www.soar-lab.org/swiftbox/) · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
+
+标准版有 **35,822 字节**模型参数。含参数的便携 C++ 源码共 **61,397 字节**，浏览器执行的 SIMD Wasm 加参数共 **73,356 字节**。完整字节清单见 [sizes.json](reports/sizes.json)。
+
+用网页发布的 Wasm 在 VOC 2007 测试集 4,952 张照片上评测，高精度档的 20 类 mAP@50 为 **42.40%**（11 点法）。默认显示阈值 0.40 时，精确率 68.35%，召回率 31.00%。在更复杂的 COCO val2017 全部 5,000 张照片上，同样 20 类的官方 AP50 为 16.79%。小目标、相互遮挡和密集场景容易漏检。
+
+![演示照片上的人和自行车](reports/cyclist.jpg)
+
+## 怎么选
+
+- **看识别效果**　打开网页就是标准版高精度档，18 个视图共用同一份参数。试试上传街景、宠物或车辆照片。点击检测列表可对应查看标注。阈值越低，显示的候选框越多。
+- **看体积**　页首单列模型大小、推理源码加参数、Wasm 加参数。展开对照表，点任意一行就能在同一张照片上切换。20 类版本都用同一套 VOC 标签。扩展实验版覆盖 COCO 80 类，单独评价。
+- **看小程序**　[Weave](https://www.soar-lab.org/swiftbox/?model=weave) 用 4,585 B 的独立 C 文件完成 20 类多目标检测，每类最多三个框，VOC mAP@50 为 21.40%。[Pin](https://www.soar-lab.org/swiftbox/?model=pin) 的 C 文件为 196 B，含参数的 x86-64 机器码段为 100 B。
+- **看 100 字节能做什么**　[C100](https://www.soar-lab.org/swiftbox/?model=c100) 的[完整 C 函数](mini/release/c100.c)连同所有常量正好 100 B。编译出的 Wasm 是 167 B，[整页相机](tiny/c100.html)为 3,808 B。它只读每个像素的一个颜色位，定位极弱。VOC mAP@50 仅 1.27%，随机打乱图片和输出的配对后平均仍有 1.37%。只建议用它研究压缩边界。
+- **离线运行**　用支持 WebAssembly SIMD 的现代浏览器打开 [SwiftBox.html](SwiftBox.html)，其中已嵌入全部检测器、示例照片和界面。极简版 [Pin](tiny/pin.html)、[Seed](tiny/seed.html)、[Weave](tiny/weave.html) 各自包含相机、照片和一个 Wasm。浏览器可能限制本地文件调用相机，手机相机优先使用上面的 HTTPS 链接。
+
+网页根据浏览器的首选语言显示中文或英文，主页面可手动切换。网站按需下载程序和参数，图像留在设备上。主页面支持导出带框的 PNG 和原图坐标的 JSON，视频导出当前帧。各模型分别保留你在本次打开页面时调整的阈值。每个检测视图的处理短边至少 320 像素，原片不足时会放大并在主页面标明。放大无法补回拍摄时缺失的细节。
+
+## 本机命令行
+
+项目附带 Linux x86-64 构建产物。以下命令从解压后的项目根目录执行。命令行程序已嵌入各自的参数，动态依赖系统图像解码库。
+
+```sh
+./build/swiftbox --mode quality --threshold .40 --out result.png examples/cyclist.webp
+./build/swiftbox --classes
+./build/swiftbox-mini --mode detail examples/cat.png
+./build/swiftbox-nano --mode balanced examples/cyclist.jpg
+./build/swiftbox-80 --mode quality examples/cyclist.jpg
+```
+
+命令行和 Python 的默认档位为 `balanced`，阈值为 0.28。第一条命令使用网页默认的高精度档和阈值。每张图的 JSON 占一行，`rasters` 是每个视图实际使用的宽和高，`xyxy` 是旋正后原图的左、上、右、下边界，采用左闭右开区间。分数可用于排序。不同模型间的分数不能直接视为相同的正确概率。
+
+### 从源码构建
+
+使用 C++17、CMake 3.16 或更新版本。CLI 需要 JPEG 和 PNG 开发库，安装 pkg-config 和 libwebp 开发库可启用 WebP。只需要内存图像接口时，配置时加 `-DSB_CLI=OFF`。
+
+```sh
+cmake -S . -B out -DCMAKE_BUILD_TYPE=Release -DSB_EXTRA=ON
+cmake --build out --parallel 4
+ctest --test-dir out --output-on-failure
+./out/swiftbox --mode quality examples/cyclist.jpg
+```
+
+C 接口见 [include/swiftbox.h](include/swiftbox.h)。用 `sb_create` 载入参数，`sb_settings` 取档位配置，`sb_detect` 传入 BGR、RGB、BGRA 或 RGBA 像素及字节步幅，最后用 `sb_destroy` 释放句柄。同一视频流复用一个句柄，并行流各自使用一个。20 类和 80 类各有一个同名 API 的动态库，请匹配相应的模型与库。
+
+如需核对压缩源码，下面的单个 C++ 文件即可构建便携推理库。它与单独的 `.sbx` 文件合计为含参数源码大小。使用本包的 SBX8 参数与配套程序，旧格式参数需要对应版本的程序。
+
+```sh
+c++ -std=c++17 -O3 -ffast-math -fPIC -shared portable/swiftbox.cpp -o libportable.so
+python tools/detect.py --library ./libportable.so --mode quality --threshold .40 examples/cyclist.jpg
+```
+
+### Python 和视频
+
+需要 NumPy 和 OpenCV。图像与视频文件可使用 opencv-python-headless，桌面实时预览需要带图形界面的 OpenCV。以下命令默认加载 `build/` 中的库。若使用自行编译的版本，用 `--library` 指向对应动态库。
+
+```sh
+python tools/detect.py --mode detail --out boxes.png examples/cat.png
+python tools/detect.py --mode quality --threshold .40 --out annotated.mp4 --json boxes.jsonl clip.mp4
+python tools/detect.py --camera 0 --mode fast --show
+python tools/compact_detect.py --model weave examples/cyclist.jpg
+python tools/compact_detect.py --model c100 examples/cyclist.jpg
+python tools/compact_detect.py --model pin --assembly examples/cyclist.jpg
+```
+
+视频文件输出不含音轨。最后一条使用 Linux x86-64 的 BMI2 指令。省略 `--assembly` 即使用 C 实现。
+
+```python
+import sys
+sys.path.insert(0, "python")
+import cv2
+from swiftbox import Detector
+
+frame = cv2.imread("examples/cyclist.jpg")
+with Detector(preset="quality", threshold=0.40) as detector:
+    for b in detector.detect(frame):
+        print(detector.names[b.label], b.score, (b.x0, b.y0, b.x1, b.y1))
+    print(detector.rasters)
+```
+
+## 项目导航
+
+| 路径 | 内容 |
+| --- | --- |
+| [src](src) · [include](include) | 可读的 C++ 实现、C 接口和命令行程序 |
+| [models](models) · [portable](portable) | 完整二进制参数与压缩后的便携推理源码 |
+| [mini](mini) · [mini/release](mini/release) | C 模板与拟合程序、含参数的独立 C 文件及对应的 Wasm |
+| [web](web) · [tiny](tiny) | 手机页面、Wasm 入口、单文件生成器与极简成品 |
+| [training](training) · [tools](tools) | 训练、量化、评估、字节统计及推理示例 |
+| [tests](tests) · [reports](reports) | 自动化测试、真实数据评测、内存与延时记录 |
+| [examples/CREDITS.md](examples/CREDITS.md) | 示例图片来源 |
+
+用 `sha256sum --quiet -c SHA256SUMS` 校验解压得到的文件。用 `python tests/release.py` 离线检查每个模型、网页、源码与评测摘要是否一致。用 `python tools/sizes.py --check` 核对体积与标准版 Wasm 评测所用文件的指纹。训练集、测试集和中间特征缓存均不随包分发。

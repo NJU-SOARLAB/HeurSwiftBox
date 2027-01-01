@@ -1,0 +1,155 @@
+# 从公开照片到交付文件
+
+以下命令都从 SwiftBox 项目根目录运行。仅试用网页或命令行时不需要数据集、训练库或 CUDA。
+
+## 实验环境
+
+参考构建使用 Linux x86-64、GCC 13.3、CMake 3.28、Python 3.12、NumPy 2.2.6、SciPy 1.18.1、OpenCV 5.1.0、pybind11 3.1、pycocotools 2.0.11、Wasmtime 51.0、Node.js 24.22 和 Playwright 1.66。使用 CuPy 13.6 加速离线矩阵运算，推理只用 CPU。训练代码依赖 Linux 的编译工具、OpenMP 与多进程 fork。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r training/requirements.txt
+python -m pip install ziglang==0.14.1 playwright==1.66.1
+export SB_DATA="$PWD/data" SB_WORK="$PWD/work"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=12 SB_JOBS=8
+mkdir -p "$SB_WORK"
+```
+
+在配有合适 CUDA 环境的机器上可以安装匹配的 CuPy 包。参考机器使用 24 GiB 显存。也可以设置 `export SB_CPU=1` 在 CPU 上拟合，耗时更长。不同硬件、BLAS、编译器优化和浮点舍入可能改变边界样本、离散码或树的分裂位置。如需重现交付文件的评测，先直接使用随包的程序和参数，并核对 SHA-256。
+
+## 数据
+
+使用 [PASCAL VOC](https://host.robots.ox.ac.uk/pascal/VOC/) 和 [COCO 2017](https://cocodataset.org/#download) 的官方划分。数据使用遵循各数据源的许可。原始包摘要在 [datasets.sha256](datasets.sha256)。推荐将 VOC 两个年份解压到同一个 VOCdevkit 目录，保留 COCO 的图像 ZIP，只解压标注。请保留原始 JPEG 及 ZIP 条目顺序。
+
+```text
+data/
+  VOCdevkit/
+    VOC2007/{Annotations,JPEGImages,ImageSets/Main}/
+    VOC2012/{Annotations,JPEGImages,ImageSets/Main}/
+  train2017.zip
+  val2017.zip
+  annotations/instances_train2017.json
+  annotations/instances_val2017.json
+```
+
+- 20 类训练使用 VOC 2012 trainval 的 11,540 张照片及其翻转视图。VOC 2007 train 的 2,501 张图用于候选框与分数校准。VOC 2007 val 的 2,510 张图用于比较候选程序。VOC 2007 test 的 4,952 张图只用于冻结版本的报告和去重检查。
+- 20 类主系列还使用 COCO train2017 中类别重叠的 46,000 张图。先保留至少有一个非 crowd 目标、其面积平方根占照片面积平方根至少 0.135 的照片。再从 77,015 张合格照片中剔除 18 张疑似近重复。去重时将图像缩到 32×32 灰度，取 DCT 左上角 8×8 系数的中位数二值指纹，对 VOC 2007 val、test 的原图与左右翻转图排除位差小于等于 7 的照片。这里只用像素和图片清单，不读保留集的类别或框。这个筛查无法保证排除所有近重复。
+- COCO 80 类版按 train2017 图像 ID 对 20 取余。0 用于校准，1 用于选择超参数，其余用于拟合。内部校准和开发分别使用原 ZIP 前 60,000 个 JPEG 中的 2,998 张和 3,066 张。拟合划分覆盖整个训练归档。按前 60,000 张、接下来 24,000 张和剩余部分取出 53,936、21,542、30,927 张，合计 106,405 张。最后一组用五种较大的网格，中间一组另采困难样本。三值压缩使用 `--zero-limit .60`。最终用全部 5,000 张 val2017 图片和官方 pycocotools 计算边界框指标。
+- 11 款独立 C 程序使用 VOC 的训练图片，验证集选规则，测试集只用于报告。各自的搜索和拟合代码均在 `mini/`。示例骑行照片和猫照片只参与功能检查。
+
+标准版另从 COCO train2017 的完整归档中使用 ID 对 20 取余为 0 的 5,917 张照片做跨场景校准。它们全部通过了同样的像素去重筛查。即使图片里没有重合类别也保留，用于估计误报。通过对 20 取余为 1 的 3,066 张开发图选择混合比例。选定后，再用归档第 60,001 张 JPEG 起、同属余数 1 的另外 2,899 张做复核。这两批内部检查使用 VOC 式匹配，不能直接与官方 COCO AP 比较。
+
+训练时要额外保存局部特征。一次拟合标准版的临时文件约 32 GiB，多个模型的缓存会累积。磁盘有限时，逐项运行并将 `SB_WORK` 设到有足够空间的独立目录。
+
+## 重建原生库与独立程序
+
+```sh
+cmake -S . -B out -DSB_EXTRA=ON -DSB_FOOTPRINT=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build out --parallel 4
+ctest --test-dir out --output-on-failure
+mkdir -p build
+cp out/libswiftbox.so out/libswiftbox80.so build/
+cp out/swiftbox out/swiftbox-mini out/swiftbox-nano out/swiftbox-80 build/
+python tools/amalgamate.py
+```
+
+`-DSB_PORTABLE=ON` 关闭 x86 专用优化，适合与压缩版 C++ 源码逐项比较。用 `-DSB_NO_AVX512=ON` 可单独检查 AVX2 路径。调试时可配置 `-DSB_ASAN=ON` 同时检查越界和未定义行为。发布版 Linux 可执行文件已用 `strip --strip-unneeded` 去掉调试符号。ARM 等其他架构需从源码构建。
+
+## 重建网页
+
+使用 ziglang 0.14.1 中的 C/C++ 编译器生成无系统依赖的 Wasm。发布版经 Binaryen 134 二次缩小，极简页面用 Terser 5.51.4。下面的命令会重建项目中的压缩程序与页面。训练缓存、工具链、原始照片和测试脚本都不进入线上页面。
+
+```sh
+npm install --prefix "$SB_WORK/web-tools" binaryen@134 terser@5.51.4
+export WASM_OPT="$SB_WORK/web-tools/node_modules/.bin/wasm-opt"
+export TERSER="$SB_WORK/web-tools/node_modules/.bin/terser"
+bash web/build.sh --extra
+sh mini/build.sh
+sh mini/pin/build.sh
+sh mini/seed/build.sh
+python web/tiny.py
+python web/bundle.py --extra --site "$SB_WORK/site/swiftbox" SwiftBox.html
+```
+
+最后两条汇编构建命令需要 Linux x86-64、GNU assembler、readelf 和 objcopy。其他系统重建网页时可沿用包内的两个 `.bin`。构建脚本检查 `.text` 无外部重定位。执行 Pin 汇编需要 BMI2，操作系统实际加载的是链接后的共享库。浏览器只执行 Wasm。
+
+`web/bundle.py --only swiftbox standard.html` 可单独封装标准版。网站按需加载所选程序，标准版在 WebAssembly SIMD 不可用时可以改用标量内核。网站资源带有内容摘要后缀。离线版内含全部程序、参数和源码，体积较大。更换文件后应重新评测再更新网页展示数据，标准版 Wasm 专项结果由参数与 Wasm 的联合 SHA-256 检查。
+
+## 重新拟合
+
+```sh
+bash training/reproduce.sh swiftbox
+bash training/reproduce.sh pocket
+bash training/reproduce.sh nano
+bash training/reproduce80.sh
+bash mini/reproduce.sh all
+```
+
+三个 20 类主模型也可用 `bash training/reproduce.sh all` 顺序拟合。生成文件写在 `$SB_WORK` 中，不覆盖 `models/`。20 类或 80 类流程中断后，在代码、工具链和数据都相同的情况下，设置 `SB_RESUME=1` 并执行原命令可跳过已完整结束的步骤。改变任何配置时使用新的目录。用 `cmp models/swiftbox.sbx "$SB_WORK/swiftbox.sbx"` 直接比较二进制。独立 C 拟合器按源文件逐字节比对，也可单独传入 `c100`、`pin`、`seed`、`fold`、`byte`、`lite` 或 `sweep`。
+
+20 类主系列的训练顺序如下。
+
+1. 在训练照片上拟合粗筛规则与候选框树。用一组 4×4 局部块构造偶、奇对称的 PCA 投影和成对聚类中心。
+2. 缓存不同尺寸、反射方向的候选框、标注扰动和背景样本。解带正则项的线性方程组，交替更新满足分类间隔的目标值。
+3. 用第一版模型采集高分背景和得分偏低的正例。加入 COCO 重合类别的训练样本，再在较大尺度上进行第二轮挖掘。用五种额外尺度生成训练窗口，七种额外尺度采集困难窗口。
+4. 按 64 个系数分组，从训练样本估计特征协方差，迭代选择三值系数和缩放值，减小量化前后的打分差。控制最终分类精度的是还原后的离散模板。
+5. 用两个尺度分布的独立训练窗口拟合共享决策树。在拟合时第二组窗口权重为 0.72。对每张校准图运行 18 个视图，用几何、同类和异类得分修正最终排序。导出文件含全部常量表、投影、模板和校准参数。
+6. 标准版先在 VOC 2007 train 的等权合并结果上拟合残差，再对 COCO 校准图片使用按分辨率加权的候选框。第二次拟合的正则系数为 260。按共享项、类别偏置和其他项分别混入 15%、50%、35%，再量化一次。`SB_CALIBRATION_VIEWS` 只在训练时导出校正前的加权候选，发布版保持完整的分数修正。
+
+### 独立 C 程序的拟合
+
+[C100 的拟合脚本](../mini/c100/fit.py) 在 VOC 训练划分搜索每类的一个可打印字符。统计对应条带上红色通道最高位为 1 的像素数，在所有候选边距上计算软 IoU 得分，再对排序较靠前的响应增加权重。位掩码、异或形式和乘数通过验证集比较确定。运行 `bash mini/reproduce.sh c100` 可从图像重新选出 20 个字符并逐字节核对完整源文件。运行 `python tools/check_c100.py --save "$SB_WORK/shuffle.json"` 可独立核对位运算，并在 4,952 张测试照片间整体打乱分数和边距 1,000 次。
+
+Sweep 与 Weave 使用 VOC 2007 train 和 VOC 2012 trainval 共 14,041 张照片。每张图先在 900 个候选窗口中抽取训练样本，合计 880,432 个。Weave 还会用首轮的三值模板遍历全部候选窗口。对与标注重叠较低的背景，采集各类最强误报和总体得分最高的 16 个候选。对与标注充分重合的前景，同时取难例和容易的样本。去除同图内重复窗口后得到 545,092 个追加样本，第二轮拟合把它们的权重乘以 0.8。最后重新量化，从训练图片估计各类的得分偏置。
+
+训练和推理使用不同密度的窗口。发布时只有一个线性模板和一套推理程序。旧模板、追加窗口和原图不会写入 C 字符串。用 `SB_WORK=/path/to/empty-dir bash mini/reproduce.sh sweep` 可以同时重建这两个独立 C 文件并核对字节。
+
+## 评测与交叉检查
+
+```sh
+python tools/sizes.py --check
+python tests/release.py
+bash tools/evaluate.sh voc
+bash tools/evaluate.sh web
+bash tools/evaluate.sh coco
+bash tools/evaluate.sh web-coco
+bash tools/evaluate.sh mini
+python tools/paired.py --save "$SB_WORK/paired.json"
+python tools/check_domain.py --cache "$SB_WORK/transfer-blocks" --save "$SB_WORK/transfer.json"
+python tools/bench.py --model models/swiftbox.sbx models/pocket.sbx models/nano.sbx models/coco80.sbx --resolution 640x480 1280x720 --photos 128 --loops 256 --warmup 32 --save "$SB_WORK/latency.json"
+python mini/bench.py --assembly --save "$SB_WORK/mini-latency.json"
+python tools/bench_wasm.py --compare build/swiftbox-scalar.wasm --save "$SB_WORK/wasm-latency.json"
+```
+
+`tools/evaluate.sh` 输出到 `$SB_WORK/evaluation`，也可指定 `SB_OUTPUT`。VOC、COCO 和 Wasm 的分块缓存放在各自的 `blocks` 子目录。保持环境和数据不变即可从中断处继续。升级工具链、重写解码逻辑或更换数据集时请指定新的输出目录。
+
+完成 20 类主模型的拟合后，`$SB_WORK/extra-ids.npy` 会保留所用的 46,000 个 COCO 图片 ID。用以下命令筛查近重复对结果的影响。它不会修改主评测的样本或分数。
+
+```sh
+SB_COCO=0 SB_COCO_FROM=0 SB_COCO_LIMIT=0 python tools/audit_overlap.py \
+  "$SB_WORK/evaluation/web/swiftbox-quality.npz" --calibration --save "$SB_WORK/overlap.json"
+```
+
+`bash tools/evaluate.sh coco` 先评测全部 80 类，再用 `tools/eval_coco.py --shared` 比较标准版和扩展版都支持的 20 类。`web-coco` 运行相同的高精度档评测，直接实例化网页的 Wasm。两者都保留全部 5,000 张图，每图先截取分数最高的 100 个检测结果，再按类别筛选。类别别名沿用 [extra.py](../training/extra.py) 中的映射。另在 COCO 训练归档保留的 3,066 张开发图上检查过视图合并的方向，这组照片不属于 val2017。
+
+独立汇编比对会检测主机能力。主模型评测复用 C 接口，逐次检查实际视图尺寸。网页专项使用 Wasmtime 直接实例化网站交付的 Wasm，输入为 OpenCV 解码后转换的 RGBA。图像解码、画布重采样和浏览器实现差异会使具体分数略有变化。网页的阈值曲线由同一轮测试的排序和匹配结果生成，随包的 `threshold_counts` 依次记录阈值乘 100、命中框数和误检框数。
+
+[tools/paired.py](../tools/paired.py) 只需 NumPy 和随包的排名档案就能重新计算配对区间。将每类的命中记为正图号、误检记为负图号，按分数降序保存。每次有放回抽取整张图，所有版本复用同一组重复次数。归档不含照片。若已用多个版本的 `eval_wasm.py` 生成相同评测集的预测文件，可通过 `--build old=old.npz new=new.npz --archive comparisons.npz` 重新做匹配。
+
+```sh
+python tests/smoke.py --bin out
+python tests/compact.py
+bash tests/tiny_bounds.sh
+node tests/wasm.cjs
+node tests/wasm.cjs --stress --save "$SB_WORK/memory.json"
+python tests/web_smoke.py SwiftBox.html
+python tests/tiny_web.py
+sh training/build.sh
+PYTHONPATH=build:training:tools:python python tests/training_checks.py
+cmake -S . -B reference -DSB_EXTRA=ON -DSB_PORTABLE=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build reference --parallel 4
+python tests/packing.py --lib-dir reference --voc 3
+```
+
+网页测试会启动独立的本机 Chromium 或 Chrome，使用模拟相机和合成短视频。视频测试需要 FFmpeg。它们检查组件交互、语言、输出坐标、文件体积和相机资源回收。真机温度、功耗、摄像头权限、Safari 的行为和手机帧率仍需在具体设备上测试。

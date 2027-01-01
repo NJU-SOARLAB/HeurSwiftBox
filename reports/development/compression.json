@@ -1,0 +1,138 @@
+{
+  "split": "VOC 2007 validation. Native 20-class detector, 18 views. Values are fractions. Intermediate low-precision probes replayed via the previous decoder using the exact same rounded values.",
+  "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+  "previous": {
+    "images": 2510,
+    "map07": 0.42360202721463336,
+    "integral_ap": 0.41297655642268405,
+    "cut": 0.4,
+    "precision": 0.6897053473990542,
+    "recall": 0.3006183605517679,
+    "bytes": 37588
+  },
+  "quantizer_fields": [
+    "proposal leaves",
+    "visual vocabulary",
+    "class geometry",
+    "context leaves",
+    "score correction"
+  ],
+  "packing_trials": [
+    {
+      "bits": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "bytes": 34637,
+      "images": 2510,
+      "map07": 0.41995,
+      "integral_ap": 0.40903,
+      "cut": 0.4,
+      "precision": 0.6875,
+      "recall": 0.29824
+    },
+    {
+      "bits": [
+        5,
+        6,
+        5,
+        5,
+        5
+      ],
+      "bytes": 34894,
+      "images": 2510,
+      "map07": 0.41778,
+      "integral_ap": 0.40627,
+      "cut": 0.4,
+      "precision": 0.6956399999999999,
+      "recall": 0.28809
+    },
+    {
+      "bits": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "bytes": 35822,
+      "images": 2510,
+      "map07": 0.42414,
+      "integral_ap": 0.41328000000000004,
+      "cut": 0.4,
+      "precision": 0.6930700000000001,
+      "recall": 0.29967
+    },
+    {
+      "bits": [
+        4,
+        5,
+        5,
+        4,
+        5
+      ],
+      "bytes": 34074,
+      "images": 2510,
+      "map07": 0.42099,
+      "integral_ap": 0.40945000000000004,
+      "cut": 0.4,
+      "precision": 0.6934300000000001,
+      "recall": 0.30125
+    },
+    {
+      "bits": [
+        6,
+        6,
+        5,
+        5,
+        5
+      ],
+      "bytes": 35113,
+      "images": 2510,
+      "map07": 0.42111,
+      "integral_ap": 0.41087000000000007,
+      "cut": 0.4,
+      "precision": 0.70186,
+      "recall": 0.29935
+    }
+  ],
+  "sparsity_trials": [
+    {
+      "zero_threshold": 0.54,
+      "bytes": 35094,
+      "images": 2510,
+      "map07": 0.4188731834678478,
+      "integral_ap": 0.40997316317240395
+    },
+    {
+      "zero_threshold": 0.5700000000000001,
+      "bytes": 34413,
+      "images": 2510,
+      "map07": 0.41638546526976433,
+      "integral_ap": 0.40457165510155846
+    },
+    {
+      "zero_threshold": 0.6,
+      "bytes": 33574,
+      "images": 2510,
+      "map07": 0.4156798985105049,
+      "integral_ap": 0.4062419048568495
+    }
+  ],
+  "selected": {
+    "images": 2510,
+    "map07": 0.4255016565392517,
+    "integral_ap": 0.41493299878289863,
+    "cut": 0.4,
+    "precision": 0.6928989751098097,
+    "recall": 0.3001426985888695,
+    "bytes": 35822
+  },
+  "notes": [
+    "Packing probes retain the previous correction, requantized at the indicated bit width. Byte counts are for the corresponding rANS files with headers. The final fit recalibrates using the actual encoded detector.",
+    "The three pruning probes refit the trees for sparser templates, then reuse the selected correction. They measure this cheaper change only. They are not separate full calibrations."
+  ]
+}

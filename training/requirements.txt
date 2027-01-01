@@ -1,0 +1,15 @@
+# For rebuilding models and measuring AP on Linux. Python 3.12 was used for the release.
+# If using the GUI build of opencv-python, omit the headless package.
+numpy>=2.0,<3
+scipy>=1.12
+opencv-python-headless>=4.9
+pybind11>=2.12
+threadpoolctl>=3.3
+# COCO metadata and official metrics only
+ijson>=3.2
+pycocotools>=2.0.7
+# Image orientation and video tests only
+pillow>=10
+
+# Independent verification of each browser detector
+wasmtime==51.0.0

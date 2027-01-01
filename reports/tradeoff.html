@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwiftBox 体积与精度</title>
+<style>
+:root{--ink:var(--foreground,#223542);--small:color-mix(in srgb,var(--ink) 72%,transparent);--track:var(--secondary,#edf1f3);--rule:var(--border,#d3dee6);--bar:var(--chart-2,#067665);--alt:var(--chart-1,#497ec2);--soft:var(--accent-surface,#e6f4f2)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{padding:0;margin:0;color:var(--ink);font:14px/1.5 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+button{cursor:pointer;background:none;border:0;color:inherit;font:inherit;touch-action:manipulation;padding:0}
+button:focus-visible{outline:2px solid var(--ring,#3280b4);outline-offset:2px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:1px 0 12px}
+nav>div{display:flex;gap:14px;align-items:center}
+nav button[aria-pressed=true]{font-weight:650;color:var(--ink)}
+nav>div:first-child button{padding:5px 0 3px;color:var(--small);border-bottom:2px solid transparent}
+nav>div:first-child [aria-pressed=true]{border-color:var(--bar);color:var(--ink)}
+#unit{gap:0;padding:3px;background:var(--track);border-radius:var(--radius,8px)}
+#unit button{padding:3px 9px;font-size:12px;color:var(--small);border-radius:calc(var(--radius,8px) - 2px)}
+#unit button[aria-pressed=true]{background:var(--card,#fff);color:var(--ink);box-shadow:0 1px 3px #16191f13}
+.grid{display:grid;width:100%;grid-template-columns:76px minmax(85px,1fr) 78px minmax(85px,1fr) 67px;gap:11px;align-items:center;text-align:right;min-width:0}
+.grid span:first-child{text-align:left}
+.axis{font-size:12px;color:var(--small);border-bottom:1px solid var(--rule);padding-bottom:5px}
+.axis span:nth-child(2),.axis span:nth-child(3){grid-column:span 2}
+.row{height:32px;border-radius:5px;position:relative;font-size:13px}
+.row:hover{background:var(--track)}
+.row[aria-pressed=true]{font-weight:700}
+.row i{height:9px;background:var(--track);display:block;overflow:hidden;border-radius:2px}
+.row b{display:block;height:9px;background:var(--alt);width:var(--len);min-width:1px;border-radius:2px}
+.row i:nth-child(4) b{background:var(--bar)}
+.row:not([aria-pressed=true]) b{opacity:.76}
+.row[aria-pressed=true] span:last-child{color:var(--bar)}
+.row[aria-pressed=true] span:first-child:after{content:"";width:5px;height:5px;display:inline-block;background:var(--bar);border-radius:50%;vertical-align:middle;margin-left:5px}
+#detail{font-size:13px;line-height:1.65;padding-top:10px;border-top:1px solid var(--rule);min-height:33px}
+p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
+#more{color:var(--small);font-size:12px;padding:3px 0 7px;text-decoration:underline;text-underline-offset:3px}
+#more:hover{color:var(--ink)}
+@media(max-width:560px){
+  .grid{grid-template-columns:59px minmax(22px,1fr) 56px minmax(28px,1.25fr) 52px;gap:6px}
+  .row{font-size:12px;height:31px}
+  nav{font-size:13px;margin:0 0 10px;gap:6px}
+  nav>div{gap:10px}
+  #unit button{padding:3px 6px;font-size:11.5px}
+  .axis{font-size:11.5px}
+  #detail{font-size:12px}
+}
+@media(max-width:330px){.grid{gap:4px;grid-template-columns:53px minmax(16px,1fr) 49px minmax(16px,1fr) 48px}.row{font-size:11px}.row[aria-pressed=true] span:first-child:after{display:none}}
+</style></head>
+<body>
+<nav aria-label="图表设置">
+<div><button data-mode="1" aria-pressed="true">标准版迭代</button><button data-mode="0" aria-pressed="false">14 款对比</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
+<div id="unit"><button data-unit="data" aria-pressed="true">模型参数</button><button data-unit="c" aria-pressed="false">含参数源码</button><button data-unit="w" aria-pressed="false">含参数 Wasm</button></div>
+</nav>
+<div class="grid axis"><span id="name">检测器</span><span id="left">体积 · B</span><span id="right">mAP@50</span></div>
+<div id="plot" aria-label="体积与精度条形图"></div>
+<button id="more" type="button">展开全部 14 款</button>
+<div id="detail" aria-live="polite"></div>
+<p id="note"></p>
+<script>
+const data=[[{"name":"C100","key":"c100","c":100,"w":167,"data":0,"machine":null,"ap":1.266106333817936,"p":2.750783699059561,"r":2.9172207446808507,"cut":0.9,"compact":true,"shuffled":1.3715528020590835},{"name":"Pin","key":"pin","c":196,"w":319,"data":0,"machine":100,"ap":2.2204050999573717,"p":3.234782608695652,"r":0.772938829787234,"cut":0.6,"compact":true},{"name":"Seed","key":"seed","c":353,"w":532,"data":0,"machine":255,"ap":2.245319660397973,"p":4.219225750326229,"r":2.4185505319148937,"cut":0.6,"compact":true},{"name":"C 568","key":"c320","c":733,"w":952,"data":0,"machine":null,"ap":2.2195565814686566,"p":6.055363321799308,"r":2.327127659574468,"cut":0.6,"compact":true},{"name":"Byte","key":"byte","c":824,"w":1053,"data":0,"machine":null,"ap":2.8136437684232267,"p":4.987768415330253,"r":3.0501994680851063,"cut":0.6,"compact":true},{"name":"Grain","key":"grain","c":997,"w":1309,"data":0,"machine":null,"ap":3.6610362337800217,"p":13.376010781671157,"r":3.2995345744680855,"cut":0.28,"compact":true},{"name":"Fold","key":"fold","c":1791,"w":2106,"data":0,"machine":null,"ap":10.93511040171408,"p":24.485399712781238,"r":8.502327127659575,"cut":0.28,"compact":true},{"name":"Trit","key":"trit","c":2559,"w":3693,"data":0,"machine":null,"ap":7.234106311743542,"p":19.558359621451103,"r":7.214095744680852,"cut":0.28,"compact":true},{"name":"Sweep","key":"sweep","c":3387,"w":4551,"data":0,"machine":null,"ap":17.60976167513783,"p":34.69928644240571,"r":14.145611702127658,"cut":0.28,"compact":true},{"name":"Lite","key":"lite","c":3450,"w":4553,"data":0,"machine":null,"ap":8.618565510756666,"p":20.698924731182796,"r":8.319481382978724,"cut":0.28,"compact":true},{"name":"Weave","key":"weave","c":4585,"w":5705,"data":0,"machine":null,"ap":21.40026038134637,"p":38.642297650130544,"r":15.990691489361703,"cut":0.28,"compact":true},{"name":"Nano","key":"nano","c":40885,"w":52844,"data":15310,"machine":null,"ap":36.11758437330823,"p":55.135615829257446,"r":30.91755319148936,"cut":0.28,"compact":false},{"name":"Pocket","key":"pocket","c":50136,"w":62095,"data":24561,"machine":null,"ap":39.81299774800051,"p":56.383547008547005,"r":35.089760638297875,"cut":0.28,"compact":false},{"name":"标准版","key":"swiftbox","c":61397,"w":73356,"data":35822,"machine":null,"ap":42.255125468234596,"p":68.34955021112539,"r":30.94248670212766,"cut":0.4,"compact":false}],[{"key":"v5","name":"V5","c":112194,"w":115073,"data":72023,"ap":39.605796425167114,"p":67.00416914830257,"r":28.050199468085108,"cut":0.4,"views":10},{"key":"v6","name":"V6","c":74593,"w":86523,"data":42990,"ap":41.107217015675836,"p":65.65272496831433,"r":30.13630319148936,"cut":0.4,"views":18},{"key":"v7","name":"V7","c":64620,"w":81914,"data":38082,"ap":41.85063269684719,"p":66.49602824360106,"r":31.30817819148936,"cut":0.4,"views":18},{"key":"v8","name":"V8","c":64802,"w":76121,"data":38082,"ap":42.13371270473784,"p":68.88307807246919,"r":30.651595744680847,"cut":0.4,"views":18},{"key":"v9","name":"V9","c":63409,"w":75672,"data":37588,"ap":42.47702783030025,"p":67.96762589928058,"r":31.407912234042552,"cut":0.4,"views":18},{"key":"v10","name":"V10","c":61397,"w":73356,"data":35822,"ap":42.401403007073,"p":68.35257467472971,"r":31.00066489361702,"cut":0.4,"views":18}],[{"key":"small_recall_040","name":"小目标","n":2286,"before":11.854768153980752,"after":12.16097987751531,"delta":0.30621172353455794,"low":-0.26049386528326657,"high":0.923641724569352},{"key":"medium_recall_040","name":"中目标","n":4591,"before":22.086691352646483,"after":21.825310389893268,"delta":-0.2613809627532132,"low":-0.8684331691908261,"high":0.37351584906422475},{"key":"large_recall_040","name":"大目标","n":5155,"before":48.38021338506305,"after":47.526673132880696,"delta":-0.8535402521823499,"low":-1.4720682989009715,"high":-0.3076865419718449},{"key":"recall_040","name":"全部","n":12032,"before":31.407912234042552,"after":31.00066489361702,"delta":-0.4072473404255317,"low":-0.7883343278607455,"high":-0.041801004972991954}]];
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN');
+let mode=1,unit='data',selected=data[1].at(-1).key,expanded=false;
+function choice(q,p,t){document.querySelectorAll(q).forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[p]===String(t))))}
+function highlight(t){
+  selected=t.key;
+  choice('.row','key',selected);
+  if(mode===2){
+    const sign=t.delta>0?'上升':t.delta===0?'变化':'下降';
+    $('detail').textContent=t.name+'共 '+fmt(t.n)+' 个。召回率'+sign+' '+Math.abs(t.delta).toFixed(2)+' 个百分点。变化的 95% 区间为 '+t.low.toFixed(2)+' 至 '+t.high.toFixed(2)+' 个百分点。';
+    return;
+  }
+  const info=t.compact?('参数已写入 C 文件'+(t.machine?'，x86-64 机器码含参 '+t.machine+' B':'')):('模型参数 '+fmt(t.data)+' B，含参源码 '+fmt(t.c)+' B，含参 Wasm '+fmt(t.w)+' B'+(t.views?'，'+t.views+' 个视图':''));
+  $('detail').textContent=t.name+'　'+info+'。阈值 '+t.cut.toFixed(2)+' 时，精确率 '+t.p.toFixed(1)+'%，召回率 '+t.r.toFixed(1)+'%。';
+  if(t.key==='c100')$('detail').textContent+=' 每类只能选择两种居中框，随机打乱图像和输出配对的 mAP@50 均值为 '+t.shuffled.toFixed(2)+'%。';
+  if(mode===1&&t!==data[1][0]){
+    const base=data[1][0],saved=(1-t.data/base.data)*100;
+    $('detail').textContent+=' 相比 '+base.name+'，模型参数减少 '+saved.toFixed(1)+'%。';
+  }
+  if(t.key==='swiftbox')$('detail').textContent+=' 网页 Wasm 实测 mAP@50 为 '+data[1].at(-1).ap.toFixed(2)+'%。';
+}
+function draw(){
+  choice('[data-mode]','mode',mode);choice('[data-unit]','unit',unit);
+  const recall=mode===2;
+  $('name').textContent=['检测器','版本','目标'][mode];
+  $('left').textContent=recall?data[1].at(-2).name+' 召回率':({data:'参数',c:'源码',w:'Wasm'}[unit]+' · B');
+  $('right').textContent=recall?data[1].at(-1).name+' 召回率':'mAP@50';
+  $('unit').hidden=recall;
+  $('more').hidden=!!mode||unit==='data';
+  $('more').textContent=expanded?'收起':'展开全部 '+data[0].length+' 款';
+  const ceiling=unit==='data'?(mode?80000:40000):mode?120000:80000;
+  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave'].includes(x.key))));
+  $('plot').replaceChildren(...visible.map(t=>{
+    const b=document.createElement('button');
+    b.className='grid row';b.dataset.key=t.key;
+    const size=(recall?2*t.before:100*t[unit]/ceiling).toFixed(4),ap=(2*(recall?t.after:t.ap)).toFixed(4);
+    const left=recall?t.before.toFixed(2)+'%':fmt(t[unit]),right=(recall?t.after:t.ap).toFixed(2)+'%';
+    b.innerHTML='<span>'+t.name+'</span><i><b style="--len:'+size+'%"></b></i><span>'+left+'</span><i><b style="--len:'+ap+'%"></b></i><span>'+right+'</span>';
+    b.onclick=()=>highlight(t);
+    return b;
+  }));
+  highlight(visible.find(x=>x.key===selected)||(recall?visible[0]:visible.at(-1)));
+  $('note').textContent=recall?'VOC 2007 测试集，网页 Wasm，阈值 0.40。按框面积平方根除以照片长边分组，分界是 0.12 和 0.32。按整张图配对重抽 1,000 次，满刻度 50%。':'VOC 2007 测试集全部 4,952 张照片，11 点法。'+(mode?'使用各版 Wasm，V7 为中间版本。':'使用原生 C 或 C++，多档模型取高精度档。')+(!mode&&unit==='data'?'仅列有独立参数文件的三款。':'')+'满刻度分别为 '+fmt(ceiling)+' B 和 50%。';
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);if(mode===0&&unit==='data')unit='c';draw()});
+document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{unit=b.dataset.unit;draw()});
+$('more').onclick=()=>{expanded=!expanded;draw()};draw();
+</script></body></html>

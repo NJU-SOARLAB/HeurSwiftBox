@@ -1,0 +1,1483 @@
+{
+  "cpu": "AMD EPYC 9T24 96-Core Processor",
+  "os": "Linux",
+  "arch": "x86_64",
+  "threads": 1,
+  "method": "Batch 1, decoded BGR input to C API boxes. Includes internal resize, feature extraction, scoring, box fusion, and ctypes call. Excludes decoding, external resize, rendering and file I/O.",
+  "collection": "dev",
+  "rows": [
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 224,
+      "candidates": 80,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 218,
+      "mean_ms": 5.85849475,
+      "p50_ms": 5.594599499999999,
+      "p95_ms": 7.3071702499999995,
+      "p99_ms": 7.464045,
+      "fps": 170.69230965855178,
+      "last_rasters": [
+        [
+          448,
+          336
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 280,
+      "mean_ms": 9.448118230468749,
+      "p50_ms": 8.7929475,
+      "p95_ms": 11.767345500000001,
+      "p99_ms": 11.99587695,
+      "fps": 105.84118187420133,
+      "last_rasters": [
+        [
+          432,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 342,
+      "mean_ms": 42.9640765,
+      "p50_ms": 40.945424,
+      "p95_ms": 53.046293,
+      "p99_ms": 59.847601949999934,
+      "fps": 23.2752588083675,
+      "last_rasters": [
+        [
+          440,
+          330
+        ],
+        [
+          438,
+          330
+        ],
+        [
+          488,
+          368
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 384,
+      "mean_ms": 326.2215239296875,
+      "p50_ms": 320.1485775,
+      "p95_ms": 382.074081,
+      "p99_ms": 420.15322344999987,
+      "fps": 3.0654016569904075,
+      "last_rasters": [
+        [
+          440,
+          330
+        ],
+        [
+          438,
+          330
+        ],
+        [
+          488,
+          368
+        ],
+        [
+          434,
+          329
+        ],
+        [
+          490,
+          370
+        ],
+        [
+          576,
+          432
+        ],
+        [
+          486,
+          366
+        ],
+        [
+          448,
+          336
+        ],
+        [
+          496,
+          372
+        ],
+        [
+          468,
+          354
+        ],
+        [
+          510,
+          385
+        ],
+        [
+          536,
+          404
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          450,
+          336
+        ],
+        [
+          704,
+          528
+        ],
+        [
+          748,
+          560
+        ],
+        [
+          456,
+          342
+        ],
+        [
+          476,
+          357
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 224,
+      "candidates": 80,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 208,
+      "mean_ms": 5.5351805585937495,
+      "p50_ms": 5.446128999999999,
+      "p95_ms": 6.02434175,
+      "p99_ms": 7.554540399999999,
+      "fps": 180.6625799130312,
+      "last_rasters": [
+        [
+          560,
+          320
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 240,
+      "mean_ms": 8.602590109374999,
+      "p50_ms": 7.979443999999999,
+      "p95_ms": 11.0168395,
+      "p99_ms": 11.326194799999998,
+      "fps": 116.24405990356463,
+      "last_rasters": [
+        [
+          576,
+          328
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 322,
+      "mean_ms": 38.0754890859375,
+      "p50_ms": 36.401644,
+      "p95_ms": 48.090989,
+      "p99_ms": 50.390135999999984,
+      "fps": 26.263615360080355,
+      "last_rasters": [
+        [
+          616,
+          350
+        ],
+        [
+          584,
+          328
+        ],
+        [
+          610,
+          345
+        ]
+      ]
+    },
+    {
+      "model": "swiftbox.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 35822,
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 392,
+      "mean_ms": 285.543137953125,
+      "p50_ms": 279.544562,
+      "p95_ms": 329.99603949999994,
+      "p99_ms": 346.06191039999993,
+      "fps": 3.5020978167024306,
+      "last_rasters": [
+        [
+          616,
+          350
+        ],
+        [
+          584,
+          328
+        ],
+        [
+          610,
+          345
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          588,
+          330
+        ],
+        [
+          576,
+          324
+        ],
+        [
+          567,
+          322
+        ],
+        [
+          560,
+          320
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          624,
+          352
+        ],
+        [
+          612,
+          342
+        ],
+        [
+          670,
+          375
+        ],
+        [
+          640,
+          360
+        ],
+        [
+          600,
+          336
+        ],
+        [
+          704,
+          396
+        ],
+        [
+          748,
+          420
+        ],
+        [
+          608,
+          344
+        ],
+        [
+          612,
+          342
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 224,
+      "candidates": 80,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 204,
+      "mean_ms": 5.20582942578125,
+      "p50_ms": 5.0267295,
+      "p95_ms": 6.324394249999999,
+      "p99_ms": 6.64580245,
+      "fps": 192.0923484445378,
+      "last_rasters": [
+        [
+          448,
+          336
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 280,
+      "mean_ms": 7.6529672578125,
+      "p50_ms": 7.443001499999999,
+      "p95_ms": 9.087795,
+      "p99_ms": 9.944701449999998,
+      "fps": 130.6682710525325,
+      "last_rasters": [
+        [
+          432,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 342,
+      "mean_ms": 37.342557296875,
+      "p50_ms": 35.8976135,
+      "p95_ms": 46.864655,
+      "p99_ms": 50.38578739999999,
+      "fps": 26.779097961876452,
+      "last_rasters": [
+        [
+          440,
+          330
+        ],
+        [
+          438,
+          330
+        ],
+        [
+          488,
+          368
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 400,
+      "mean_ms": 299.95860694921873,
+      "p50_ms": 287.6128005,
+      "p95_ms": 394.49318324999996,
+      "p99_ms": 415.7521620999999,
+      "fps": 3.33379331958724,
+      "last_rasters": [
+        [
+          440,
+          330
+        ],
+        [
+          438,
+          330
+        ],
+        [
+          488,
+          368
+        ],
+        [
+          434,
+          329
+        ],
+        [
+          490,
+          370
+        ],
+        [
+          576,
+          432
+        ],
+        [
+          486,
+          366
+        ],
+        [
+          448,
+          336
+        ],
+        [
+          496,
+          372
+        ],
+        [
+          468,
+          354
+        ],
+        [
+          510,
+          385
+        ],
+        [
+          536,
+          404
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          450,
+          336
+        ],
+        [
+          704,
+          528
+        ],
+        [
+          748,
+          560
+        ],
+        [
+          456,
+          342
+        ],
+        [
+          476,
+          357
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 224,
+      "candidates": 80,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 200,
+      "mean_ms": 5.10625827734375,
+      "p50_ms": 4.887074999999999,
+      "p95_ms": 6.57715025,
+      "p99_ms": 6.807364499999999,
+      "fps": 195.83811583463321,
+      "last_rasters": [
+        [
+          560,
+          320
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 240,
+      "mean_ms": 7.08777904296875,
+      "p50_ms": 6.9496,
+      "p95_ms": 7.52718675,
+      "p99_ms": 9.538981649999997,
+      "fps": 141.08791963429283,
+      "last_rasters": [
+        [
+          576,
+          328
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 324,
+      "mean_ms": 33.50709869921875,
+      "p50_ms": 31.896172,
+      "p95_ms": 42.540667,
+      "p99_ms": 44.790418499999994,
+      "fps": 29.844422191746368,
+      "last_rasters": [
+        [
+          616,
+          350
+        ],
+        [
+          584,
+          328
+        ],
+        [
+          610,
+          345
+        ]
+      ]
+    },
+    {
+      "model": "pocket.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 24561,
+      "model_sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 382,
+      "mean_ms": 248.04605201171876,
+      "p50_ms": 244.1509995,
+      "p95_ms": 277.240721,
+      "p99_ms": 299.1205055999998,
+      "fps": 4.031509439032538,
+      "last_rasters": [
+        [
+          616,
+          350
+        ],
+        [
+          584,
+          328
+        ],
+        [
+          610,
+          345
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          588,
+          330
+        ],
+        [
+          576,
+          324
+        ],
+        [
+          567,
+          322
+        ],
+        [
+          560,
+          320
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          624,
+          352
+        ],
+        [
+          612,
+          342
+        ],
+        [
+          670,
+          375
+        ],
+        [
+          640,
+          360
+        ],
+        [
+          600,
+          336
+        ],
+        [
+          704,
+          396
+        ],
+        [
+          748,
+          420
+        ],
+        [
+          608,
+          344
+        ],
+        [
+          612,
+          342
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 192,
+      "candidates": 64,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 228,
+      "mean_ms": 4.18390168359375,
+      "p50_ms": 3.7667569999999997,
+      "p95_ms": 5.0415410000000005,
+      "p99_ms": 5.293922849999999,
+      "fps": 239.01135247065676,
+      "last_rasters": [
+        [
+          432,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 240,
+      "candidates": 112,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 238,
+      "mean_ms": 5.638039808593749,
+      "p50_ms": 5.2899385,
+      "p95_ms": 6.8537845,
+      "p99_ms": 7.572297899999999,
+      "fps": 177.36660859963348,
+      "last_rasters": [
+        [
+          480,
+          360
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 350,
+      "mean_ms": 25.403592609375,
+      "p50_ms": 24.078958999999998,
+      "p95_ms": 32.051298749999994,
+      "p99_ms": 33.39503129999999,
+      "fps": 39.36451097200156,
+      "last_rasters": [
+        [
+          432,
+          324
+        ],
+        [
+          480,
+          360
+        ],
+        [
+          500,
+          375
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 364,
+      "mean_ms": 261.2161430546875,
+      "p50_ms": 254.16855299999997,
+      "p95_ms": 315.76411475,
+      "p99_ms": 362.02974314999994,
+      "fps": 3.828247321570178,
+      "last_rasters": [
+        [
+          440,
+          330
+        ],
+        [
+          438,
+          330
+        ],
+        [
+          488,
+          368
+        ],
+        [
+          434,
+          329
+        ],
+        [
+          490,
+          370
+        ],
+        [
+          576,
+          432
+        ],
+        [
+          486,
+          366
+        ],
+        [
+          448,
+          336
+        ],
+        [
+          496,
+          372
+        ],
+        [
+          468,
+          354
+        ],
+        [
+          510,
+          385
+        ],
+        [
+          536,
+          404
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          450,
+          336
+        ],
+        [
+          704,
+          528
+        ],
+        [
+          748,
+          560
+        ],
+        [
+          456,
+          342
+        ],
+        [
+          476,
+          357
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 192,
+      "candidates": 64,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 166,
+      "mean_ms": 4.23112514453125,
+      "p50_ms": 4.134475,
+      "p95_ms": 5.118407749999999,
+      "p99_ms": 5.562423399999999,
+      "fps": 236.34375392855137,
+      "last_rasters": [
+        [
+          576,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 240,
+      "candidates": 112,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 240,
+      "mean_ms": 5.70649174609375,
+      "p50_ms": 5.444259,
+      "p95_ms": 5.835096999999999,
+      "p99_ms": 7.034530549999989,
+      "fps": 175.23901628080463,
+      "last_rasters": [
+        [
+          600,
+          340
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 312,
+      "mean_ms": 23.178503179687496,
+      "p50_ms": 22.111776999999996,
+      "p95_ms": 29.6917905,
+      "p99_ms": 32.1733966,
+      "fps": 43.143424415617616,
+      "last_rasters": [
+        [
+          576,
+          328
+        ],
+        [
+          600,
+          340
+        ],
+        [
+          600,
+          336
+        ]
+      ]
+    },
+    {
+      "model": "nano.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 15310,
+      "model_sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 342,
+      "mean_ms": 216.7275763007812,
+      "p50_ms": 214.0442875,
+      "p95_ms": 244.0793765,
+      "p99_ms": 252.319406,
+      "fps": 4.61408749670217,
+      "last_rasters": [
+        [
+          616,
+          350
+        ],
+        [
+          584,
+          328
+        ],
+        [
+          610,
+          345
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          588,
+          330
+        ],
+        [
+          576,
+          324
+        ],
+        [
+          567,
+          322
+        ],
+        [
+          560,
+          320
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          624,
+          352
+        ],
+        [
+          612,
+          342
+        ],
+        [
+          670,
+          375
+        ],
+        [
+          640,
+          360
+        ],
+        [
+          600,
+          336
+        ],
+        [
+          704,
+          396
+        ],
+        [
+          748,
+          420
+        ],
+        [
+          608,
+          344
+        ],
+        [
+          612,
+          342
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 192,
+      "candidates": 72,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 200,
+      "mean_ms": 5.44691864453125,
+      "p50_ms": 5.17679,
+      "p95_ms": 6.68935125,
+      "p99_ms": 6.992324349999999,
+      "fps": 183.59003782882053,
+      "last_rasters": [
+        [
+          432,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 238,
+      "mean_ms": 8.622917921874999,
+      "p50_ms": 8.3784235,
+      "p95_ms": 10.45481575,
+      "p99_ms": 11.255687899999998,
+      "fps": 115.97002419136518,
+      "last_rasters": [
+        [
+          432,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 270,
+      "mean_ms": 33.1881408359375,
+      "p50_ms": 31.585592499999997,
+      "p95_ms": 40.93720375,
+      "p99_ms": 43.937998599999986,
+      "fps": 30.131244920991726,
+      "last_rasters": [
+        [
+          432,
+          324
+        ],
+        [
+          480,
+          360
+        ],
+        [
+          500,
+          375
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "640x480",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 392,
+      "mean_ms": 318.54991113281244,
+      "p50_ms": 311.33731,
+      "p95_ms": 365.90892249999996,
+      "p99_ms": 430.82888469999995,
+      "fps": 3.1392254872834413,
+      "last_rasters": [
+        [
+          440,
+          330
+        ],
+        [
+          438,
+          330
+        ],
+        [
+          488,
+          368
+        ],
+        [
+          434,
+          329
+        ],
+        [
+          490,
+          370
+        ],
+        [
+          576,
+          432
+        ],
+        [
+          486,
+          366
+        ],
+        [
+          448,
+          336
+        ],
+        [
+          496,
+          372
+        ],
+        [
+          468,
+          354
+        ],
+        [
+          510,
+          385
+        ],
+        [
+          536,
+          404
+        ],
+        [
+          640,
+          480
+        ],
+        [
+          450,
+          336
+        ],
+        [
+          704,
+          528
+        ],
+        [
+          748,
+          560
+        ],
+        [
+          456,
+          342
+        ],
+        [
+          476,
+          357
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "fast",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 192,
+      "candidates": 72,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 154,
+      "mean_ms": 5.539265734374999,
+      "p50_ms": 5.272663,
+      "p95_ms": 5.57988075,
+      "p99_ms": 7.085482349999995,
+      "fps": 180.5293423267824,
+      "last_rasters": [
+        [
+          576,
+          324
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "balanced",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 1,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 152,
+      "mean_ms": 8.409349562500001,
+      "p50_ms": 8.229408,
+      "p95_ms": 9.994052,
+      "p99_ms": 11.279904899999995,
+      "fps": 118.91526123011013,
+      "last_rasters": [
+        [
+          576,
+          328
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "detail",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 288,
+      "candidates": 160,
+      "passes": 3,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 216,
+      "mean_ms": 30.2166089375,
+      "p50_ms": 29.0691715,
+      "p95_ms": 37.45395025,
+      "p99_ms": 39.991002599999995,
+      "fps": 33.094382035667834,
+      "last_rasters": [
+        [
+          576,
+          328
+        ],
+        [
+          600,
+          340
+        ],
+        [
+          600,
+          336
+        ]
+      ]
+    },
+    {
+      "model": "coco80.sbx",
+      "backend": "avx512-vnni",
+      "bytes": 75163,
+      "model_sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d",
+      "mode": "quality",
+      "images": 128,
+      "resolution": "1280x720",
+      "grid_scale": 352,
+      "candidates": 210,
+      "passes": 18,
+      "threshold": 0.28,
+      "warmup": 32,
+      "frames": 256,
+      "boxes": 362,
+      "mean_ms": 284.57073773046875,
+      "p50_ms": 276.9354145,
+      "p95_ms": 332.37972974999997,
+      "p99_ms": 367.3265800499998,
+      "fps": 3.514064755832872,
+      "last_rasters": [
+        [
+          616,
+          350
+        ],
+        [
+          584,
+          328
+        ],
+        [
+          610,
+          345
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          588,
+          330
+        ],
+        [
+          576,
+          324
+        ],
+        [
+          567,
+          322
+        ],
+        [
+          560,
+          320
+        ],
+        [
+          620,
+          350
+        ],
+        [
+          624,
+          352
+        ],
+        [
+          612,
+          342
+        ],
+        [
+          670,
+          375
+        ],
+        [
+          640,
+          360
+        ],
+        [
+          600,
+          336
+        ],
+        [
+          704,
+          396
+        ],
+        [
+          748,
+          420
+        ],
+        [
+          608,
+          344
+        ],
+        [
+          612,
+          342
+        ]
+      ]
+    }
+  ],
+  "scheduling": "Each stream used one pinned vCPU. Different runs overlapped on separate physical cores of the shared host."
+}

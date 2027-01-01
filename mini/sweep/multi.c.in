@@ -1,0 +1,104 @@
+typedef float F;
+F L(F x,F y){return x<y?x:y;}
+F H(F x,F y){return x>y?x:y;}
+@CLAMP@
+void d(unsigned char*i,F*o){
+    int j=184320,p,q,u,v,k,l,a,b,x,y,h,n,c,N=0;
+    F z[10240]={0},g[21780]={0},f[@D@],W[@D@][20],s[20],t,U,V,R,S[20][@COUNT@],G[@COUNT@][4],M=0,Q=0,E;
+    char*e="@DATA@";
+    while(j--){
+        unsigned char*d=i+4*j+1;
+        t=j%576-3u>569?0:d[12]-d[-12];
+        U=j-1728u>180863?0:d[6912]-d[-6912];
+        R=__builtin_fabsf(t);V=__builtin_fabsf(U);
+        F m=L(R,V);
+        F*X=z+(j/5760*32+j/18%32)*10;
+        *X+=R-m;X[1]+=V-m;X[2]+=m;X[3]+=t*U<0?-m:m;
+        X[4]+=t;X[5]+=U;
+        X[6]+=d[-1]-*d;X[7]+=d[1]-*d;X[8]+=*d-128;X[9]+=R+V;
+    }
+    while(++j<10240){
+        p=j%10;
+        t=z[j]/(p-6u>2?5760+z[j-p+9]:23760);
+        for(k=2;k--;){
+            F*d=g+2*j+680+j/320*20+k;
+            *d=(k?t*t:t)+d[-20]+d[-660]-d[-680];
+        }
+    }
+    for(k=n=0,h=102;n<@N@;n++){
+        j=n%@D@;
+        while(k<@LOW@)k=k*92+e[h++]-35;
+        l=k%@RADIX@;k=l<2?k/@RADIX@:k/@RADIX@*@ZERO@+l-2;
+        p=e[j<@MAIN@?j%30:j-@SHIFT@]-35;
+        W[j][n/@D@]=(l<2?l*2-1:0)*p*p;
+    }
+
+    for(a=1;++a<8;)for(b=1;++b<8;)
+    for(x=2*a@X0@;x+2*a<33;x+=2@DX@)
+    for(y=2*b@Y0@;y+2*b<33;y+=2@DY@){
+        n=0;
+        for(j=-@HALF@;j<@HALF@;j++)for(k=-@HALF@;k<0;k++){
+            for(l=2;l--;){
+                p=x+a*(l?-k-1:k);q=y+b*j;
+                @REGION@
+                for(c=10;c--;){
+                    F B[2];
+                    for(h=2;h--;){
+                        F*d=g+2*c+h;
+                        B[h]=(d[20*(33*v+u)]-d[20*(33*v+p)]-d[20*(33*q+u)]+d[20*(33*q+p)])*R;
+                    }
+                    t=*B;V=t*t;
+                    F*d=f+n+c;
+                    if(l)*d=d[10]=d[20]=0;
+                    *d+=l&&c-3u<2?-t:t;
+                    d[10]+=__builtin_sqrtf(H(B[1]-V,0));
+                    d[20]+=V;
+                }
+            }
+            n+=30;
+        }
+        t=x/16.f-1;U=y/16.f-1;
+        V=(F)(a-b)/(a+b);R=(a+b)/8.f-1;
+        F*D=f+n;
+        *D=__builtin_fabsf(t);D[1]=U;D[2]=__builtin_fabsf(U);D[3]=V;D[4]=__builtin_fabsf(V);D[5]=V*V;
+        D[6]=R;D[7]=__builtin_fabsf(R);D[8]=R*R;D[9]=U*V;D[10]=V*R;D[11]=U*R;
+        for(c=20;c--;)s[c]=90*e[42+c]+e[62+c]-7235;
+        for(j=@D@;j--;)for(c=20;c--;)s[c]+=f[j]*W[j][c];
+        R=@R@;
+        for(c=20;c--;)R+=__builtin_fabsf(s[c]);
+        U=@GAIN@*((a+b)/16.f-@CEN@*(*D+D[2]));
+
+        for(c=20;c--;)S[c][N]=s[c]*20/R+U;
+        F*d=G[N++];
+        *d=x-2*a;d[1]=y-2*b;
+        d[2]=x+2*a;d[3]=y+2*b;
+    }
+    for(c=20;c--;)for(j=0;j<3;j++){
+        F*s=S[c],*d=o+5*c+100*j;
+        for(k=n=0;++n<N;)if(s[n]>s[k])k=n;
+        F*B=G[k];
+        R=s[k];V=0;
+
+        for(p=4;p--;)d[p]=0;
+        for(n=N;n--;){
+            F*b=G[n];
+            t=H(0,L(B[2],b[2])-H(*B,*b))*H(0,L(B[3],b[3])-H(B[1],b[1]));
+            t/=((B[2]-*B)*(B[3]-B[1])+(b[2]-*b)*(b[3]-b[1])-t);
+            if(t>.45f){
+                U=1/(1+9*(R-s[n]));V+=U*=U;
+                for(p=4;p--;)d[p]+=b[p]*U;
+            }
+            if(t>.34f)s[n]=-1e4;
+        }
+        @SUPPORT@
+        if(!j)M+=R,Q+=R*R,E=R;
+        for(p=4;p--;)d[p]=L(32,d[p]/V)*(p%2?10:18);
+        d[4]=R+(R-E)/4-.04f*!!j+(*d-d[2])/1024+d[1]/780-d[3]/4600;
+    }
+    M/=20;
+    Q=M/2+1.3f*__builtin_sqrtf(H(0,Q/20-M*M));
+    for(j=0;j<60;j++,o+=5){
+        t=o[4]-Q-(e[82+j%20]-55)/32.f;
+        o[4]=(1+t/(.2f+__builtin_fabsf(t)))/2;
+    }
+}

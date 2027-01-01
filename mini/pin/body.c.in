@@ -1,0 +1,9 @@
+void d(int*o,char*i){
+    int a[256]={0},j=1<<20,k;
+    while(j--)a[j>>12&224|j>>6&28|j%4]+=*i++&255;
+    for(i="@DATA@";*i;*o++=j){
+        k=*i+++33|96;
+        j=a[k^@PAIR@]-a[k];
+        *o++=@RECT@u*(j<0?j=-j/2,k^@SIDE@:k);
+    }
+}

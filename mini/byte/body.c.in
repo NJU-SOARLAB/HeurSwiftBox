@@ -1,0 +1,26 @@
+// Scan the original full-resolution RGBA frame. Bin pixel colors and local
+// edge energy. No thumbnail, integral-image library, or additional weights.
+typedef unsigned char B;
+typedef float F;
+int A(int x){return x<0?-x:x;}
+void d(B*i,int w,int h,F*o){
+ int a[384]={0},n[64]={0},x,y,j,k,m=0,s,b,c,g,p,r,u,v,S=w<320?320:w,T=h<320?320:h;
+ for(y=0;y<T;y++)for(x=0;x<S;x++){
+    k=y*8/T*8+x*8/S;
+    p=y*h/T;r=x*w/S;
+    B*e=i+(p*w+r)*4;
+    n[k]++;
+    k*=6;
+    for(c=3;c--;)a[k+c]+=e[c];
+    u=r?A(e[1]-e[-3]):0;
+    v=p?A(e[1]-e[1-4*w]):0;
+    a[k+3]+=9*u;
+    a[k+4]+=9*v;
+    a[k+5]+=128+6*(u-v);
+ }
+ for(j=384;j--;){
+    b=a[j]/n[j/6];
+    a[j]=b>255?255:b<0?0:b;
+ }
+ @OUTPUT@
+}

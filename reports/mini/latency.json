@@ -1,0 +1,157 @@
+{
+  "cpu": "AMD EPYC 9T24 96-Core Processor",
+  "os": "Linux",
+  "arch": "x86_64",
+  "threads": 1,
+  "photos": 128,
+  "loops": 512,
+  "warmup": 32,
+  "collection": "VOC 2007 val",
+  "method": "One ctypes call. Input is a decoded, pre-sized RGBA frame. Includes all operations inside d() and clearing C100's output array. Excludes decode, external resize, display, thresholding, and output buffer allocation.",
+  "rows": [
+    {
+      "name": "byte",
+      "source_sha256": "a04a2511b094870f134dc2880c4a13074b86d6be7293ef8c0e973482f16dc774",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 1.62063693359375,
+      "p50_ms": 1.6105345,
+      "p95_ms": 1.94123145,
+      "p99_ms": 1.95111021
+    },
+    {
+      "name": "fold",
+      "source_sha256": "33d9be8f510de10cab16ec8863ff181cb706c6eb3b344b6118f258c39eb78618",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 2.73789259375,
+      "p50_ms": 2.7318074999999995,
+      "p95_ms": 3.17387695,
+      "p99_ms": 3.2883719
+    },
+    {
+      "name": "grain",
+      "source_sha256": "12a9ff0bb51f7033f50810763ad72d7fc3fc690f316e5e5f844ffc255b6f4b35",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 1.560756666015625,
+      "p50_ms": 1.547142,
+      "p95_ms": 1.9101544499999998,
+      "p99_ms": 2.1844995
+    },
+    {
+      "name": "lite",
+      "source_sha256": "b54c6e5b26fb8ccea89ede77b521c21035dd1962fed584ae80e0a9e326f11973",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 4.640014593749999,
+      "p50_ms": 4.406864,
+      "p95_ms": 6.032013999999999,
+      "p99_ms": 6.302777999999999
+    },
+    {
+      "name": "seed",
+      "source_sha256": "029bceb472b7398de5a645febfc3c2c7cbe5b0c15646daa40341df6bb76d762c",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 0.689404435546875,
+      "p50_ms": 0.6278969999999999,
+      "p95_ms": 0.9827949499999998,
+      "p99_ms": 1.0638800999999998
+    },
+    {
+      "name": "seed-x64",
+      "source_sha256": "2ed84670c36e46d4a444b487b2cb8e4d681492d9eb707203cead3186bed51d8e",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 0.6654718417968749,
+      "p50_ms": 0.6529575,
+      "p95_ms": 0.7349254999999999,
+      "p99_ms": 0.9638088799999989
+    },
+    {
+      "name": "sweep",
+      "source_sha256": "b03f791a727fb0a46a325c3a9d79d28edee70bd355de77a2e4ae75d054637eb5",
+      "width": 576,
+      "height": 320,
+      "output_records": 60,
+      "mean_ms": 7.1301655078124995,
+      "p50_ms": 6.728693,
+      "p95_ms": 8.866531,
+      "p99_ms": 9.3003873
+    },
+    {
+      "name": "trit",
+      "source_sha256": "20dde1bc79a02f19d24405812f6cfbb6e1340aaf73f028d504577cb2d5b85155",
+      "width": 576,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 4.780088361328125,
+      "p50_ms": 4.4826565,
+      "p95_ms": 6.285695,
+      "p99_ms": 6.583803189999999
+    },
+    {
+      "name": "weave",
+      "source_sha256": "5b4b78831a3092002c8f5c1fa90a56712dfe65bcaf40257e7e30a42d0ecb4213",
+      "width": 576,
+      "height": 320,
+      "output_records": 60,
+      "mean_ms": 9.257151986328125,
+      "p50_ms": 9.094617499999998,
+      "p95_ms": 10.178488849999999,
+      "p99_ms": 11.989984669999997
+    },
+    {
+      "name": "c320",
+      "source_sha256": "105f6d6f43a0e7f9fc6029401dce3447fe88f32f81405ae246e25ffb008dc16b",
+      "width": 568,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 1.3090327441406249,
+      "p50_ms": 1.1989999999999998,
+      "p95_ms": 1.9648145499999998,
+      "p99_ms": 2.0282507099999996
+    },
+    {
+      "name": "pin",
+      "source_sha256": "a587430eee0a047149d2aca9a3a367f331f2dbce37c78a868e1394b1236f9c98",
+      "width": 512,
+      "height": 512,
+      "output_records": 20,
+      "mean_ms": 0.8924807226562499,
+      "p50_ms": 0.8778545,
+      "p95_ms": 0.9525659999999999,
+      "p99_ms": 1.0876904899999997
+    },
+    {
+      "name": "pin-x64",
+      "source_sha256": "6fde3146fac3546e9dc5136ce0690d70cff5e39338544108610b2927b05b0583",
+      "width": 512,
+      "height": 512,
+      "output_records": 20,
+      "mean_ms": 1.511434208984375,
+      "p50_ms": 1.3468105000000001,
+      "p95_ms": 1.4576634499999999,
+      "p99_ms": 1.66874359
+    },
+    {
+      "name": "c100",
+      "source_sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1",
+      "width": 512,
+      "height": 320,
+      "output_records": 20,
+      "mean_ms": 0.12768958984375,
+      "p50_ms": 0.11560899999999999,
+      "p95_ms": 0.1818945,
+      "p99_ms": 0.19516138999999996
+    }
+  ],
+  "scheduling": "Each stream used one pinned vCPU. Different runs overlapped on separate physical cores of the shared host."
+}

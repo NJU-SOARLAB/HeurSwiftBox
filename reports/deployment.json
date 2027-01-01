@@ -1,0 +1,205 @@
+{
+  "url": "https://www.soar-lab.org/swiftbox/",
+  "site_commit": "7ef6d107a6ab59ee3836ee0298c2a33c873b1309",
+  "pages_commit": "edec8d95331a9a05161fb2443ab36ac9db6d858f",
+  "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
+  "initial_simd_files": [
+    "index.html",
+    "app.js",
+    "theme.css",
+    "cyclist.webp",
+    "swiftbox.wasm",
+    "swiftbox.sbx"
+  ],
+  "initial_simd_bytes": 201798,
+  "assets": {
+    "SwiftBox-Core.zip": {
+      "bytes": 50104,
+      "sha256": "7d77224da8d8199702cd27fe6e429327b392a401860e20d5b4e5d39267ea9177"
+    },
+    "app.js": {
+      "bytes": 46380,
+      "sha256": "02a5c1a801576a7fd457dea5f35bc3eb32a76283f03c8f80f1445d609ced3528"
+    },
+    "byte.c": {
+      "bytes": 824,
+      "sha256": "a04a2511b094870f134dc2880c4a13074b86d6be7293ef8c0e973482f16dc774"
+    },
+    "byte.wasm": {
+      "bytes": 1053,
+      "sha256": "997da0ee5ebad0fb079df2995f607f08edbc6810f7e582741da58f44482c0c1b"
+    },
+    "c100.c": {
+      "bytes": 100,
+      "sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1"
+    },
+    "c100.html": {
+      "bytes": 3808,
+      "sha256": "a32c87ec526dd2bcb634076c35de7dad7064f6bc1adc2bfda68f7edff2dfe0be"
+    },
+    "c100.wasm": {
+      "bytes": 167,
+      "sha256": "d368bae330c124bb84195cebc64740c1f89509194fc52c4f028469b993b3f780"
+    },
+    "c320.c": {
+      "bytes": 733,
+      "sha256": "105f6d6f43a0e7f9fc6029401dce3447fe88f32f81405ae246e25ffb008dc16b"
+    },
+    "c320.wasm": {
+      "bytes": 952,
+      "sha256": "75be8cf92df424082ab29371dbe5b85239f65e91736da7927c3afd18cd2ed648"
+    },
+    "coco80.sbx": {
+      "bytes": 75163,
+      "sha256": "abde59a523ee3500bbbc29c89772aee6d426193363b07efeed11d71c7d3dca8d"
+    },
+    "cyclist.jpg": {
+      "bytes": 135972,
+      "sha256": "3f8cd2a18d1c21b894458cf86ae0c82e6b1e50fb3ef8fe0d45caf568360c04d2"
+    },
+    "cyclist.webp": {
+      "bytes": 56128,
+      "sha256": "1c88aae40c800bb250c708f70942d9faff8569209aea70876413884d1ccb7e88"
+    },
+    "detected.jpg": {
+      "bytes": 175393,
+      "sha256": "9518ab7e23d04a47d868a530c2ac206eb9ad4f245a77ed97fb4466b57b6f3de6"
+    },
+    "fold.c": {
+      "bytes": 1791,
+      "sha256": "33d9be8f510de10cab16ec8863ff181cb706c6eb3b344b6118f258c39eb78618"
+    },
+    "fold.wasm": {
+      "bytes": 2106,
+      "sha256": "dda37dcb4360f3e8caa90830257027f9b318f0b5b95a2ec872b506b4b5cdff38"
+    },
+    "grain.c": {
+      "bytes": 997,
+      "sha256": "12a9ff0bb51f7033f50810763ad72d7fc3fc690f316e5e5f844ffc255b6f4b35"
+    },
+    "grain.wasm": {
+      "bytes": 1309,
+      "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
+    },
+    "index.html": {
+      "bytes": 10470,
+      "sha256": "5956db19aaf1fd38bca391405d4acd030dcf942022e5645b4dd076fa1fc797d4"
+    },
+    "lite.c": {
+      "bytes": 3450,
+      "sha256": "b54c6e5b26fb8ccea89ede77b521c21035dd1962fed584ae80e0a9e326f11973"
+    },
+    "lite.wasm": {
+      "bytes": 4553,
+      "sha256": "c4c349041f2d6168e4dea9dd863db665987364865e2181ae75d592368584a39a"
+    },
+    "nano.sbx": {
+      "bytes": 15310,
+      "sha256": "ab7ddc66c69d22a0daabcf51e0436295d7813c4a1f5f0eccd477a1360d1e55b7"
+    },
+    "pin-x64.bin": {
+      "bytes": 100,
+      "sha256": "6fde3146fac3546e9dc5136ce0690d70cff5e39338544108610b2927b05b0583"
+    },
+    "pin.S": {
+      "bytes": 1067,
+      "sha256": "d6ebbad709ce61ce30d5e0111209650dc072bb439f9c11f3db752f0e5230f961"
+    },
+    "pin.c": {
+      "bytes": 196,
+      "sha256": "a587430eee0a047149d2aca9a3a367f331f2dbce37c78a868e1394b1236f9c98"
+    },
+    "pin.html": {
+      "bytes": 3856,
+      "sha256": "8e4861de2b70364bf921fb3c4431de6ac4904e9dce30ddfe4a36268742cb2383"
+    },
+    "pin.wasm": {
+      "bytes": 319,
+      "sha256": "9ca3a8f75e11fe8cc2ce948cd5a77f217d04cacb15d20ff80121ff090f73242a"
+    },
+    "pocket.sbx": {
+      "bytes": 24561,
+      "sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641"
+    },
+    "seed-x64.bin": {
+      "bytes": 255,
+      "sha256": "2ed84670c36e46d4a444b487b2cb8e4d681492d9eb707203cead3186bed51d8e"
+    },
+    "seed.S": {
+      "bytes": 1903,
+      "sha256": "7bea8e72ebd26b045a868335d1e976cd369aa1b56a4363276d77505268310e83"
+    },
+    "seed.c": {
+      "bytes": 353,
+      "sha256": "029bceb472b7398de5a645febfc3c2c7cbe5b0c15646daa40341df6bb76d762c"
+    },
+    "seed.html": {
+      "bytes": 4059,
+      "sha256": "62860493a5a4e6a4b8ec84c2cf49623144401de8001af49160af730a81c3cb59"
+    },
+    "seed.wasm": {
+      "bytes": 532,
+      "sha256": "4c54c5ded8aac84e68d71ce7e22e771c12cec70444571687ea9bd51f5e1c74c6"
+    },
+    "sweep.c": {
+      "bytes": 3387,
+      "sha256": "b03f791a727fb0a46a325c3a9d79d28edee70bd355de77a2e4ae75d054637eb5"
+    },
+    "sweep.wasm": {
+      "bytes": 4551,
+      "sha256": "eab7ef6ee6cec66aa6abaa68ff73e5a3930930555a56bf4204e08d6416a2a4ce"
+    },
+    "swiftbox-scalar.wasm": {
+      "bytes": 36399,
+      "sha256": "5a6a4ad451cc95a67d708f1d6e72958bcbcd5f0df456cce9a797d6d0e9020416"
+    },
+    "swiftbox.cpp": {
+      "bytes": 25575,
+      "sha256": "377cd0540d7f255802675d7f6728cc6aeb05a01806ab442ab117444035601aef"
+    },
+    "swiftbox.sbx": {
+      "bytes": 35822,
+      "sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e"
+    },
+    "swiftbox.wasm": {
+      "bytes": 37534,
+      "sha256": "7878713505001c0fb46d54d0f5c8b05435493be1be35c169bc0e2b384c299eb5"
+    },
+    "swiftbox80-scalar.wasm": {
+      "bytes": 36792,
+      "sha256": "ed6ab05a32265356da580c6c0027497620e987708941492c9d3e5cc47322a8ef"
+    },
+    "swiftbox80.cpp": {
+      "bytes": 26181,
+      "sha256": "905acddaa635587bced9c50ed90bab54712b0dcb6497d97ce367fbc58969ad0f"
+    },
+    "swiftbox80.wasm": {
+      "bytes": 38019,
+      "sha256": "ea81866b914103d5832f5f931f136bcab90eab11d4b94045ac31b9960a8f72b9"
+    },
+    "theme.css": {
+      "bytes": 15464,
+      "sha256": "f9c2a93dea23e5df1b0f4f9a6fbe31be1d5fd8e55c72a97c9f4d58f2ba060bb9"
+    },
+    "trit.c": {
+      "bytes": 2559,
+      "sha256": "20dde1bc79a02f19d24405812f6cfbb6e1340aaf73f028d504577cb2d5b85155"
+    },
+    "trit.wasm": {
+      "bytes": 3693,
+      "sha256": "0b87c3e231fe5cf5125d83c7b3b53c91fc4ee2963a547d8de10481809388a927"
+    },
+    "weave.c": {
+      "bytes": 4585,
+      "sha256": "5b4b78831a3092002c8f5c1fa90a56712dfe65bcaf40257e7e30a42d0ecb4213"
+    },
+    "weave.html": {
+      "bytes": 10960,
+      "sha256": "17ce0e2e4527bc1ad30655dd278d6d424dd778b546a0875cc91c98b4e11ce989"
+    },
+    "weave.wasm": {
+      "bytes": 5705,
+      "sha256": "962054997660dd00d721e082f5f6c62e23a92f9c6ab2ac3d2f3e9fae31f8069a"
+    }
+  }
+}

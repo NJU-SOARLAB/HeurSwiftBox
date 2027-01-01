@@ -1,0 +1,23 @@
+{
+  "source_sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1",
+  "images": 4952,
+  "draws": 1000,
+  "seed": 13579,
+  "method": "Permute the complete outputs among test photographs. Remap normalized margins to the new frame, then score the same 20 classes. All classes share one permutation. Percentiles describe this null distribution only.",
+  "records_per_image": 20,
+  "observed_distinct_boxes_per_class": 2,
+  "map07": {
+    "actual": 0.01266106333817936,
+    "shuffled_mean": 0.013715528020590836,
+    "shuffled_p025": 0.009158145484183011,
+    "shuffled_p975": 0.02118919941649723,
+    "shuffles_at_least_actual": 554
+  },
+  "integral_ap": {
+    "actual": 0.008066351205783083,
+    "shuffled_mean": 0.007307768539539016,
+    "shuffled_p025": 0.006957940984335061,
+    "shuffled_p975": 0.007721817566793374,
+    "shuffles_at_least_actual": 3
+  }
+}

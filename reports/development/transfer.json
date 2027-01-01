@@ -1,0 +1,87 @@
+{
+  "split": "train2017 after the first 60000 JPEGs, image id modulo 20 = 1",
+  "metric": "20 common classes, VOC-style matching at IoU > 0.5. Crowd treated as difficult. Not official COCO AP.",
+  "method": "Training and selection exclude these 2899 photos. Native CPU. For the first two rows, replay the same cached native fused candidates through the actual score adjustment. For the last row run the shipped detector. Matched recall uses 1587 true positives, about 13.3% recall. A negative image has no listed annotation from the 20 categories. Thresholds for matched recall are diagnostic, not the website settings.",
+  "calibration_photos": 5917,
+  "with_no_noncrowd_target": 1139,
+  "model_comparisons": {
+    "previous": {
+      "images": 2899,
+      "objects": 11936,
+      "empty_images": 535,
+      "map07": 0.1929072192881036,
+      "integral_ap": 0.1638598292679821,
+      "fixed": {
+        "threshold": 0.4,
+        "precision": 0.5329438493995456,
+        "recall": 0.13756702412868632,
+        "tp": 1642,
+        "fp": 1439,
+        "empty_with_detection": 197,
+        "empty_detections": 236
+      },
+      "matched_recall": {
+        "threshold": 0.41996628046035767,
+        "precision": 0.5444253859348199,
+        "recall": 0.13295911528150134,
+        "tp": 1587,
+        "fp": 1328,
+        "empty_with_detection": 184,
+        "empty_detections": 219
+      },
+      "model_sha256": "baf9816799aebaaec253b697a5d2c6a3f30ab77afa812edf74e8be7da3662665"
+    },
+    "previous_plus_cross_calibration": {
+      "images": 2899,
+      "objects": 11936,
+      "empty_images": 535,
+      "map07": 0.2000158298011136,
+      "integral_ap": 0.17002303017598175,
+      "fixed": {
+        "threshold": 0.4,
+        "precision": 0.539436173582515,
+        "recall": 0.14267761394101877,
+        "tp": 1703,
+        "fp": 1454,
+        "empty_with_detection": 184,
+        "empty_detections": 223
+      },
+      "matched_recall": {
+        "threshold": 0.447709858417511,
+        "precision": 0.5739602169981917,
+        "recall": 0.13295911528150134,
+        "tp": 1587,
+        "fp": 1178,
+        "empty_with_detection": 139,
+        "empty_detections": 162
+      },
+      "model_sha256": "1490bfef83f2e4bf18c28ce28a3364b8ea5519f3e44b7aec36d5bdb6f4a669a1"
+    },
+    "released": {
+      "images": 2899,
+      "objects": 11936,
+      "empty_images": 535,
+      "map07": 0.1990910122795841,
+      "integral_ap": 0.16921116801061445,
+      "fixed": {
+        "threshold": 0.4,
+        "precision": 0.5474499677211104,
+        "recall": 0.14209115281501342,
+        "tp": 1696,
+        "fp": 1402,
+        "empty_with_detection": 181,
+        "empty_detections": 212
+      },
+      "matched_recall": {
+        "threshold": 0.4358943700790405,
+        "precision": 0.570863309352518,
+        "recall": 0.13295911528150134,
+        "tp": 1587,
+        "fp": 1193,
+        "empty_with_detection": 147,
+        "empty_detections": 174
+      },
+      "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e"
+    }
+  }
+}
