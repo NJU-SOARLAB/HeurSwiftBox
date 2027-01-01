@@ -14,6 +14,7 @@ import threading
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import package
 
 ROOT = package.ROOT

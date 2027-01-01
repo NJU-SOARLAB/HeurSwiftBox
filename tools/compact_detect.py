@@ -2,7 +2,11 @@
 
 from pathlib import Path
 import argparse, json
+import sys
 import cv2
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "python"), str(ROOT / "tools")]
 from detect import annotation, frame_record
 from swiftbox_mini import MiniDetector, VARIANTS
 
