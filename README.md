@@ -12,6 +12,10 @@ SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程
 
 ![演示照片上的人和自行车](reports/cyclist.jpg)
 
+## 实例分割
+
+[SwiftMask](mask/README.md) 用 **999 B** 的独立 C 源码按框生成逐实例掩码，WebAssembly 为 **1,512 B**。数值仅包含分割器。VOC 2007 的 607 个实例给定真实框时平均 IoU 为 73.79%，再给定类别为 75.27%。在 Linux 上构建后运行 `python tools/segment.py examples/cyclist.jpg --out work/demo` 即可自动检测并导出透明 PNG。
+
 ## 怎么选
 
 - **看识别效果**　打开网页就是标准版高精度档，18 个视图共用同一份参数。试试上传街景、宠物或车辆照片。点击检测列表可对应查看标注。阈值越低，显示的候选框越多。

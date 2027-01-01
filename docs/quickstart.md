@@ -20,6 +20,10 @@ sh tools/build_native.sh
 
 The build runs native tests and prepares the libraries used by Python. With NumPy and OpenCV installed, run `python tools/detect.py --mode quality examples/cyclist.jpg`. Each result includes a category, a ranking score and a box in the oriented original image. Box endpoints are half-open. Scores are useful for filtering results within one model.
 
+## Instance masks
+
+Run `python tools/segment.py examples/cyclist.jpg --out work/demo` after the native build. The [SwiftMask guide](../mask/README.md) covers manual rectangles, foreground and background corrections, and mask evaluation.
+
 ## Verify and compare
 
 Run `node tests/wasm.cjs` to check the WebAssembly runtimes without a server. The [size report](../reports/sizes.json) separates inference source including all fitted data, external parameter files, and actual Wasm payloads. It excludes codecs and the interface unless it explicitly counts the entire page. The [method](method.md), [evaluation report](report.md) and [training guide](training.md) include the datasets and evaluation protocol.

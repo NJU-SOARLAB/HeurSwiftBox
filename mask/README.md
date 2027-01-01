@@ -1,0 +1,69 @@
+# SwiftMask · 999 B of C
+
+SwiftMask extracts an instance mask from a rectangle in an RGBA image. Run it once per detection or draw a rectangle yourself. Each object has its own binary mask. Positive and negative strokes let you correct ambiguous regions.
+
+- [Readable C](kernel.c) · [Standalone C including parameters](release/swiftmask.c) · [Wasm](release/swiftmask.wasm) · [Header](swiftmask.h)
+- The 999 bytes include the algorithm and a 21-byte lookup table. The 1,512-byte Wasm has no imports. Both sizes exclude the detector, image codec, UI and working memory.
+- The table holds one spatial prior per VOC class and a fallback for arbitrary objects. The program updates color histograms from the image and surrounding background five times, with a different bin offset at each pass. Each pass smooths the response left, right, up and down. There is no neural network, external model or recognition service.
+
+## Try it
+
+From the repository root on Linux, install NumPy and OpenCV, then build the native libraries. Each example writes an overlay, a full-resolution binary PNG, a cropped transparent PNG per instance and an index in JSON. Use a different empty output directory on each run.
+
+```sh
+sh tools/build_native.sh
+python tools/segment.py examples/cyclist.jpg --out work/street
+python tools/segment.py examples/cat.png --box 10 5 390 292 --out work/cat
+```
+
+The second command skips detection. With the optional Python package `wasmtime`, add `--wasm-mask` to run the exact browser mask kernel. From Python, pass a crop-sized signed seed array to refine a manual prompt.
+
+```python
+import sys
+sys.path.insert(0, "python")
+import cv2
+import numpy as np
+from swiftmask import Segmenter
+
+image = cv2.imread("examples/cyclist.jpg")
+engine = Segmenter().prepare(image)
+box = (350, 205, 525, 473)
+seeds = np.zeros((268, 175), np.int8)
+seeds[60:69, 70:77] = 1
+seeds[:4, :4] = -1
+result = engine.segment(box, label=14, seeds=seeds)
+cv2.imwrite("rider.png", result.cutout(image))
+```
+
+## Measurements
+
+The following measurements use the shipped Wasm. Each prompt is the tight box around the visible instance. Pixels marked 255 are ignored. The score is the arithmetic mean of instance IoUs including empty results, with one vote per annotated instance. Automatic mask AP includes detection errors and uses a separate evaluation.
+
+| Dataset | Photos | Objects | Filled rectangle | Rectangle only | Rectangle and true class |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| VOC 2007 segmentation test | 210 | 607 | 66.01% | [73.79%](../reports/masks/voc07-test-generic.json) | [75.27%](../reports/masks/voc07-test-prompt.json) |
+| VOC 2012 segmentation val excluding 2007 photos | 1,128 | 2,504 | 62.31% | [73.82%](../reports/masks/voc12-val-generic.json) | [74.63%](../reports/masks/voc12-val-prompt.json) |
+
+In the 607-object test, 1 mask with a class hint and 3 without a hint were empty. Small holes, bicycle spokes, thin limbs, clutter and similar foreground/background colors remain difficult. Segmentation cannot recover the part of an object beyond the input rectangle.
+
+## Integration and verification
+
+Use the `m` function in [swiftmask.h](swiftmask.h). Coordinates are half-open. The caller supplies the packed full image, a bounded rectangle, one signed byte per crop pixel and a scratch buffer of `(2 × crop area + 71,874) × 4` bytes. Inputs use +1 for foreground strokes, −1 for background strokes and zero elsewhere. The same array receives zeros and ones. The C kernel accepts raw, valid buffers without allocation or bounds checks. The Python and web adapters validate inputs and keep the short edge of the working image at least 320 px. Upsampling cannot create lost detail.
+
+Rebuild the C submission with `python mask/build.py --check --source-only`. Rebuild both programs with `python mask/build.py --check` using the [Wasm toolchain](../docs/training.md). The compactor verifies the expanded C token stream. `python tests/masks.py` compares readable C, compact C and Wasm on synthetic and real images, including edge crops and seed constraints.
+
+For the following commands set `SB_DATA` to the directory containing the original `VOCdevkit` tree. Only the calibration check requires the training images. Its search tests 21 discrete sizes at 1/64 increments, combining a tight box and a deterministically jittered box. The fit excludes all 2007 photos because the 2012 segmentation lists also contain the 2007 test images.
+
+```sh
+python mask/fit.py --check
+python tools/eval_masks.py --year 2012 --split val
+python tools/eval_masks.py --year 2012 --split val --generic
+python tools/eval_masks.py
+python tools/eval_masks.py --generic
+```
+
+## 中文
+
+SwiftMask 用一个矩形框提示程序抠出物体，也可逐个处理检测器输出的框。完整 C 源码为 999 B，含 21 个先验值。Wasm 为 1,512 B，无导入函数。两个数字都单独计算分割程序，目标检测、编解码、网页和工作内存另计。
+
+先运行 `sh tools/build_native.sh`，然后用上面的 `tools/segment.py` 示例。省略 `--box` 会自动检测，指定框则直接分割。需要修正时传入与框等大的有符号字节数组，前景填 1，背景填 −1，其他位置填 0。表中列出的两项提示分割成绩使用真实框，第三个分数还提供了真实类别。头发、车轮辐条、近似背景色和框外部分容易丢失。
