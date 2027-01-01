@@ -70,6 +70,13 @@ def check(portable=False):
     ]:
         assert digest(path) == assets[path.name]["sha256"], path
     assert digest("reports/cyclist.jpg") == assets["detected.jpg"]["sha256"]
+    gallery = ROOT / "examples/gallery"
+    photos = json.loads((gallery / "photos.json").read_bytes())
+    assert photos[0]["id"] == "cyclist" and len(photos) == 16
+    for key in ["thumbs", *(photo["id"] for photo in photos[1:])]:
+        name = f"samples/{key}.webp"
+        assert assets[name]["sha256"] == digest(gallery / f"{key}.webp")
+        assert (name in deployed["initial_simd_files"]) == (key == "thumbs")
     for key in ("pin", "seed"):
         assert digest(f"mini/{key}/detector.S") == assets[key + ".S"]["sha256"]
     verified = load("development/rebuild.json")

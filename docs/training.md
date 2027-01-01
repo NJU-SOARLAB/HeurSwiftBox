@@ -203,4 +203,6 @@ cmake --build reference --parallel 4
 python tests/packing.py --lib-dir reference --voc 3
 ```
 
+运行本地 Jekyll 站点后，可用 `python tests/gallery_web.py --origin http://127.0.0.1:8080/swiftbox/` 检查样例切换、语言、参数保留、文件上传、缩略图与按需加载。
+
 网页测试会启动独立的本机 Chromium 或 Chrome，使用模拟相机和合成短视频。视频测试需要 FFmpeg。它们检查组件交互、语言、输出坐标、文件体积和相机资源回收。真机温度、功耗、摄像头权限、Safari 的行为和手机帧率仍需在具体设备上测试。

@@ -10,6 +10,7 @@ INITIAL = [
     "app.js",
     "theme.css",
     "cyclist.webp",
+    "samples/thumbs.webp",
     "swiftbox.wasm",
     "swiftbox.sbx",
 ]

@@ -1,25 +1,26 @@
 {
   "url": "https://www.soar-lab.org/swiftbox/",
-  "site_commit": "bbd7af667cdce7623c2e71cedd3236004715026a",
-  "pages_commit": "3302432bb8fc7d55f9bace0b36f1881fccd5b7e9",
+  "site_commit": "292bbaf32eeb7354c5ab1949225f49526f49204d",
+  "pages_commit": "662c5ab3894c2b3132e0dc721f9a8ae67d4f9e4b",
   "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
   "initial_simd_files": [
     "index.html",
     "app.js",
     "theme.css",
     "cyclist.webp",
+    "samples/thumbs.webp",
     "swiftbox.wasm",
     "swiftbox.sbx"
   ],
-  "initial_simd_bytes": 255198,
+  "initial_simd_bytes": 284106,
   "assets": {
     "SwiftBox-Core.zip": {
       "bytes": 47945,
       "sha256": "e0ba2b29b70841bd45aea358a3668dcc32efceb381dfa92071c3235d21011af1"
     },
     "app.js": {
-      "bytes": 83569,
-      "sha256": "0ef3484cb9d8fff88d5c92b2143838d38f954d62c34a8ee65f92f5e0dde865f1"
+      "bytes": 89430,
+      "sha256": "82f12213e356573927b0c8f7341cebdc8051f1ce78e1985f886d79379a7f2145"
     },
     "benchmarks/HeurSwiftBox-Benchmarks.zip": {
       "bytes": 3761077,
@@ -130,8 +131,8 @@
       "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
     },
     "index.html": {
-      "bytes": 15739,
-      "sha256": "7eef72fd68a5aab21d5dd0442362d14c7f009050483974ea709cab978ec2af26"
+      "bytes": 15709,
+      "sha256": "52ebf559a30bf7cb0e240c534d04beed22bb9083a8a83b4d30aa31e5742ab546"
     },
     "lite.c": {
       "bytes": 3450,
@@ -184,6 +185,70 @@
     "s10.wasm": {
       "bytes": 9789,
       "sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f"
+    },
+    "samples/bird.webp": {
+      "bytes": 22418,
+      "sha256": "c289837b36644c3ae117cd4265fd851639640961ae98fa1cbfab0142ca896b9d"
+    },
+    "samples/blue-eyes.webp": {
+      "bytes": 31332,
+      "sha256": "7c63e78dddeab919ebbafdb5010b4f9fa2015bcc2d22312c22359b45311a91d7"
+    },
+    "samples/boat.webp": {
+      "bytes": 12282,
+      "sha256": "dc31ce197700f51f2887533ce0d0dd34ce01caa60d6db568a79338f479369d3c"
+    },
+    "samples/car.webp": {
+      "bytes": 66052,
+      "sha256": "f07556c47737a9964cb08b8f81ba257d0e222a2e2f8be14c9ee16296c94249e6"
+    },
+    "samples/cow.webp": {
+      "bytes": 118538,
+      "sha256": "1458b1b7dabebb3b542a759d9430e264af600a71d96acc0cdc4dfcd8fbd7954b"
+    },
+    "samples/dog.webp": {
+      "bytes": 46458,
+      "sha256": "518dbabae99eebf367ac258ce08ce59c0de82b6ab76037c7f4b1c1b961c72aeb"
+    },
+    "samples/horse.webp": {
+      "bytes": 24940,
+      "sha256": "525de571c4c3111752e42958d32bf98335c62a7fbe3d14b554124f1696e1ec6f"
+    },
+    "samples/motorbike.webp": {
+      "bytes": 110446,
+      "sha256": "1ba7dc6f4ebe94fd2765776b3120bc4d05901ebd6ac9ae1d0b5c32d6706652d0"
+    },
+    "samples/plane.webp": {
+      "bytes": 24760,
+      "sha256": "5afad5e2d2c569e138fc9e3ff7bf625e9971c6d3bc10b52682a0f3f8a0948c8c"
+    },
+    "samples/plants.webp": {
+      "bytes": 94788,
+      "sha256": "e543f52b47490028c507d16d37f3f611831e32ba2fdc26ce702d172de0ce5f9f"
+    },
+    "samples/sheep.webp": {
+      "bytes": 59268,
+      "sha256": "476fe577e692cea8219d01e4dceca1ff53e7862215c89528cc24b1a5b62ac220"
+    },
+    "samples/station.webp": {
+      "bytes": 34098,
+      "sha256": "2011c7da3f7988082a378e3c0bfe2b2384602187ec9dc004a4598a40a2619be2"
+    },
+    "samples/tabby.webp": {
+      "bytes": 19830,
+      "sha256": "95371a553a0596001c20a4cab850928fa3d96e5998079ca2e60391274717ea93"
+    },
+    "samples/thumbs.webp": {
+      "bytes": 21346,
+      "sha256": "b6db042e4943f17bc62223e7219dd0e1de6ceb24aa38dbf122ae7fce4b69790c"
+    },
+    "samples/train.webp": {
+      "bytes": 162330,
+      "sha256": "d9f9c7339e3b34fe83b91ad4f6a7b3f298ef4cdbc8422c04455a8771fc2b6340"
+    },
+    "samples/tv.webp": {
+      "bytes": 34040,
+      "sha256": "946c828fc32ac627942560e70576b39a22b7ed44e6f3d4bd8423283ac622f77b"
     },
     "seed-x64.bin": {
       "bytes": 255,
@@ -254,8 +319,8 @@
       "sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c"
     },
     "theme.css": {
-      "bytes": 26938,
-      "sha256": "9ee4f2cac85eb5cc14caa6c6e501460d7e964a2e8a7a5a1dac7b92b4b8d4c436"
+      "bytes": 28669,
+      "sha256": "3c6c5054c1bf2fc0fb6a46c16a2567c328c4f32c8043031bffa6963ea61c07e9"
     },
     "trit.c": {
       "bytes": 2559,

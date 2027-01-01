@@ -32,7 +32,7 @@ function error(msg='',canCapture=false){
   byId('cameraFallback').hidden=!canCapture;
 }
 function title(){
-  if(state.example)return t('骑行者 · 示例照片','Cyclist · Example');
+  if(state.example)return gallery?gallery.title(state.example):t('骑行者 · 示例照片','Cyclist · Example');
   if(state.kind==='camera')return t('实时相机','Live camera');
   if(state.still)return t('相机快照','Camera still');
   return state.title||t('准备画面…','Preparing…');
@@ -144,6 +144,7 @@ function showBytes(v){
   }
 }
 function labels(){
+  gallery?.translate();
   document.documentElement.lang=en?'en':'zh-CN';
   document.title=t('HeurSwiftBox · 本地检测与分割','HeurSwiftBox · Detection and segmentation')+' | SOARLAB';
   byId('language').textContent=t('EN','中文');
@@ -255,6 +256,7 @@ function updateRaster(){
   byId('raster').title=sizes.join(' / ');
 }
 function control(){
+  if(gallery)gallery.bar.disabled=!engine||state.loading;
   const cam=state.kind==='camera', clip=state.kind==='video';
   byId('media').hidden=!cam&&!clip;
   byId('seek').hidden=byId('time').hidden=!clip;
@@ -352,6 +354,7 @@ function changeLanguage(english){
 byId('language').onclick=()=>changeLanguage(!en);
 window.addEventListener('languagechange',()=>changeLanguage(systemEnglish()));
 function stop(){
+  gallery?.cancel();
   state.token++;state.rerun=false;state.hover=-1;
   cancelAnimationFrame(state.frame);
   video.onloadeddata=video.onseeked=video.onended=video.onerror=null;
@@ -493,11 +496,18 @@ function imageSource(src,name,example=false){
   img.onload=()=>{
     if(token!==state.token)return;
     state.kind='image';state.example=example;
+    gallery?.sync(example);
+    byId('photoCredit').hidden=!example;
     setSize(img.naturalWidth,img.naturalHeight,name);
     sourceCtx.fillStyle='#ffffff';sourceCtx.fillRect(0,0,source.width,source.height);
     sourceCtx.drawImage(img,0,0,source.width,source.height);paint();infer();
   };
-  img.onerror=()=>{if(token===state.token)error(t('无法读取图片，请尝试 JPG 或 PNG。','The browser could not read this image. Try JPEG or PNG.'))};
+  img.onerror=()=>{
+    if(token!==state.token)return;
+    gallery?.cancel();
+    error(example?t('示例加载失败，请重试或切换照片。','Could not load this example. Retry or pick another photo.'):
+      t('无法读取图片，请尝试 JPG 或 PNG。','The browser could not read this image. Try JPEG or PNG.'));
+  };
   img.src=src;
 }
 function videoFrame(force){
@@ -530,6 +540,8 @@ async function play(){
 function videoSource(src,name,isCamera=false){
   const token=state.token;
   state.kind=isCamera?'camera':'video';state.lastTime=-1;state.example=false;state.title=name;
+  gallery?.sync(false);
+  byId('photoCredit').hidden=true;
   control();
   video.onloadeddata=()=>{
     if(state.token!==token)return;
@@ -558,9 +570,10 @@ function openFile(file){
   if(clip)videoSource(state.url,file.name);
   else imageSource(state.url,file.name);
 }
-function chooseSample(){
+function chooseSample(photo=gallery?.first){
   error();stop();
-  imageSource(sample,'Cyclist',true);
+  gallery?.loading(photo);
+  imageSource(photo?.url||sample,photo?.en||'Cyclist',photo||true);
 }
 async function camera(facing){
   error();stop();const token=state.token;
@@ -617,12 +630,13 @@ document.addEventListener('visibilitychange',()=>{
 async function start(){
   labels();
   try{
-    await switchModel(initial);chooseSample();
+    await switchModel(initial);chooseSample(gallery?.initial);
   }catch(e){
     error(t('无法启动本机检测。请刷新页面，或换用支持 WebAssembly 的新版浏览器。','Could not start the detector. Refresh the page or try a current browser that supports WebAssembly.'));
     control();
   }
 }
+const gallery=remote?createGallery():null;
 const maskEditor=createMaskEditor();
 // Re-size captions when the phone rotates, without running inference again.
 if('ResizeObserver' in window)new ResizeObserver(()=>{

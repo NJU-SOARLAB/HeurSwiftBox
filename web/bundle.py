@@ -456,6 +456,21 @@ def build(path, variants, site=False):
         maskProgram=mask_data,
         overview=overview,
     )
+    if site:
+        # Keep optional photos out of the single-file offline demo.
+        folder = ROOT / "examples/gallery"
+        photos = json.loads((folder / "photos.json").read_text())
+        assert photos[0]["id"] == "cyclist"
+        assert len({p["id"] for p in photos}) == len(photos) == 16  # 4 × 4 sprite
+        (path.parent / "samples").mkdir(exist_ok=True)
+        for photo in photos:
+            key = photo["id"]
+            assert re.fullmatch(r"[a-z0-9-]+", key)
+            photo["url"] = sample if key == "cyclist" else put(
+                f"samples/{key}.webp", (folder / f"{key}.webp").read_bytes()
+            )
+        cfg["photos"] = photos
+        cfg["thumbnails"] = put("samples/thumbs.webp", (folder / "thumbs.webp").read_bytes())
     config = "\n".join(
         f"const {key} = {json.dumps(val, ensure_ascii=False)};"
         for key, val in cfg.items()
@@ -473,6 +488,7 @@ def build(path, variants, site=False):
             web("segment.js"),
             web("pareto.js"),
             web("overview.js"),
+            web("gallery.js") if site else "",
             web("app.js"),
         ]
     )
@@ -480,12 +496,13 @@ def build(path, variants, site=False):
     template = web("template.html")
     csp = "default-src 'none'; worker-src blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none';"
     if site:
+        css += "\n" + web("gallery.css")
         reader_path = put("source.js", reader.encode())
         js += "\n" + web("load_source.js").replace("__READER_URL__", reader_path)
         csp += " script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'"
         style = put("theme.css", css.encode())
         program = put("app.js", js.encode())
-        head = f'<link rel="stylesheet" href="{style}"><link rel="preload" as="image" href="{sample}"><link rel="canonical" href="https://www.soar-lab.org/swiftbox/">'
+        head = f'<link rel="stylesheet" href="{style}"><link rel="canonical" href="https://www.soar-lab.org/swiftbox/">'
         body = f'<script src="{program}" defer></script>'
     else:
         csp += " script-src 'unsafe-inline' 'wasm-unsafe-eval'; img-src data: blob:; style-src 'unsafe-inline'"

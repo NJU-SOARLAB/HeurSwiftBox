@@ -24,6 +24,8 @@ S10 的 VOC 框 mAP@50 从 V11 的 25.04% 提高到 26.25%。在相同的 0.28 �
 
 ![演示照片上的人和自行车](reports/cyclist.jpg)
 
+线上演示内置 [16 张可切换的样例照片](examples/CREDITS.md)。点缩略图即可对[街头摩托车](https://www.soar-lab.org/swiftbox/?sample=motorbike)、[牧场羊群](https://www.soar-lab.org/swiftbox/?sample=sheep)等场景运行本机检测，也可以直接尝试[虎斑猫分割](https://www.soar-lab.org/swiftbox/?sample=tabby&task=segment)。单文件离线版只内嵌骑行者照片。
+
 ## 在不同场景中比较
 
 首页的散点图可以切换文件大小、CPU 或浏览器延迟。点选自研模型和神经网络，再选「查看详情」，即可在评测页继续对比。实心点位于当前两个指标的帕累托前沿。点「查看源码」可直接读、复制或下载对应文件，例如 [S10 的 C 源码](https://www.soar-lab.org/swiftbox/?model=s10#code-s10) 和 [SwiftMask 的分割实现](https://www.soar-lab.org/swiftbox/?task=segment#code-swiftmask)。
