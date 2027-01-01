@@ -1,8 +1,8 @@
-# SwiftBox
+# HeurSwiftBox
 
-**Small non-neural detectors for browsers and CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [English quick start](docs/quickstart.md) · [Source](https://github.com/NJU-SOARLAB/SwiftBox)
+**Heuristic Learning for compact object detection on CPUs and in browsers.** [Live demo](https://www.soar-lab.org/swiftbox/) · [English quick start](docs/quickstart.md) · [Source](https://github.com/NJU-SOARLAB/HeurSwiftBox)
 
-用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
+SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
 
 [打开手机演示](https://www.soar-lab.org/swiftbox/) · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
 

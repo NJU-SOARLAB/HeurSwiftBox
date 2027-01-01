@@ -1,9 +1,9 @@
-# Run SwiftBox
+# Run HeurSwiftBox
 
 SwiftBox finds everyday objects in photos or video on the CPU. The browser downloads its detector once and processes pixels locally. The default model covers 20 PASCAL VOC labels. The 80-class COCO model is experimental.
 
 - [Try the live demo](https://www.soar-lab.org/swiftbox/) on a phone or desktop. The interface follows your browser language. Use the language button to switch between Chinese and English.
-- For offline use, download [SwiftBox.html](https://github.com/NJU-SOARLAB/SwiftBox/raw/main/SwiftBox.html) and open the file in a modern browser. Use the HTTPS demo for camera access if the browser limits local files.
+- For offline use, download [SwiftBox.html](https://github.com/NJU-SOARLAB/HeurSwiftBox/raw/main/SwiftBox.html) and open the file in a modern browser. Use the HTTPS demo for camera access if the browser limits local files.
 - For C or C++ applications, see [the public API](../include/swiftbox.h) and [the implementation](../src). [Single-file C programs](../mini/release) include their fitted tables.
 
 ## Build on Linux
@@ -11,8 +11,8 @@ SwiftBox finds everyday objects in photos or video on the CPU. The browser downl
 Use CMake, a C++17 compiler and the JPEG, PNG and WebP development libraries. On Debian or Ubuntu the packages are `build-essential`, `cmake`, `pkg-config`, `libjpeg-dev`, `libpng-dev` and `libwebp-dev`.
 
 ```sh
-git clone https://github.com/NJU-SOARLAB/SwiftBox.git
-cd SwiftBox
+git clone https://github.com/NJU-SOARLAB/HeurSwiftBox.git
+cd HeurSwiftBox
 sh tools/build_native.sh
 ./build/swiftbox --mode quality --threshold .40 --out result.png examples/cyclist.jpg
 ./build/swiftbox --classes
