@@ -1,7 +1,7 @@
 {
   "unit": "B",
   "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
-  "offline_page_all_detectors": 773276,
+  "offline_page_all_detectors": 892232,
   "segmentation": {
     "duomask": {
       "source_language": "C",
@@ -13,7 +13,7 @@
       "scalar_wasm_with_parameters": 9684,
       "scalar_wasm_sha256": "31800b9edd9ebd37573379f67e2e02863b924d82b9866f17125ba45afc082465",
       "external_parameter_bytes": 0,
-      "standalone_page": 16996,
+      "standalone_page": 17125,
       "detection_scratch_buffer_bytes": 4194304
     },
     "swiftmask": {
@@ -35,7 +35,7 @@
       "source_with_parameters": 100,
       "wasm_with_parameters": 167,
       "wasm_sha256": "d368bae330c124bb84195cebc64740c1f89509194fc52c4f028469b993b3f780",
-      "standalone_page": 3873
+      "standalone_page": 3998
     },
     "pin": {
       "classes": 20,
@@ -46,7 +46,7 @@
       "source_with_parameters": 196,
       "wasm_with_parameters": 319,
       "wasm_sha256": "9ca3a8f75e11fe8cc2ce948cd5a77f217d04cacb15d20ff80121ff090f73242a",
-      "standalone_page": 3921,
+      "standalone_page": 4050,
       "assembly_source": 1067,
       "x86_64_text_with_parameters": 100,
       "x86_64_shared_object": 13176
@@ -60,7 +60,7 @@
       "source_with_parameters": 353,
       "wasm_with_parameters": 532,
       "wasm_sha256": "4c54c5ded8aac84e68d71ce7e22e771c12cec70444571687ea9bd51f5e1c74c6",
-      "standalone_page": 4124,
+      "standalone_page": 4255,
       "assembly_source": 1903,
       "x86_64_text_with_parameters": 255,
       "x86_64_shared_object": 13176
@@ -144,7 +144,7 @@
       "source_with_parameters": 4585,
       "wasm_with_parameters": 5705,
       "wasm_sha256": "962054997660dd00d721e082f5f6c62e23a92f9c6ab2ac3d2f3e9fae31f8069a",
-      "standalone_page": 11025
+      "standalone_page": 11158
     },
     "duo": {
       "classes": 20,
@@ -173,7 +173,7 @@
       "scalar_wasm_sha256": "afbaa62c2ff223500cff387501cd811d98b9144088855f656fd69f7a38d94109",
       "wasm_table_bytes": 3653,
       "scratch_buffer_bytes": 4194304,
-      "standalone_page": 16419
+      "standalone_page": 16548
     },
     "swiftbox": {
       "classes": 20,

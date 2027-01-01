@@ -63,6 +63,12 @@ python tests/comparison.py
 
 ## Programs
 
+The [interactive frontier](https://www.soar-lab.org/swiftbox/benchmarks/) uses only points with both measurements for the selected task, dataset and label scope. Higher scores are better. Lower file sizes, latency and resident memory are better, while higher throughput is better. A filled point has no alternative that improves either coordinate without worsening the other. Equal points share their frontier status. The displayed line shows the best measured score at each budget. It does not interpolate model performance.
+
+Click a point to change the comparison. Tap repeatedly to browse overlapping points. The code buttons open the measured C/C++ files and the benchmark's own inference and conversion scripts. Neural weights remain external. The original FastestDet FP32 file and the local W4 conversion are separate entries.
+
+Run `python tests/pareto_web.py` and `python tests/source_web.py` to check the offline pages. Pass `--origin http://127.0.0.1:8080/swiftbox/` for a local production build, or `--engine webkit` or `--engine firefox` for other browsers.
+
 | IDs | Compared artifacts | Input |
 | --- | --- | --- |
 | `c100` | 100 B C experiment, up to one box per class | 512 × 320 |

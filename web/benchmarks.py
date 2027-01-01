@@ -7,6 +7,7 @@ from html import escape
 from io import BytesIO
 from pathlib import Path
 import json
+import runpy
 import shutil
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -217,8 +218,9 @@ def build(root=REPORTS, site=None, *, draft=False):
     data = json.dumps(
         compact(raw), ensure_ascii=False, separators=(",", ":"), allow_nan=False
     ).replace("<", "\\u003c")
-    css = (WEB / "results.css").read_text()
-    js = (WEB / "datasets.js").read_text() + "\n" + (WEB / "results.js").read_text()
+    css = (WEB / "results.css").read_text() + "\n" + (WEB / "pareto.css").read_text()
+    js = "\n".join((WEB / f).read_text() for f in ("datasets.js", "pareto.js", "results.js"))
+    js += "\n" + runpy.run_path(str(WEB / "source_view.py"))["build"](raw["models"])
     template = (WEB / "results.html").read_text()
     assert "</script" not in js.lower() and "</style" not in css.lower()
     html = (

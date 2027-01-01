@@ -4,6 +4,7 @@
   let media,img,pending=0;
   const names=(zh?"飞机 自行车 鸟 船 瓶子 公交车 汽车 猫 椅子 牛 餐桌 狗 马 摩托车 人 盆栽 羊 沙发 火车 显示器":"plane bike bird boat bottle bus car cat chair cow table dog horse motorcycle person plant sheep sofa train TV").split(' ');
   const t=(a,b)=>zh?a:b,ctx=C.getContext("2d");
+  if(zh)G.textContent='查看源码 ↗';
   if(@MARGINS@)N.textContent=t('压缩实验，定位不可靠，误报很多。','Size experiment. Poor localization and frequent false alarms.');
   const work=C.cloneNode(),pixels=work.getContext("2d");
   const error=()=>Z.textContent=t('请选图片','Try a photo');

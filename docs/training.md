@@ -194,6 +194,8 @@ python tests/masks.py
 python tests/masks_coco.py
 python tests/masks_web.py SwiftBox.html
 python tests/tiny_web.py
+python tests/source_web.py
+python tests/pareto_web.py
 sh training/build.sh
 PYTHONPATH=build:training:tools:python python tests/training_checks.py
 cmake -S . -B reference -DSB_EXTRA=ON -DSB_PORTABLE=ON -DCMAKE_BUILD_TYPE=Release

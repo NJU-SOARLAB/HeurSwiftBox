@@ -249,9 +249,15 @@ with tempfile.TemporaryDirectory() as d:
             assert page.evaluate("""() => {
                 const top = Array.from(document.querySelectorAll('#footprint .bytes'));
                 const r = top.map(x=>x.getBoundingClientRect());
+                const plot = document.querySelector('#homePlot').getBoundingClientRect();
+                const grid = innerWidth>=910;
                 return top.every(el=>el.scrollWidth<=el.clientWidth+1)
-                    && r.every((b,i)=>!i||b.left>=r[i-1].right)
-                    && r.every(b=>Math.abs(b.top+b.bottom-r[0].top-r[0].bottom)<2);
+                    && r.every((b,i)=>r.slice(0,i).every(a=>
+                        a.right<=b.left+1 || b.right<=a.left+1 ||
+                        a.bottom<=b.top+1 || b.bottom<=a.top+1))
+                    && (grid ? r.every(b=>b.right<plot.left)
+                         : r.every(b=>Math.abs(b.top+b.bottom-r[0].top-r[0].bottom)<2))
+                    && plot.top>=0 && plot.top<innerHeight/2;
             }"""), width
         page.set_viewport_size({"width": 320, "height": 730})
         page.locator("#compareTitle").click()

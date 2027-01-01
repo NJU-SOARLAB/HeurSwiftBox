@@ -41,7 +41,7 @@ function showComparisons(){
   const list=Object.entries(variants).filter(([,v])=>v.count===20);
   byId('compare').hidden=list.length<2;
   if(list.length<2)return;
-  byId('compareTitle').textContent=t('比较体积和精度 · '+list.length+' 款检测器','Compare size and accuracy · '+list.length+' detectors');
+  byId('compareTitle').textContent=t('对比 '+list.length+' 款检测器','Compare '+list.length+' detectors');
   const length=v=>v.cbytes||v.source;
   list.sort((a,b)=>length(a[1])-length(b[1]));
   byId('compareRows').replaceChildren(...list.map(([key,v])=>{
@@ -65,7 +65,15 @@ function showComparisons(){
       }
       byId('footprint').scrollIntoView({block:'nearest'});
     };
-    return button;
+    const row=document.createElement('div'),link=document.createElement('a');
+    row.className='compare-item';
+    link.href='#code-'+key;
+    link.className='open-code';
+    link.setAttribute('aria-haspopup','dialog');
+    link.title=t('查看'+v.title+'源码','View '+v.en+' source');
+    link.setAttribute('aria-label',link.title);
+    row.append(button,link);
+    return row;
   }));
 }
 function quickModel(){
@@ -161,6 +169,10 @@ function labels(){
   variant.appendChild(standard);
   if(small.children.length)variant.appendChild(small);
   variant.value=current;
+  const selected=modelName||initial;
+  byId('viewSource').href=byId('modelCode').href='#code-'+selected;
+  byId('sourceFile').textContent=variants[selected].filename;
+  byId('maskPart').title=t('查看 SwiftMask 源码','View SwiftMask source');
   if(modelName){
     const v=variants[modelName], count=v.count;
     english=engine.labels;

@@ -8,7 +8,7 @@ SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程
 
 [下载 Duo](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v13.0.0/HeurSwiftBox-Duo.zip) · [下载 S10](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v13.0.0/HeurSwiftBox-S10.zip) · [完整发行包与校验值](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/tag/v13.0.0)
 
-**[Duo](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) 把 20 类目标检测和实例分割放进同一个程序。** [完整 C 源码](mask/release/duomask.c)只有 **8,913 字节**，浏览器运行的 [Wasm](mask/release/duomask.wasm) 为 **9,730 字节**。两种形式任选一种，都包含全部参数，不需要外部模型。连同界面和相机的[单文件网页](https://www.soar-lab.org/swiftbox/duo.html)共 16,996 字节。
+**[Duo](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) 把 20 类目标检测和实例分割放进同一个程序。** [完整 C 源码](mask/release/duomask.c)只有 **8,913 字节**，浏览器运行的 [Wasm](mask/release/duomask.wasm) 为 **9,730 字节**。两种形式任选一种，都包含全部参数，不需要外部模型。连同界面和相机的[单文件网页](https://www.soar-lab.org/swiftbox/duo.html)共 17,125 字节。
 
 只做检测时，[S10](mini/s10/README.md) 的 9,782 字节 C 程序在相同预算内更准。两款都处理 512×384 RGBA 图像，每类最多输出三个框。手机主页面默认打开精度更高的标准版 Max。
 
@@ -26,9 +26,12 @@ S10 的 VOC 框 mAP@50 从 V11 的 25.04% 提高到 26.25%。在相同的 0.28 �
 
 ## 在不同场景中比较
 
+首页的散点图可以切换文件大小、CPU 或浏览器延迟。点选自研模型和神经网络，再选「查看详情」，即可在评测页继续对比。实心点位于当前两个指标的帕累托前沿。点「查看源码」可直接读、复制或下载对应文件，例如 [S10 的 C 源码](https://www.soar-lab.org/swiftbox/?model=s10#code-s10) 和 [SwiftMask 的分割实现](https://www.soar-lab.org/swiftbox/?task=segment#code-swiftmask)。
+
 [中英双语评测页](https://www.soar-lab.org/swiftbox/benchmarks/)可比较相机页全部 17 款 HeurSwiftBox 程序和 10 款微型神经网络配置。32 个评测分组包含 29 组框评测和 11 组分割评测，部分组别同时测两项。按解码像素去重后共有 87,950 张图片或视频帧。可以按场景筛选、查看逐类 AP、调节分数阈值，或比较单线程 CPU 和浏览器延迟。
 
 - **[Max 与 FastestDet W4](https://www.soar-lab.org/swiftbox/benchmarks/?a=max&b=fast4)** 在 VOC 2007 测试集上的框 mAP@50 为 44.74% 和 45.78%，在 COCO 2017 共同 20 类上的框 AP50 为 17.56% 和 27.81%。
+- **[Max 与官方 FastestDet FP32](https://www.soar-lab.org/swiftbox/benchmarks/?a=max&b=fast)** 对比时，Max 的 Wasm 加参数和 FastestDet 的 ONNX 文件分别为 72,824 B 和 998,169 B。Max 小 92.7%，VOC 2007 共同类别的框 mAP@50 低 8.21 个百分点。两项分数均由本项目使用同一评测器测得。
 - **[Duo 与 YOLOv5n-seg W4](https://www.soar-lab.org/swiftbox/benchmarks/?task=mask&a=duo&b=v5w&set=coco)** 的自动掩码程序分别为 9,730 B 和 1,076,473 B，COCO 共同 20 类掩码 AP50 为 6.21% 和 40.21%。Duo 体积含检测与分割程序，神经网络文件只含图和权重，另需运行库和后处理。
 - 这两个 W4 文件是本地量化版本，分别是本次实测的最小神经网络检测和分割方案。手机演示仍只运行非神经网络程序。另有下载后直接实测的公开文件和 INT8 版本，可在同一页面切换。
 
@@ -38,6 +41,8 @@ S10 的 VOC 框 mAP@50 从 V11 的 25.04% 提高到 26.25%。在相同的 0.28 �
 
 [手机上试用分割](https://www.soar-lab.org/swiftbox/?task=segment)　选中检测结果或自行框选，用前景和背景画笔修正边沿，下载透明抠图、黑白蒙版或 JSON。Duo 内嵌分割函数，其他检测器可按需加载 [SwiftMask](mask/README.md)，另加 999 B 的 C 文件或 1,512 B Wasm。
 
+[ADE20K 语义分割评测](https://www.soar-lab.org/swiftbox/benchmarks/?task=mask&set=ade&a=max&b=v5)先将实例掩码[按类别合成语义图](https://www.soar-lab.org/swiftbox/benchmarks/?task=mask&set=ade&a=max&b=v5#code-semantic)，在 2,000 张验证图上按类别计算 IoU。Max 配合 SwiftMask 在 11 个共同类别上的 mIoU 为 13.42%。
+
 VOC 2007 分割测试集有 210 张图片、607 个实例。全自动掩码 mAP@50 包含误检和漏检，Duo 为 [18.06%](reports/masks/voc07-test-duo.json)，S10 加 SwiftMask 为 [20.60%](reports/masks/voc07-test-s10.json)，标准版 Max 加 SwiftMask 为 [35.78%](reports/masks/voc07-test-auto.json)。单独测试分割器时，提供真实框可得到 73.79% 的平均 IoU，再提供真实类别为 75.27%。
 
 ## 怎么选
@@ -45,7 +50,7 @@ VOC 2007 分割测试集有 210 张图片、607 个实例。全自动掩码 mAP@
 - **看识别效果**　打开网页就是标准版高精度档，18 个视图共用同一份参数。试试上传街景、宠物或车辆照片。点击检测列表可对应查看标注。阈值越低，显示的候选框越多。
 - **看体积**　页首单列模型大小、推理源码加参数、Wasm 加参数。展开对照表，点任意一行就能在同一张照片上切换。20 类版本都用同一套 VOC 标签。扩展实验版覆盖 COCO 80 类，单独评价。
 - **看小程序**　[Weave](https://www.soar-lab.org/swiftbox/?model=weave) 用 4,585 B 的独立 C 文件完成 20 类多目标检测，每类最多三个框，VOC mAP@50 为 21.40%。[Pin](https://www.soar-lab.org/swiftbox/?model=pin) 的 C 文件为 196 B，含参数的 x86-64 机器码段为 100 B。
-- **看 100 字节能做什么**　[C100](https://www.soar-lab.org/swiftbox/?model=c100) 的[完整 C 函数](mini/release/c100.c)连同所有常量正好 100 B。编译出的 Wasm 是 167 B，[整页相机](tiny/c100.html)为 3,873 B。它只读每个像素的一个颜色位，定位极弱。VOC mAP@50 仅 1.27%，随机打乱图片和输出的配对后平均仍有 1.37%。只建议用它研究压缩边界。
+- **看 100 字节能做什么**　[C100](https://www.soar-lab.org/swiftbox/?model=c100) 的[完整 C 函数](mini/release/c100.c)连同所有常量正好 100 B。编译出的 Wasm 是 167 B，[整页相机](tiny/c100.html)为 3,998 B。它只读每个像素的一个颜色位，定位极弱。VOC mAP@50 仅 1.27%，随机打乱图片和输出的配对后平均仍有 1.37%。只建议用它研究压缩边界。
 - **离线运行**　用支持 WebAssembly SIMD 的现代浏览器打开 [SwiftBox.html](SwiftBox.html)，其中已嵌入全部检测器、示例照片和界面。极简版 [Duo](tiny/duo.html)、[S10](tiny/s10.html)、[Pin](tiny/pin.html)、[Seed](tiny/seed.html)、[Weave](tiny/weave.html) 各自包含相机、照片和一个 Wasm。浏览器可能限制本地文件调用相机，手机相机优先使用上面的 HTTPS 链接。
 
 网页根据浏览器的首选语言显示中文或英文，主页面可手动切换。网站按需下载程序和参数，图像留在设备上。主页面支持导出带框的 PNG 和原图坐标的 JSON，视频导出当前帧。各模型分别保留你在本次打开页面时调整的阈值。每个检测视图的处理短边至少 320 像素，原片不足时会放大并在主页面标明。放大无法补回拍摄时缺失的细节。

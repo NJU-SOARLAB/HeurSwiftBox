@@ -11,6 +11,7 @@ const state = {
   across: params.get('across') || 'main',
   filter: Object.hasOwn(groups, params.get('group')) ? params.get('group') : 'all',
   rankMetric: params.get('metric') || 'AP50',
+  axis: ['cpu','web','p95','fps','rss'].includes(params.get('axis')) ? params.get('axis') : 'size',
   limit: budgets.includes(+params.get('budget')) ? +params.get('budget') : 10000,
   basis: ['source', 'gzip'].includes(params.get('basis')) ? params.get('basis') : 'bytes',
   order: ['size', 'time', 'browser'].includes(params.get('order')) ? params.get('order') : 'score',
@@ -45,6 +46,12 @@ const intervals = (row) => {
   return group?.differences[state.a]?.[state.b] ? group : null;
 };
 const nameOf = (k) => models[k].name;
+function sourceLink(key, compact = false) {
+  const name = key === 'swiftmask' ? 'SwiftMask' : nameOf(key);
+  const caption = key === 'swiftmask' ? name : t('查看源码', 'View source');
+  const label = esc(t('查看 ' + name + ' 源码', 'View ' + name + ' source'));
+  return `<a class="open-code" href="#code-${key}" aria-haspopup="dialog" title="${label}" aria-label="${label}">${compact ? '' : caption}</a>`;
+}
 const stats = new Map();
 for (const r of D.rows) {
   const id = r.task + ':' + r.split + ':' + r.view;
@@ -77,6 +84,7 @@ function syncUrl() {
     a: state.a,
     b: state.b,
   });
+  if (state.axis !== 'size') p.set('axis', state.axis);
   if (state.cut !== 25) p.set('cut', state.cut);
   if (state.across !== 'main') p.set('across', state.across);
   if (state.filter !== 'all') p.set('group', state.filter);
@@ -149,6 +157,7 @@ function choose() {
   const targets = [
     [baseline, t('实测最小', 'Smallest tested')],
     [published, t('公开文件最小', 'Smallest published file')],
+    [neural.includes('fast') && 'fast',t('FastestDet 官方 FP32','FastestDet FP32 · original')],
   ];
   $('shortcuts').innerHTML = neural.length
     ? `<span>${t('B 快选', 'Set B')}</span>` +
@@ -177,7 +186,9 @@ function choose() {
       base.family === 'swift'
         ? `https://www.soar-lab.org/swiftbox/?model=${home}${state.task === 'mask' ? '&task=segment' : ''}`
         : base.source;
-    const action = base.family === 'swift' ? t('试用', 'Try') : t('来源', 'Source');
+    const action = base.family === 'swift' ? t('试用', 'Try') : t('权重来源', 'Weights');
+    const maskLink = state.task === 'mask' && base.family === 'swift' && key !== 'duo'
+      ? sourceLink('swiftmask') : '';
     const srcCost = state.task === 'mask' ? base.mask_source_bytes : base.source_bytes;
     const extra =
       base.family === 'swift'
@@ -204,7 +215,8 @@ function choose() {
       <div class="card-stats"><div><small>${meta}</small><strong class="${price > 999999 ? 'long' : ''}">${fmt(price)}<span class="unit"> B</span></strong></div>
       <div class="score"><small>${metricName(primary(row), row)}</small><strong>${pct(score)}</strong></div></div>
       <div class="meter" aria-hidden="true"><span style="width:${score * 100}%"></span></div>
-      <p class="mini">${extra}${addon ? ' · <b>' + addon + '</b>' : ''}</p>`;
+      <p class="mini">${extra}${addon ? ' · <b>' + addon + '</b>' : ''}</p>
+      <div class="read-links">${sourceLink(key)}${maskLink}</div>`;
   }
   const [a, b] = getPair(),
     main = primary(a),
@@ -243,6 +255,9 @@ function choose() {
       : '';
   $('rule').innerHTML =
     `${method(a)} ${repeated} ${budget} <a href="#time">${t('查看分项', 'See breakdown')} ↓</a>`;
+  if (a.protocol === 'semantic') {
+    $('rule').innerHTML += ' <a href="#code-semantic" aria-haspopup="dialog">' + t('语义分割评测源码', 'Semantic evaluation code') + '</a>';
+  }
   const caps = [
     state.task === 'box'
       ? t('检测框', 'Boxes')
@@ -356,69 +371,60 @@ function setTable() {
 function jump() {
   $('compare').scrollIntoView({ block: 'start' });
 }
-function createPlot(list, metric) {
-  const lo = Math.floor(Math.log10(Math.min(...list.map((item) => item.cost))));
-  const hi = Math.max(lo + 1, Math.ceil(Math.log10(Math.max(...list.map((item) => item.cost)))));
-  const top = Math.max(0.1, Math.ceil(Math.max(...list.map((item) => item.value)) * 10) / 10);
-  const xOf = (n) => 46 + ((Math.log10(n) - lo) * 392) / (hi - lo);
-  const yOf = (n) => 250 - (213 * n) / top;
-  const axis = (n) => (n >= 1e6 ? n / 1e6 + 'M' : n >= 1000 ? n / 1000 + 'k' : String(n));
-  let svg = `<svg viewBox="0 0 470 314" role="img" aria-label="${esc(t('横轴为文件字节数的对数，纵轴为', 'Log file size in bytes versus ') + metric)}"><text x="9" y="16">${metric} ↑</text>`;
-  const grid = top < 0.2 ? 2 : 4;
-  for (let i = 0; i <= grid; i++) {
-    const y = yOf((top * i) / grid);
-    svg += `<path class="tick" d="M46 ${y} H438"/><text x="38" y="${y + 4}" text-anchor="end">${Math.round((top * i * 100) / grid)}%</text>`;
+const drawFrontier = paretoChart($('chart'));
+function plotModels(metric) {
+  const axes = [
+    ['size', t('文件大小', 'File size')],
+    ['cpu', t('CPU 延迟 · P50', 'CPU · P50')],
+    ['web', t('浏览器延迟 · P50', 'Web · P50')],
+    ['p95', t('CPU 延迟 · P95', 'CPU · P95')],
+    ['fps', t('CPU 吞吐量', 'CPU · FPS')],
+    ['rss', t('峰值内存', 'Peak RSS')],
+  ];
+  const basis = $('basis').selectedOptions[0].text;
+  if (state.basis !== 'bytes') axes[0][1] = basis;
+  select('plotAxis', axes, state.axis);
+  $('plotAxis').setAttribute('aria-label',t('横轴 · 计算成本','Horizontal axis · cost'));
+  const rows = [];
+  let excluded = 0;
+  for (const [key,r] of rowsFor()) {
+    const cpu = D.timing.cpu[key]?.[state.task];
+    const x = {
+      size: state.basis === 'source'
+        ? models[key][state.task === 'box' ? 'source_bytes' : 'mask_source_bytes']
+        : getPrice(key)[state.basis],
+      cpu: cpu?.p50,
+      p95: cpu?.p95,
+      web: D.timing.browser[key]?.[state.task]?.p50,
+      fps: cpu?.fps,
+      rss: cpu?.peak_rss / 1048576,
+    }[state.axis];
+    const y = r.metrics[state.rankMetric];
+    if(!Number.isFinite(x) || x<=0 || y==null) {excluded++;continue;}
+    rows.push({key, x, y, family:models[key].family, name:nameOf(key)});
   }
-  for (let i = lo; i <= hi; i++) {
-    const x = xOf(10 ** i);
-    svg += `<path class="tick" d="M${x} 37 V250"/><text x="${x}" y="270" text-anchor="middle">${axis(10 ** i)}</text>`;
-  }
-  svg += `<text x="241" y="300" text-anchor="middle">${t('程序大小 · B（对数轴）', 'File size · bytes (log scale)')}</text>`;
-  if (state.limit >= 10 ** lo && state.limit <= 10 ** hi) {
-    const x = xOf(state.limit);
-    svg += `<path d="M${x} 28 V250" stroke="var(--a)" stroke-width="1.4" stroke-dasharray="5 4" opacity=".7"><title>${bytes(state.limit)}</title></path>`;
-  }
-  const selected = [];
-  for (const item of list) {
-    const active = item.key === state.a ? 'a' : item.key === state.b ? 'b' : '';
-    const x = xOf(item.cost),
-      y = yOf(item.value);
-    const title = esc(nameOf(item.key) + ' · ' + bytes(item.cost) + ' · ' + pct(item.value));
-    const color = active ? 'var(--' + active + ')' : 'var(--muted)';
-    const size = active ? 8 : 5;
-    const mark =
-      models[item.key].family === 'nn'
-        ? `<circle cx="${x}" cy="${y}" r="${size}"/>`
-        : `<rect x="${x - size}" y="${y - size}" width="${size * 2}" height="${size * 2}" rx="2"/>`;
-    const point = `<g fill="${color}" stroke="var(--quiet)" stroke-width="1.4" opacity="${active ? 1 : 0.74}"><title>${title}</title>${mark}</g>`;
-    if (!active) svg += point;
-    else selected.push({ point, x, y, active });
-  }
-  for (const { point, x, y, active } of selected) {
-    const dir = active === 'a' ? -1 : 1;
-    svg +=
-      point +
-      `<text class="pick" x="${x + dir * 12}" y="${y + (y > 235 ? -11 : dir < 0 ? -9 : 14)}" text-anchor="${dir < 0 ? 'end' : 'start'}">${active.toUpperCase()}</text>`;
-  }
-  svg += '</svg>';
-  $('chart').innerHTML =
-    svg +
-    `<div class="key"><span><b class="rect"></b>HeurSwiftBox</span>${state.basis === 'source' ? '' : `<span><b class="dot"></b>${t('神经网络', 'Neural network')}</span>`}</div>`;
-  const note =
-    state.basis === 'source'
-      ? t(
-          '仅展示有完整含参 C/C++ 源码计数的程序。得分仍来自对应的 Wasm。',
-          'Only programs with a complete C/C++ source and data size are shown. Scores still use the corresponding Wasm. ',
-        )
-      : state.basis === 'gzip'
-        ? t('按各文件分别 gzip 9 级压缩后的字节数。', 'Each file is compressed separately at gzip level 9. ')
-        : '';
-  $('plotNote').textContent =
-    note +
-    t(
-      '虚线标记文件体积上限。横轴每一大格是 10 倍体积。越靠左文件越小，越靠上分数越高。点表格中的模型名可替换同类对照。',
-      'The dashed line marks the budget. Each horizontal step is 10× the file size. Smaller files are on the left and higher scores at the top. Pick a name in the table to compare it.',
-    );
+  drawFrontier({
+    rows, metric, axis:state.axis, limit:state.limit, a:state.a, b:state.b,
+    title:datasetLabel(state.key) + ' · ' + $('plotAxis').selectedOptions[0].text,
+    pick:key=>pickModel(key,false),
+  });
+  const axisNote = {
+    size: $('chart').querySelector('.pc-limit')
+      ? t('虚线标出 '+bytes(state.limit)+' 的体积预算。', 'The dashed line marks the '+bytes(state.limit)+' budget. ') : '',
+    cpu: t('横轴为单线程 CPU 的中位延迟。', 'Median single-thread CPU latency. '),
+    p95: t('横轴为单线程 CPU 的第 95 百分位延迟。', '95th percentile single-thread CPU latency. '),
+    web: t('横轴为桌面 Chrome 的中位延迟。', 'Median latency in desktop Chrome. '),
+    fps: t('横轴为单线程 CPU 每秒处理的图片数。', 'Images per second on one CPU thread. '),
+    rss: t('横轴为进程峰值驻留内存，含运行时。', 'Peak process resident memory, including the runtime. '),
+  }[state.axis];
+  const missing = excluded ? t('缺少可比数据，略去 '+excluded+' 款。', excluded+' omitted for missing data. ') : '';
+  const note = state.axis==='size' && state.basis==='source'
+    ? t('仅含有 C/C++ 源码与参数计数的程序，得分使用对应 Wasm。','Measured C/C++ plus data only. Scores use the corresponding Wasm. ')
+    : state.axis==='size' && state.basis==='gzip' ? t('各文件分别用 gzip 9 级压缩。','Each file uses gzip level 9. ') : '';
+  $('plotNote').textContent = axisNote + note + missing + t(
+    '实心点位于前沿，再改善一项就需要牺牲另一项。点按切换模型，重复点按可选重叠的点。',
+    'Filled markers are on the frontier. Improving one metric costs you on the other. Tap again to cycle through nearby points.',
+  );
 }
 function ranking() {
   const [a] = getPair();
@@ -497,15 +503,12 @@ function ranking() {
       bytes(smallest.cost) +
       t('。', '.');
   }
-  createPlot(
-    table.filter((row) => row.value != null),
-    m,
-  );
+  plotModels(m);
   const body = table
     .map(({ key, value, cost, latency }) => {
       const side = key === state.a ? 'a' : key === state.b ? 'b' : '';
       const prefix = side ? side.toUpperCase() + ' · ' : '';
-      return `<tr class="${side ? 'selected ' + side : ''}"><td><button class="model-btn" data-key="${key}">${prefix}${nameOf(key)}</button></td><td class="num">${fmt(cost)}</td><td><b>${pct(value)}</b></td><td>${latency ? fixed(latency, 1) : '—'}</td></tr>`;
+      return `<tr class="${side ? 'selected ' + side : ''}"><td><div class="rank-model"><button class="model-btn" data-key="${key}">${prefix}${nameOf(key)}</button>${sourceLink(key, true)}</div></td><td class="num">${fmt(cost)}</td><td><b>${pct(value)}</b></td><td>${latency ? fixed(latency, 1) : '—'}</td></tr>`;
     })
     .join('');
   $('rankTable').innerHTML =
@@ -1037,7 +1040,9 @@ $('setTable').addEventListener('click', (e) => {
 });
 $('rankTable').addEventListener('click', (e) => {
   const key = e.target.closest('[data-key]')?.dataset.key;
-  if (!key) return;
+  if (key) pickModel(key, true);
+});
+function pickModel(key,scroll) {
   if (![state.a, state.b].includes(key)) {
     const which =
       models[key].family === models[state.a].family && models[state.a].family !== models[state.b].family
@@ -1046,8 +1051,8 @@ $('rankTable').addEventListener('click', (e) => {
     state[which] = key;
   }
   render();
-  jump();
-});
+  if(scroll)jump();
+}
 $('lang').addEventListener('click', () => {
   en = !en;
   manual = true;
@@ -1088,6 +1093,11 @@ $('order').addEventListener('change', (e) => {
   ranking();
   syncUrl();
 });
+$('plotAxis').addEventListener('change', (e) => {
+  state.axis = e.target.value;
+  ranking();
+  syncUrl();
+});
 $('rankMetric').addEventListener('change', (e) => {
   state.rankMetric = e.target.value;
   ranking();
@@ -1095,11 +1105,13 @@ $('rankMetric').addEventListener('change', (e) => {
 });
 $('basis').addEventListener('change', (e) => {
   state.basis = e.target.value;
+  state.axis = 'size';
   ranking();
   syncUrl();
 });
 $('limit').addEventListener('change', (e) => {
   state.limit = +e.target.value;
+  state.axis = 'size';
   ranking();
   syncUrl();
 });

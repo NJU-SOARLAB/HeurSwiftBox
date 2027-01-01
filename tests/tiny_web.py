@@ -60,6 +60,11 @@ with sync_playwright() as api:
         page.goto(f.resolve().as_uri())
         wait(page, "!K.disabled")
         assert page.evaluate("document.documentElement.lang") == language
+        link = page.locator("#G")
+        assert link.get_attribute("href") == (
+            f"https://www.soar-lab.org/swiftbox/?model={key}#code-{key}"
+        )
+        assert ("源码" in link.inner_text()) == (language == "zh")
         assert str(f.stat().st_size) in page.locator("body").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         top1 = page.locator("#L").bounding_box()

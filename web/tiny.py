@@ -61,6 +61,7 @@ def make(key):
         .replace("@HEIGHT@", str(h))
         .replace("@WB@", str(len(raw)))
         .replace("@TITLE@", key.title())
+        .replace("@KEY@", key)
         .replace("@CUT@", str(round(default_threshold(key) * 100)))
         .replace("@JS@", js)
     )

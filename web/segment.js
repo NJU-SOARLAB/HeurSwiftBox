@@ -152,6 +152,7 @@ function createMaskEditor(){
     const report=(remote?'./benchmarks/':'https://www.soar-lab.org/swiftbox/benchmarks/')+
       '?task='+(enabled?'mask':'box')+'&a='+comparison+(comparison==='coco80'?'&set=coco&scope=full':'');
     if($('benchLink').getAttribute('href')!==report)$('benchLink').href=report;
+    updateOverview(selected, enabled);
     const ready=state.ready&&!state.loading;
     const edit=enabled&&ready&&!isLive();
     const current=!!chosen?.mask;

@@ -1,7 +1,7 @@
 {
   "url": "https://www.soar-lab.org/swiftbox/",
-  "site_commit": "8678262fed52b9703e748744624a6eae77d3c75e",
-  "pages_commit": "3e13feaba219c2016767e437c30de5e15b88ade6",
+  "site_commit": "bbd7af667cdce7623c2e71cedd3236004715026a",
+  "pages_commit": "3302432bb8fc7d55f9bace0b36f1881fccd5b7e9",
   "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
   "initial_simd_files": [
     "index.html",
@@ -11,27 +11,27 @@
     "swiftbox.wasm",
     "swiftbox.sbx"
   ],
-  "initial_simd_bytes": 230458,
+  "initial_simd_bytes": 255198,
   "assets": {
     "SwiftBox-Core.zip": {
       "bytes": 47945,
       "sha256": "e0ba2b29b70841bd45aea358a3668dcc32efceb381dfa92071c3235d21011af1"
     },
     "app.js": {
-      "bytes": 67978,
-      "sha256": "f7a25191c76cd463008cf15eaea3a06d2fd79b393867fcc82a52e30b349a4ca6"
+      "bytes": 83569,
+      "sha256": "0ef3484cb9d8fff88d5c92b2143838d38f954d62c34a8ee65f92f5e0dde865f1"
     },
     "benchmarks/HeurSwiftBox-Benchmarks.zip": {
-      "bytes": 3670333,
-      "sha256": "93543331263fd85280486d30a969618e3cb45b38034abede698b0b0937648f9a"
+      "bytes": 3761077,
+      "sha256": "736462411855b6fb3a5e5e67a3dfcb152dc99337001d19d7e45b9125da40abcb"
     },
     "benchmarks/classes.csv": {
       "bytes": 4691382,
       "sha256": "8f2b89754fe37e7398f4c2c37ef03c168265e19f614a6e5f1aa753509f59ded9"
     },
     "benchmarks/index.html": {
-      "bytes": 2266591,
-      "sha256": "04974d1baed730f7f3ccb0a9dc34f43d1381465a9fa0332aa808471407522a05"
+      "bytes": 2492713,
+      "sha256": "b58d81a07ed2ba894bad93758c9df093a2926642e7f8e0dd93cd5a1eb7bf1e14"
     },
     "benchmarks/results.json": {
       "bytes": 6644302,
@@ -54,8 +54,8 @@
       "sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1"
     },
     "c100.html": {
-      "bytes": 3873,
-      "sha256": "09501d63b1d512e27dd0c07b21fe6f9d03e121dace09c37b7b9909336b30a307"
+      "bytes": 3998,
+      "sha256": "b2df4976bad9056422d0d1e7c728ff41b970d0d2f5a356e355ac63d8725622d3"
     },
     "c100.wasm": {
       "bytes": 167,
@@ -94,8 +94,8 @@
       "sha256": "176e50878656267f2a150e818fd63eac8388256c995014f18acad0a098f60e6f"
     },
     "duo.html": {
-      "bytes": 16996,
-      "sha256": "81636b7c001c298c440c1cec56c346845daed03241dfbcdcc5909569e619ebb8"
+      "bytes": 17125,
+      "sha256": "7e57a615abf5cf3539d194fef4262fff3d80ee632528523ef0afeddc73484218"
     },
     "duo.wasm": {
       "bytes": 8306,
@@ -130,8 +130,8 @@
       "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
     },
     "index.html": {
-      "bytes": 13948,
-      "sha256": "57921527652fe5aa2d1753a60b19832aace06119a17f44d2064cda39607b9c1c"
+      "bytes": 15739,
+      "sha256": "7eef72fd68a5aab21d5dd0442362d14c7f009050483974ea709cab978ec2af26"
     },
     "lite.c": {
       "bytes": 3450,
@@ -158,8 +158,8 @@
       "sha256": "a587430eee0a047149d2aca9a3a367f331f2dbce37c78a868e1394b1236f9c98"
     },
     "pin.html": {
-      "bytes": 3921,
-      "sha256": "4fc4ca0da947de42a77ccdcd38f1343de550d7270cee846b5c18c2b7a89a915b"
+      "bytes": 4050,
+      "sha256": "4b3b092b275b1ef964100e820faa50436bb5696742a3cb01b8a8c1f1a21910e8"
     },
     "pin.wasm": {
       "bytes": 319,
@@ -178,8 +178,8 @@
       "sha256": "0295461d242a92b36aa5305dfde882a2c0790dad015c453a4af219cd7a62da80"
     },
     "s10.html": {
-      "bytes": 16419,
-      "sha256": "711b65e8c096607ae76ff2a7a57c925f20799926e3639b4d4ad801e229fc90d7"
+      "bytes": 16548,
+      "sha256": "168a7a3b0f6807e1dbefdd8120ac80e90fed598445530af7d7ac5a0397ca2402"
     },
     "s10.wasm": {
       "bytes": 9789,
@@ -198,12 +198,16 @@
       "sha256": "029bceb472b7398de5a645febfc3c2c7cbe5b0c15646daa40341df6bb76d762c"
     },
     "seed.html": {
-      "bytes": 4124,
-      "sha256": "985811d1c5efd9086e9bec4b71f342e57f668dbd2ee76fb5445d9ec41bb00ed9"
+      "bytes": 4255,
+      "sha256": "eba8d1574f5525281b1e013e07dc0cf4d541244adbe0909d75327b0eb16624e4"
     },
     "seed.wasm": {
       "bytes": 532,
       "sha256": "4c54c5ded8aac84e68d71ce7e22e771c12cec70444571687ea9bd51f5e1c74c6"
+    },
+    "source.js": {
+      "bytes": 83372,
+      "sha256": "5ccf14780ad671d5e54301ffb2fce8d11c8035b5bf4e366974d5283f47d6c0c8"
     },
     "sweep.c": {
       "bytes": 3387,
@@ -250,8 +254,8 @@
       "sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c"
     },
     "theme.css": {
-      "bytes": 19580,
-      "sha256": "91422797f5cedcf9a56d528f96be79ef0d7af54f85d260f93a4e13dd64920aca"
+      "bytes": 26938,
+      "sha256": "9ee4f2cac85eb5cc14caa6c6e501460d7e964a2e8a7a5a1dac7b92b4b8d4c436"
     },
     "trit.c": {
       "bytes": 2559,
@@ -266,8 +270,8 @@
       "sha256": "5b4b78831a3092002c8f5c1fa90a56712dfe65bcaf40257e7e30a42d0ecb4213"
     },
     "weave.html": {
-      "bytes": 11025,
-      "sha256": "0eb9c90b2b10d7aafc1e7a70d8d13e76b291f3227e8378076912ecd0d4077937"
+      "bytes": 11158,
+      "sha256": "bc4f732cef7d5f6f838ea3b727d3fb4208fe2761caef2a3b652ee89e42956f56"
     },
     "weave.wasm": {
       "bytes": 5705,

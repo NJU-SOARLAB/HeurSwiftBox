@@ -6,6 +6,7 @@ import ast
 import base64
 import hashlib
 import json
+import runpy
 import struct
 from io import BytesIO
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -202,7 +203,7 @@ def add_benchmark_summaries(models, mask_wasm):
     selected = {
         (row["model"], row["task"], row["split"]): row
         for row in report["rows"]
-        if row["view"] == "common" and row["split"] in ("voc07", "coco")
+        if row["view"] == "common" and row["split"] in ("voc07", "coco", "ade")
     }
     for name, model in models.items():
         key = "max" if name == "swiftbox" else name
@@ -220,6 +221,7 @@ def add_benchmark_summaries(models, mask_wasm):
         sha = hashlib.sha256(compiled).hexdigest()
         if report["models"][key]["hash"] != sha:
             continue
+        model["comparison"] = key
 
         def metrics(task, split):
             row = selected[key, task, split]
@@ -235,6 +237,28 @@ def add_benchmark_summaries(models, mask_wasm):
             model["maskAP"] = [
                 f"{metrics('mask', split)['AP50']:.2%}" for split in ("voc07", "coco")
             ]
+    # The home chart never downloads the full benchmark or any neural weights.
+    # Keep published precision so close points have the same frontier on both pages.
+    overview = {}
+    for key, record in report["models"].items():
+        item = {"name": record["name"], "family": record["family"]}
+        for task in ("box", "mask"):
+            if (key, task, "voc07") not in selected:
+                continue
+            cpu = report["timing"]["cpu"][key][task]
+            web = report["timing"]["browser"].get(key, {}).get(task, {})
+            voc = selected[key, task, "voc07"]["metrics"]
+            item[task] = {
+                "size": record["box" if task == "box" else "mask_cost"]["bytes"],
+                "cpu": cpu["p50"],
+                "web": web.get("p50"),
+                "voc07": voc["AP50"],
+                "coco": selected[key, task, "coco"]["metrics"]["AP"],
+            }
+            if task == "mask":
+                item[task]["ade"] = selected[key, task, "ade"]["metrics"]["mIoU"]
+        overview[key] = item
+    return overview
 
 
 def build(path, variants, site=False):
@@ -269,6 +293,7 @@ def build(path, variants, site=False):
                 short = tag + "-scalar.wasm"
                 kernels[n]["scalar"] = put(short, (ROOT / "build" / short).read_bytes())
         models[name] = dict(
+            filename="swiftbox80.cpp" if n == 80 else "swiftbox.cpp",
             title=TITLES[name],
             en={"coco80": "Experimental", "swiftbox": "Standard"}.get(
                 name, TITLES[name]
@@ -328,6 +353,7 @@ def build(path, variants, site=False):
             assert len(table) == (2 if key == "duo" else 1), key
             params = sum(len(ast.literal_eval("b" + s.decode("ascii"))) for s in table)
             models[key] = dict(
+                filename=stem + ".c",
                 title=title,
                 en=title,
                 count=20,
@@ -418,13 +444,17 @@ def build(path, variants, site=False):
         promptIoU=scores_for_masks(models, mask_wasm),
         voc=VOC,
     )
-    add_benchmark_summaries(models, mask_wasm)
+    overview = add_benchmark_summaries(models, mask_wasm)
+    reader = runpy.run_path(str(ROOT / "web/source_view.py"))["build"](
+        models, camera=True
+    )
     cfg = dict(
         remote=site,
         kernels=kernels,
         variants=models,
         sample=sample,
         maskProgram=mask_data,
+        overview=overview,
     )
     config = "\n".join(
         f"const {key} = {json.dumps(val, ensure_ascii=False)};"
@@ -441,13 +471,17 @@ def build(path, variants, site=False):
             web("runtime.js"),
             web("client.js"),
             web("segment.js"),
+            web("pareto.js"),
+            web("overview.js"),
             web("app.js"),
         ]
     )
-    css = web("theme.css")
+    css = web("theme.css") + "\n" + web("pareto.css")
     template = web("template.html")
     csp = "default-src 'none'; worker-src blob:; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none';"
     if site:
+        reader_path = put("source.js", reader.encode())
+        js += "\n" + web("load_source.js").replace("__READER_URL__", reader_path)
         csp += " script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self'"
         style = put("theme.css", css.encode())
         program = put("app.js", js.encode())
@@ -455,6 +489,7 @@ def build(path, variants, site=False):
         body = f'<script src="{program}" defer></script>'
     else:
         csp += " script-src 'unsafe-inline' 'wasm-unsafe-eval'; img-src data: blob:; style-src 'unsafe-inline'"
+        js += "\n" + reader
         assert "</script" not in js
         head = "<style>" + css + "</style>"
         body = "<script>" + js + "</script>"
@@ -485,6 +520,4 @@ if __name__ == "__main__":
         build(args.site, variants, True)
         # Keep the report and its downloads outside the camera's request path.
         # Use a sibling module explicitly to work with Python's isolated mode.
-        import runpy
-
         runpy.run_path(str(ROOT / "web/benchmarks.py"))["build"](site=args.site)

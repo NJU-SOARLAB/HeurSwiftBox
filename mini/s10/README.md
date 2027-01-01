@@ -6,8 +6,8 @@ Each detector reads a 512×384 RGBA image and exports three box candidates for e
 
 | Program | Standalone C | Wasm with SIMD | Scalar Wasm | Offline camera |
 | --- | ---: | ---: | ---: | ---: |
-| S10 detector | [9,782 B](../release/s10.c) | [9,789 B](../release/s10.wasm) | [9,743 B](../release/s10-scalar.wasm) | [16,419 B](../../tiny/s10.html) |
-| Duo detector + masks | [8,913 B](../../mask/release/duomask.c) | [9,730 B](../../mask/release/duomask.wasm) | [9,684 B](../../mask/release/duomask-scalar.wasm) | [16,996 B](../../tiny/duo.html) |
+| S10 detector | [9,782 B](../release/s10.c) | [9,789 B](../release/s10.wasm) | [9,743 B](../release/s10-scalar.wasm) | [16,548 B](../../tiny/s10.html) |
+| Duo detector + masks | [8,913 B](../../mask/release/duomask.c) | [9,730 B](../../mask/release/duomask.wasm) | [9,684 B](../../mask/release/duomask-scalar.wasm) | [17,125 B](../../tiny/duo.html) |
 | Duo detector alone | [7,953 B](../release/duo.c) | [8,306 B](../release/duo.wasm) | [8,260 B](../release/duo-scalar.wasm) | — |
 
 These are uncompressed file lengths for alternative representations of each program. Each includes all parameters. The main site selects one Wasm binary for the browser. The smaller offline HTML files contain one scalar module and the UI. Image codecs, working memory and the host are separate. S10 can also use [SwiftMask](../../mask/README.md) as a second program for 10,781 B of C or 11,301 B of SIMD-capable Wasm in total.

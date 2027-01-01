@@ -331,8 +331,7 @@ dialog button {
 #meta a {
   margin-left: auto;
 }
-.twin,
-.model-view {
+.twin {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -712,68 +711,56 @@ td.diff.neg {
 .track-td {
   width: 14%;
 }
-.model-view {
-  align-items: start;
-  gap: 26px;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-}
-.plot {
-  position: sticky;
-  top: 75px;
-  margin: 8px 0 0;
-}
-#chart {
-  background: var(--quiet);
-  border-radius: 12px;
-  padding: 15px 10px 9px;
-}
-#chart svg {
-  width: 100%;
-  height: auto;
-}
-#chart text {
-  font:
-    13px system-ui,
-    sans-serif;
-  fill: var(--muted);
-}
-#chart .tick {
-  stroke: var(--line);
-  stroke-width: 1;
-}
-#chart .pick {
-  font-weight: 750;
-  fill: var(--ink);
-  font-size: 14px;
-}
-#chart .key {
-  display: flex;
+.open-code {
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
-  font-size: 12px;
-  line-height: 1.3;
-  flex-wrap: wrap;
-  color: var(--muted);
-  padding: 4px 8px 6px;
-}
-#chart .key span {
-  display: flex;
-  align-items: center;
+  justify-content: center;
   gap: 6px;
+  color: var(--tone, var(--a));
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 36px;
+  padding: 0 10px;
 }
-#chart .dot,
-#chart .rect {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  background: var(--muted);
-  border-radius: 50%;
+.open-code::before {
+  content: '</>';
+  white-space: nowrap;
+  font: 700 14px/1 var(--number);
+  letter-spacing: -1px;
 }
-#chart .rect {
-  border-radius: 2px;
+.read-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-top: 10px;
 }
-#chart .picked {
-  background: var(--tone);
+.read-links a {
+  border: 1px solid var(--faint);
+  background: var(--paper);
+}
+.rank-model {
+  display: flex;
+  align-items: center;
+}
+.rank-model .open-code {
+  flex: none;
+  width: 36px;
+  padding: 0;
+}
+.rank-model .open-code:hover {
+  background: var(--paper);
+  outline: 1px solid var(--line);
+}
+@media (max-width: 440px) {
+  .read-links a {
+    padding: 0 6px;
+    font-size: 12px;
+    flex: auto;
+  }
+  .rank-model .open-code {
+    width: 32px;
+  }
 }
 #rankTable th,
 #rankTable td {
@@ -781,6 +768,8 @@ td.diff.neg {
   font-size: 13px;
 }
 #rankTable .model-btn {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: block;
   width: 100%;
   color: inherit;
@@ -942,15 +931,6 @@ dialog input {
   }
   .card-stats strong {
     font-size: 26px;
-  }
-  .model-view {
-    grid-template-columns: 1fr;
-  }
-  .plot {
-    position: static;
-    margin: 0 auto;
-    max-width: 550px;
-    width: 100%;
   }
   th,
   td {
@@ -1388,9 +1368,6 @@ dialog input {
     break-inside: avoid;
     border: 0;
   }
-  .plot {
-    position: static;
-  }
   .wrap {
     width: 100%;
   }
@@ -1403,12 +1380,12 @@ dialog input {
 }
 @supports (grid-template-rows: subgrid) {
   .twin {
-    grid-template-rows: repeat(5, auto);
+    grid-template-rows: repeat(6, auto);
     row-gap: 0;
   }
   .twin article {
     display: grid;
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 6;
     grid-template-rows: subgrid;
     row-gap: 0;
   }

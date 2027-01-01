@@ -37,6 +37,14 @@
     <label class="scope"><span class="sr" data-i="scope">Class scope</span><select id="scope"></select></label>
     <button id="share" class="square"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-8.5 3.5L4 15a4.2 4.2 0 0 0 6 6l4-4a4.2 4.2 0 0 0 0-6m3.5.5L20 9a4.2 4.2 0 0 0-6-6l-4 4a4.2 4.2 0 0 0 0 6"/></svg></button>
   </div>
+  <div class="frontier" id="pareto">
+    <div class="front-head">
+      <h2 data-i="frontier">Pareto frontier</h2>
+      <div class="plot-controls"><select id="plotAxis"></select><select id="rankMetric"></select></div>
+    </div>
+    <div id="chart"></div>
+    <div id="plotNote" class="note"></div>
+  </div>
   <div id="meta"></div>
   <div class="twin">
     <article class="side a"><label class="choice"><i>A</i><select id="modelA" aria-label="Model A"></select></label><div id="a"></div></article>
@@ -47,6 +55,7 @@
   <div id="rule"></div>
 </section>
 <nav class="jump">
+  <a href="#compare" data-i="frontier">Pareto frontier</a>
   <a href="#sets" data-i="allSets">Datasets</a>
   <a href="#rank" data-i="allModels">Models</a>
   <a href="#metrics" data-i="details">Metrics</a>
@@ -61,17 +70,14 @@
   <div id="setTable"></div>
 </section>
 <section id="rank" class="paper">
-  <div class="section-head"><h2 data-i="allModels">Models</h2><div class="choose-class"><select id="rankMetric"></select><select id="order"></select></div></div>
+  <div class="section-head"><h2 data-i="allModels">Models</h2><div class="choose-class"><select id="order"></select></div></div>
   <div class="sub"></div>
   <div class="budget">
     <label for="basis"><span data-i="basis">Size basis</span><select id="basis"></select></label>
     <label for="limit"><span data-i="limit">File budget</span><select id="limit"></select></label>
     <div id="best" role="status"></div>
   </div>
-  <div class="model-view">
-    <div class="plot"><div id="chart"></div><div id="plotNote" class="note"></div></div>
-    <div id="rankTable"></div>
-  </div>
+  <div id="rankTable"></div>
 </section>
 <section id="metrics" class="paper">
   <div class="section-head"><h2 data-i="details">Metrics</h2><button class="quiet change" data-i="change">Change models ↑</button></div>

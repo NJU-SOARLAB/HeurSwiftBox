@@ -51,6 +51,7 @@ let en = systemEnglish(),
   manual = false;
 const t = (zh, english) => (en ? english : zh);
 const dictionary = {
+  frontier: ['帕累托前沿', 'Pareto frontier'],
   basis: ['计量方式', 'Size basis'],
   limit: ['体积上限', 'File budget'],
   try: ['试用识别器', 'Try demo'],
@@ -122,7 +123,7 @@ const sets = {
   aerial: ['odinw', 'ODinW · 港口航拍', 'ODinW · maritime'],
   cub: ['target', 'CUB-200-2011 · 鸟类', 'CUB-200-2011 · birds', 'CUB-200-2011'],
   pets: ['pixels', 'Oxford-IIIT Pet · 猫狗', 'Oxford-IIIT Pet · test', 'Oxford-IIIT Pet'],
-  ade: ['pixels', 'ADE20K · 场景', 'ADE20K · val', 'ADE20K'],
+  ade: ['pixels', 'ADE20K · 语义分割', 'ADE20K · semantic', 'ADE20K'],
 };
 function datasetLabel(key, short = false) {
   return (short && sets[key][3]) || sets[key][en ? 2 : 1];
