@@ -475,6 +475,15 @@ def camera_link(browser, origin, draft):
     assert link.get_attribute("href") == "https://www.soar-lab.org/swiftbox/benchmarks/"
     static.close()
 
+    # Before the first successful load, use the model requested in the URL.
+    failed = browser.new_page(viewport={"width": 390, "height": 844}, locale="en-US")
+    failed.route("**/*.wasm*", lambda route: route.abort())
+    failed.goto(urljoin(origin, "../?model=duo&task=segment"))
+    failed.locator("#error").wait_for()
+    link = failed.locator("header").get_by_role("link", name="Benchmark")
+    assert link.is_visible() and link.get_attribute("href").endswith("?task=mask&a=duo")
+    failed.close()
+
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="zh-CN")
     page = ctx.new_page()
     fetched = []
