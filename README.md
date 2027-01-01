@@ -1,37 +1,42 @@
 # HeurSwiftBox
 
-**Heuristic Learning for compact object detection and instance segmentation on CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [S10 under 10 kB](https://www.soar-lab.org/swiftbox/?model=s10) · [English quick start](docs/quickstart.md)
+**Heuristic Learning for compact object detection and instance segmentation on CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [Duo in under 10 kB](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) · [English quick start](docs/quickstart.md)
 
 SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
 
 [打开手机演示](https://www.soar-lab.org/swiftbox/) · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
 
-**[S10](mini/s10/README.md) 把 20 类检测器放进了一个 9,828 字节的 C 文件。** [源码](mini/release/s10.c)包含全部参数。浏览器只需下载 [9,993 字节的 Wasm](mini/release/s10.wasm) 即可运行检测核心。S10 处理 512×384 RGBA 图像，每类最多输出三个框。独立的[极简相机网页](https://www.soar-lab.org/swiftbox/s10.html)连同界面和内嵌程序共 16,686 字节。
+[下载 Duo](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v12.0.0/HeurSwiftBox-Duo.zip) · [下载 S10](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/download/v12.0.0/HeurSwiftBox-S10.zip) · [完整发行包与校验值](https://github.com/NJU-SOARLAB/HeurSwiftBox/releases/tag/v12.0.0)
 
-手机首页默认使用精度更高的标准版 Max。下表按未压缩的文件字节数计，源码和 Wasm 分别包含全部推理参数。精度取发布的 Wasm 在 VOC 2007 测试集 4,952 张图上的 11 点法 mAP@50，以及 COCO val2017 全部 5,000 张图上 20 个共有类别的官方 AP50。
+**[Duo](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) 把 20 类目标检测和实例分割放进同一个程序。** [完整 C 源码](mask/release/duomask.c)只有 **8,913 字节**，浏览器运行的 [Wasm](mask/release/duomask.wasm) 为 **9,730 字节**。两种形式任选一种，都包含全部参数，不需要外部模型。连同界面和相机的[单文件网页](https://www.soar-lab.org/swiftbox/duo.html)共 16,996 字节。
 
-| 在线试用 | 含参数源码 | 含参数 Wasm | VOC 检测 | COCO 检测 |
+只做检测时，[S10](mini/s10/README.md) 的 9,782 字节 C 程序在相同预算内更准。两款都处理 512×384 RGBA 图像，每类最多输出三个框。手机主页面默认打开精度更高的标准版 Max。
+
+| 在线试用 | 含参数源码 | 含参数 Wasm | VOC 框 mAP@50 | COCO 框 AP50 |
 | --- | ---: | ---: | ---: | ---: |
-| [S10](https://www.soar-lab.org/swiftbox/?model=s10) | C · 9,828 B | 9,993 B | [25.04%](reports/mini/eval.json) | [8.98%](reports/coco/web-shared-s10.json) |
+| [Duo 检测和分割](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) | C · 8,913 B | 9,730 B | [24.22%](reports/mini/eval.json) | [8.46%](reports/coco/web-shared-duo.json) |
+| [S10 检测](https://www.soar-lab.org/swiftbox/?model=s10) | C · 9,782 B | 9,789 B | [26.25%](reports/mini/eval.json) | [9.75%](reports/coco/web-shared-s10.json) |
 | [标准版 Max](https://www.soar-lab.org/swiftbox/) | C++ · 59,917 B | 72,824 B | [44.74%](reports/web/swiftbox-quality.json) | [17.56%](reports/coco/web-shared-swiftbox.json) |
 
-标准版的 33,033 B 模型已计入上表。默认分数阈值 0.40 时，VOC 精确率 70.33%，召回率 32.16%。S10 使用阈值 0.28，分别为 50.91% 和 18.33%。小物体、相互遮挡和密集场景容易漏检。完整[体积清单](reports/sizes.json)单列各个文件，运行内存和图像解码另计。
+表中体积为未压缩的文件字节数。只有 Duo 行计入分割，标准版的 33,033 B 外部参数计入两列。网页、图片解码和工作内存另计。精度使用发布的 Wasm，分别在 VOC 2007 测试集全部 4,952 张图上按 11 点法计算，在 COCO val2017 全部 5,000 张图上对 20 个共有类别使用 COCOeval。见[体积清单](reports/sizes.json)和[评测报告](docs/report.md)。
+
+S10 的 VOC 框 mAP@50 从 V11 的 25.04% 提高到 26.25%。在相同的 0.28 阈值下，精确率从 50.91% 提高到 51.37%，召回率从 18.33% 提高到 18.85%。网页和 Python 默认使用在开发集上选择的阈值。S10 在 0.20 时精确率 41.36%、召回率 23.62%，Duo 在 0.21 时分别为 41.21%、20.89%。默认 Max 在 0.40 时分别为 70.33%、32.16%。小物体、遮挡和密集场景仍容易漏检。
 
 ![演示照片上的人和自行车](reports/cyclist.jpg)
 
 ## 实例分割
 
-[手机上试用分割](https://www.soar-lab.org/swiftbox/?task=segment)　可以从检测结果选中一个物体，或自行框选。用前景、背景画笔修正边沿，下载透明抠图、黑白蒙版或 JSON。网页在本机处理照片，分割程序按需加载。
+[手机上试用分割](https://www.soar-lab.org/swiftbox/?task=segment)　选中检测结果或自行框选，用前景和背景画笔修正边沿，下载透明抠图、黑白蒙版或 JSON。Duo 内嵌分割函数，其他检测器可按需加载 [SwiftMask](mask/README.md)，另加 999 B 的 C 文件或 1,512 B Wasm。
 
-[SwiftMask](mask/README.md) 用 **999 B** 独立 C 源码按框生成逐实例掩码，WebAssembly 为 **1,512 B**。[S10 加分割](https://www.soar-lab.org/swiftbox/?model=s10&task=segment)合计 10,827 B 源码或 11,505 B Wasm。VOC 2007 分割测试集有 210 张图片、607 个实例。包含检测错误时，掩码 mAP@50 在 S10 上为 [18.98%](reports/masks/voc07-test-s10.json)，在标准版上为 [35.78%](reports/masks/voc07-test-auto.json)。给定真实框时，分割器本身的平均 IoU 为 73.79%，再给定类别为 75.27%。
+VOC 2007 分割测试集有 210 张图片、607 个实例。全自动掩码 mAP@50 包含误检和漏检，Duo 为 [18.06%](reports/masks/voc07-test-duo.json)，S10 加 SwiftMask 为 [20.60%](reports/masks/voc07-test-s10.json)，标准版 Max 加 SwiftMask 为 [35.78%](reports/masks/voc07-test-auto.json)。单独测试分割器时，提供真实框可得到 73.79% 的平均 IoU，再提供真实类别为 75.27%。
 
 ## 怎么选
 
 - **看识别效果**　打开网页就是标准版高精度档，18 个视图共用同一份参数。试试上传街景、宠物或车辆照片。点击检测列表可对应查看标注。阈值越低，显示的候选框越多。
 - **看体积**　页首单列模型大小、推理源码加参数、Wasm 加参数。展开对照表，点任意一行就能在同一张照片上切换。20 类版本都用同一套 VOC 标签。扩展实验版覆盖 COCO 80 类，单独评价。
 - **看小程序**　[Weave](https://www.soar-lab.org/swiftbox/?model=weave) 用 4,585 B 的独立 C 文件完成 20 类多目标检测，每类最多三个框，VOC mAP@50 为 21.40%。[Pin](https://www.soar-lab.org/swiftbox/?model=pin) 的 C 文件为 196 B，含参数的 x86-64 机器码段为 100 B。
-- **看 100 字节能做什么**　[C100](https://www.soar-lab.org/swiftbox/?model=c100) 的[完整 C 函数](mini/release/c100.c)连同所有常量正好 100 B。编译出的 Wasm 是 167 B，[整页相机](tiny/c100.html)为 3,808 B。它只读每个像素的一个颜色位，定位极弱。VOC mAP@50 仅 1.27%，随机打乱图片和输出的配对后平均仍有 1.37%。只建议用它研究压缩边界。
-- **离线运行**　用支持 WebAssembly SIMD 的现代浏览器打开 [SwiftBox.html](SwiftBox.html)，其中已嵌入全部检测器、示例照片和界面。极简版 [Pin](tiny/pin.html)、[Seed](tiny/seed.html)、[Weave](tiny/weave.html) 各自包含相机、照片和一个 Wasm。浏览器可能限制本地文件调用相机，手机相机优先使用上面的 HTTPS 链接。
+- **看 100 字节能做什么**　[C100](https://www.soar-lab.org/swiftbox/?model=c100) 的[完整 C 函数](mini/release/c100.c)连同所有常量正好 100 B。编译出的 Wasm 是 167 B，[整页相机](tiny/c100.html)为 3,873 B。它只读每个像素的一个颜色位，定位极弱。VOC mAP@50 仅 1.27%，随机打乱图片和输出的配对后平均仍有 1.37%。只建议用它研究压缩边界。
+- **离线运行**　用支持 WebAssembly SIMD 的现代浏览器打开 [SwiftBox.html](SwiftBox.html)，其中已嵌入全部检测器、示例照片和界面。极简版 [Duo](tiny/duo.html)、[S10](tiny/s10.html)、[Pin](tiny/pin.html)、[Seed](tiny/seed.html)、[Weave](tiny/weave.html) 各自包含相机、照片和一个 Wasm。浏览器可能限制本地文件调用相机，手机相机优先使用上面的 HTTPS 链接。
 
 网页根据浏览器的首选语言显示中文或英文，主页面可手动切换。网站按需下载程序和参数，图像留在设备上。主页面支持导出带框的 PNG 和原图坐标的 JSON，视频导出当前帧。各模型分别保留你在本次打开页面时调整的阈值。每个检测视图的处理短边至少 320 像素，原片不足时会放大并在主页面标明。放大无法补回拍摄时缺失的细节。
 
@@ -47,7 +52,7 @@ Git 版已包含模型、Wasm 和可直接打开的离线网页。若要使用�
 ./build/swiftbox-80 --mode quality examples/cyclist.jpg
 ```
 
-命令行和 Python 的默认档位为 `balanced`，阈值为 0.28。第一条命令使用网页默认的高精度档和阈值。每张图的 JSON 占一行，`rasters` 是每个视图实际使用的宽和高，`xyxy` 是旋正后原图的左、上、右、下边界，采用左闭右开区间。分数可用于排序。不同模型间的分数不能直接视为相同的正确概率。
+主系列命令行和 Python 的默认档位为 `balanced`，阈值为 0.28。第一条命令使用网页默认的高精度档和阈值。每张图的 JSON 占一行，`rasters` 是每个视图实际使用的宽和高，`xyxy` 是旋正后原图的左、上、右、下边界，采用左闭右开区间。分数可用于排序。不同模型间的分数不能直接视为相同的正确概率。
 
 ### 从源码构建
 
@@ -78,6 +83,7 @@ python tools/detect.py --mode detail --out boxes.png examples/cat.png
 python tools/detect.py --mode quality --threshold .40 --out annotated.mp4 --json boxes.jsonl clip.mp4
 python tools/detect.py --camera 0 --mode fast --show
 python tools/compact_detect.py --model s10 examples/cyclist.webp
+python tools/segment.py --duo examples/cyclist.webp --out work/duo-masks
 python tools/segment.py --s10 examples/cyclist.webp --out work/s10-masks
 python tools/segment.py examples/cyclist.webp --threshold .40 --out work/standard-masks
 python tools/compact_detect.py --model weave examples/cyclist.jpg
@@ -107,10 +113,12 @@ with Detector(preset="quality", threshold=0.40) as detector:
 | [src](src) · [include](include) | 可读的 C++ 实现、C 接口和命令行程序 |
 | [models](models) · [portable](portable) | 完整二进制参数与压缩后的便携推理源码 |
 | [mini](mini) · [mini/release](mini/release) | C 模板与拟合程序、含参数的独立 C 文件及对应的 Wasm |
-| [S10](mini/s10) · [SwiftMask](mask) | 紧凑检测器、按框分割器、C 接口与拟合说明 |
+| [S10](mini/s10) · [Duo](examples/duo.c) · [SwiftMask](mask) | 紧凑检测器、按框分割器、C 接口与拟合说明 |
 | [web](web) · [tiny](tiny) | 手机页面、Wasm 入口、单文件生成器与极简成品 |
 | [training](training) · [tools](tools) | 训练、量化、评估、字节统计及推理示例 |
 | [tests](tests) · [reports](reports) | 自动化测试、真实数据评测、内存与延时记录 |
 | [examples/CREDITS.md](examples/CREDITS.md) | 示例图片来源 |
 
 发行压缩包可用 `sha256sum --quiet -c SHA256SUMS` 校验。包内的 `python tests/release.py` 和 `python tools/sizes.py --check` 会核对模型、网页、源码与实测文件的指纹以及 Linux 二进制体积。自行构建的原生二进制大小受编译器和链接器版本影响。训练集、测试集和中间特征缓存均不随包分发。
+
+在干净的 Git 检出目录中，执行 `python tools/distribute.py --out dist` 可从当前提交重建跨平台包。使用与发行版相同的工具链执行 `SB_STRIP=1 sh tools/build_native.sh` 后，打包命令加上 `--native` 即可带上 Linux x86-64 程序。

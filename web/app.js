@@ -68,6 +68,10 @@ function showComparisons(){
     return button;
   }));
 }
+function quickModel(){
+  if(maskEditor.enabled&&variants.duo&&modelName!=='duo')return 'duo';
+  return variants[modelName]?.compact?'swiftbox':'s10';
+}
 function showBytes(v){
   const compact=!!v.compact;
   const size=n=>n.toLocaleString(en?'en-US':'zh-CN')+' B';
@@ -113,12 +117,17 @@ function showBytes(v){
   const link=byId('quick');
   link.hidden=!variants.s10;
   link.disabled=state.loading&&!engine;
-  if(variants.s10)link.textContent=compact?t('返回标准版 →','Try Standard →'):'S10 · C '+size(variants.s10.cbytes)+' →';
+  if(variants.s10){
+    const target=quickModel(),m=variants[target];
+    link.textContent=target==='swiftbox'?t('返回标准版 →','Try Standard →'):m.en+' · C '+size(m.cbytes)+' →';
+  }
+  if(v.bundled)byId('byteDetails').textContent=t('Duo · 检测＋分割','Duo · Boxes + masks');
+  else if(v.work)byId('byteDetails').textContent=t('S10 · 20 类检测','S10 · 20 classes');
   if(modelName==='c100')byId('byteDetails').textContent=t('压缩实验 · 误检率很高','Size experiment · Many false alarms');
   if(variants.c100?.tiny&&variants.pin?.tiny&&variants.seed?.tiny&&variants.weave?.tiny){
     byId('tinyPages').hidden=false;
     byId('tinyTitle').textContent=remote?t('极简相机 · 整页大小','Mini camera · Full page size'):t('下载极简相机 · 整页大小','Download mini camera · Full page size');
-    for(const key of ['c100','pin','seed','weave','s10']){
+    for(const key of ['c100','pin','seed','weave','s10','duo']){
       const m=variants[key],a=byId(key+'Page');
       a.href=remote?m.tiny:'data:application/octet-stream;base64,'+m.tiny;
       if(!remote)a.download=key+'.html';
@@ -147,7 +156,7 @@ function labels(){
   small.label=t('极简 C 实验 · 含参数源码','Single-file C · Experimental');
   for(const [id,m] of Object.entries(variants)){
     const text=t(m.title,m.en)+' · '+(m.compact?m.cbytes+' B':m.count+t(' 类',' classes')+' · '+m.kib+' KiB');
-    (m.compact&&id!=='s10'?small:standard).appendChild(new Option(text,id));
+    (m.compact&&!m.work?small:standard).appendChild(new Option(text,id));
   }
   variant.appendChild(standard);
   if(small.children.length)variant.appendChild(small);
@@ -176,13 +185,14 @@ function labels(){
         raw.download=modelName+'-x64.bin';
       }
       byId('compactNote').textContent=v.slots===3?t('多目标压缩实验，每类最多三个框。误检和漏检仍较多。','Compact multi-object experiment. Up to three boxes per class. Expect false alarms and misses.'):t('20 类极限压缩实验。每类最多一个框，误检和漏检都较多。','20 classes. One box per class at most. Expect false alarms and missed objects.');
-      if(modelName==='s10')byId('compactNote').textContent=t(
+      if(v.work)byId('compactNote').textContent=t(
         '20 类 · 512 × 384。每类最多三个框。照片中的小物体容易漏检，可切回标准版高精度档。',
         '20 classes at 512 × 384. Up to three boxes per class. Small objects are often missed. For higher accuracy, use Standard in Max mode.');
-      for(const [id,key,ext,label,total] of [['downloadCode','code','c',t('下载 C','C source'),v.cbytes],['downloadWasm','wasm','wasm','Wasm',v.wbytes]]){
+      const name=v.bundled?'duomask':modelName;
+      for(const [id,key,ext,label,total] of [['downloadCode','code','c',t('下载 C','C source'),v.cbytes],['downloadWasm',engine.scalar?'scalar':'wasm','wasm','Wasm',engine.codeBytes]]){
         const link=byId(id);
         link.href=remote?v[key]:'data:application/octet-stream;base64,'+v[key];
-        link.download=modelName+'.'+ext;
+        link.download=name+(key==='scalar'?'-scalar':'')+'.'+ext;
         link.textContent=label+' · '+total+' B';
       }
       if(modelName==='c100')byId('compactNote').textContent=t(
@@ -193,9 +203,10 @@ function labels(){
     byId('experimental').hidden=count!==80;
     byId('method').textContent=t('检测器使用方向梯度、颜色和局部纹理，通过线性模板和决策树打分，再用邻近框修正边界。分数表示排序，不代表正确概率。小目标和被遮挡物体容易漏检。','The detector measures edges, color and texture. Linear templates and decision trees rank regions. Nearby boxes vote on the final boundaries. Scores are for ranking. Small and occluded objects are often missed.');
     if(v.compact)byId('method').textContent=t('C 源文件包含特征提取、分类参数和框解码，编译出的 WebAssembly 没有外部函数导入。','Each C source includes feature extraction, classifier parameters and box decoding. The Wasm module has zero imports.')+(v.fixed?t(' 浏览器将画面缩放为 ',' The browser resizes each frame to ')+v.fixed+' × '+v.height+t(' RGBA。',' RGBA.'):'');
-    if(modelName==='s10')byId('method').textContent=t(
-      'S10 在四种网格上测量梯度和局部纹理，用三值分类模板和邻近框投票做检测。C 文件内嵌可打印参数表，Wasm 把同一组值编码为二进制。两种形式都不需要外部模型。另有 4 MiB 可复用工作区。',
-      'S10 measures gradients and texture on four grids. Ternary templates score regions, then nearby boxes vote on their coordinates. C stores a printable table. Wasm packs the same values as binary. Neither needs external weights. A separate 4 MiB scratch buffer is reused.');
+    if(v.work)byId('method').textContent=v.en+t(
+      ' 在五种网格上测量梯度和局部纹理，用三值模板为候选框打分。邻近框投票后，按类别校正边界。参数全部内嵌，检测时另用 4 MiB 可复用工作区。',
+      ' measures gradients and texture on five grids. Ternary templates score regions. Nearby boxes vote on coordinates, then class-specific offsets refine the edges. All parameters are embedded. Detection reuses a 4 MiB scratch buffer.')+
+      (v.bundled?t(' Duo 用更稀疏的模板，给同一个程序里的分割器留出空间。',' Duo uses sparser templates to fit the mask function in the same program.'):'');
     if(v.x64){
       byId('measure').textContent+=t(' x86-64 大小只计算含全部参数的机器码段，不含 ELF 容器。手机浏览器实际运行 Wasm。',' x86-64 size counts the complete machine-code section and parameters, excluding the ELF container. Mobile browsers run the Wasm version.');
       if(modelName==='pin')byId('method').textContent+=t(' Pin 为每类比较两个区域的颜色，按明暗方向在两个框中选一个。C 和汇编都为每类输出 8 字节的整数坐标和对比度。仅适合研究压缩，容易误报和漏检。',' Pin compares two color regions per class. The sign of the difference selects one of two boxes. Both C and assembly return eight bytes of coordinates and contrast per class. Expect frequent misses and false alarms.');
@@ -203,7 +214,7 @@ function labels(){
     if(modelName==='c100')byId('method').textContent=t('C100 只读红色通道最高位，每个类别对应一条水平带。每类只有两个预设的边距组合。100 字节含 C 函数与常量。调用方提供已清零的输出区，把打包的分数和四条边距换算到原图。','C100 reads one bit of red per pixel in 20 horizontal strips. Each class can select only two margin tuples. The 100 bytes include the C function and constants. The caller provides zeroed output and converts packed scores and margins to image units.');
     byId('scores').textContent=v.metric?(v.compact?t('C 和 Wasm 实测，','C and Wasm, '):t('原生 CPU 版实测，','Native CPU evaluation, '))+v.metric[state.mode]:t('实验版本','Experimental build');
     if(!v.compact&&v.web&&state.mode===3&&!engine.scalar)byId('scores').textContent=t('本页 Wasm 实测，','Wasm benchmark, ')+v.web;
-    const shared=byId('sharedScore'),webScore=!engine.scalar&&v.webShared;
+    const shared=byId('sharedScore'),webScore=(!engine.scalar||v.compact)&&v.webShared;
     shared.hidden=(!v.compact&&state.mode!==3)||!(webScore||v.shared);
     if(!shared.hidden)shared.textContent=t('VOC 和 COCO 共有的 20 类','20 classes shared by VOC and COCO')+' · COCO val2017 · '+t('5,000 张','5,000 images')+' · '+(webScore?'Wasm · '+webScore:'C++ · '+v.shared);
     if(modelName==='swiftbox')byId('method').textContent+=t(' 标准版还沿物体四边测量颜色变化，再校正两次位置。',' Standard also measures color changes along each edge and refines the box twice.');
@@ -217,7 +228,7 @@ function labels(){
 }
 function updateMetrics(){
   const point=byId('pr'),series=variants[modelName]?.curve;
-  point.hidden=!series||state.mode!==3||!!engine?.scalar;
+  point.hidden=!series||(!variants[modelName].compact&&(state.mode!==3||!!engine?.scalar));
   if(point.hidden)return;
   const k=2*(Math.round(state.cut*100)-5);
   const val=j=>(series[j]/10).toFixed(1)+'%';
@@ -275,20 +286,27 @@ async function bytes(asset){
 }
 // Thresholds are specific to each detector, which may use a different score scale.
 const cutByModel=new Map();
+// Validate a module with i8x16.splat before choosing which binary to fetch.
+// Older browsers only need the scalar file.
+function supportsSIMD(){
+  return WebAssembly.validate(Uint8Array.of(0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,8,1,6,0,65,0,253,15,11));
+}
 async function switchModel(id){
   const m=variants[id],k=kernels[m.count];
   state.loading=true;control();
   try{
-    const [wasm,params]=m.compact?[await bytes(m.wasm),{compact:true,margins:id==='c100',packed:id==='pin',names:k.names,fixed:m.fixed,height:m.height,slots:m.slots,work:m.work}]:await Promise.all([bytes(k.wasm),bytes(m.params)]);
-    let runtime=wasm;
-    if(!m.compact&&k.scalar&&!WebAssembly.validate(wasm))runtime=await bytes(k.scalar);
+    const program=m.compact?m:k;
+    const scalar=!!program.scalar&&!supportsSIMD();
+    const asset=scalar?program.scalar:program.wasm;
+    const [runtime,params]=await Promise.all([bytes(asset),m.compact?{compact:true,margins:id==='c100',packed:id==='pin',names:k.names,fixed:m.fixed,height:m.height,slots:m.slots,work:m.work}:bytes(m.params)]);
     const next=await connectEngine(runtime,params);
     if(next.labels.length!==m.count){next.close();throw new Error('Incompatible labels')}
-    next.scalar=runtime!==wasm;next.codeBytes=runtime.byteLength;
+    next.scalar=scalar;next.codeBytes=runtime.byteLength;
+    next.maskAsset=m.bundled?asset:maskProgram.wasm;
     next.paramBytes=m.compact?0:params.byteLength;
     const prev=engine;
     engine=next;modelName=id;variant.value=id;
-    const fallback=id==='c100' ? .90 : ['c320','byte','seed','pin'].includes(id) ? .60 : id==='swiftbox' ? .40 : .28;
+    const fallback=m.cut??(id==='swiftbox' ? .40 : .28);
     state.cut=cutByModel.get(id)??fallback;
     byId('cut').value=Math.round(state.cut*100);
     byId('val').textContent=state.cut.toFixed(2);
@@ -300,7 +318,7 @@ async function switchModel(id){
 }
 byId('quick').onclick=()=>{
   if(state.loading)return;
-  variant.value=variants[modelName]?.compact?'swiftbox':'s10';
+  variant.value=quickModel();
   variant.dispatchEvent(new Event('change'));
 };
 variant.onchange=async()=>{

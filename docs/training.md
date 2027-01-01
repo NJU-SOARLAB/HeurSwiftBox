@@ -36,7 +36,7 @@ data/
 - 20 类训练使用 VOC 2012 trainval 的 11,540 张照片及其翻转视图。VOC 2007 train 的 2,501 张图用于候选框与分数校准。VOC 2007 val 的 2,510 张图用于比较候选程序。VOC 2007 test 的 4,952 张图只用于冻结版本的报告和去重检查。
 - 20 类主系列还使用 COCO train2017 中类别重叠的 46,000 张图。先保留至少有一个非 crowd 目标、其面积平方根占照片面积平方根至少 0.135 的照片。再从 77,015 张合格照片中剔除 18 张疑似近重复。去重时将图像缩到 32×32 灰度，取 DCT 左上角 8×8 系数的中位数二值指纹，对 VOC 2007 val、test 的原图与左右翻转图排除位差小于等于 7 的照片。这里只用像素和图片清单，不读保留集的类别或框。这个筛查无法保证排除所有近重复。
 - COCO 80 类版按 train2017 图像 ID 对 20 取余。0 用于校准，1 用于选择超参数，其余用于拟合。内部校准和开发分别使用原 ZIP 前 60,000 个 JPEG 中的 2,998 张和 3,066 张。拟合划分覆盖整个训练归档。按前 60,000 张、接下来 24,000 张和剩余部分取出 53,936、21,542、30,927 张，合计 106,405 张。最后一组用五种较大的网格，中间一组另采困难样本。三值压缩使用 `--zero-limit .60`。最终用全部 5,000 张 val2017 图片和官方 pycocotools 计算边界框指标。
-- 12 款独立 C 程序使用 VOC 的训练图片，验证集选规则。S10 也使用上面筛选的 46,000 张 COCO 训练图。各自的搜索和拟合代码均在 `mini/`。骑行照片和猫照片用于功能检查。掩码实验还需解压 VOC 的 `ImageSets/Segmentation`、`SegmentationClass` 和 `SegmentationObject`。SwiftMask 拟合时排除文件名以 `2007_` 开头的 2012 分割照片。
+- 13 款独立 C 检测器使用 VOC 的训练图片，验证集选规则。S10 和 Duo 也使用上面筛选的 46,000 张 COCO 训练图。各自的搜索和拟合代码均在 `mini/`。骑行照片和猫照片用于功能检查。掩码实验还需解压 VOC 的 `ImageSets/Segmentation`、`SegmentationClass` 和 `SegmentationObject`。SwiftMask 拟合时排除文件名以 `2007_` 开头的 2012 分割照片。
 
 标准版另从 COCO train2017 的完整归档中使用 ID 对 20 取余为 0 的 5,917 张照片做跨场景校准。它们全部通过了同样的像素去重筛查。即使图片里没有重合类别也保留，用于估计误报。另一组余数为 1 的照片用于开发。V11 的选择过程抽取了其中 1,750 张，范围与归档第 60,001 张 JPEG 起的 2,899 张复核图有交集。这一组结果只作内部诊断，采用 VOC 式匹配。正式跨数据集评测另用 COCO val2017 的全部 5,000 张图和 COCOeval。
 
@@ -69,6 +69,7 @@ export TERSER="$SB_WORK/web-tools/node_modules/.bin/terser"
 bash web/build.sh --extra
 sh mini/build.sh
 python mask/build.py --check
+python mask/combine.py --check
 python mini/s10/package.py --check --readable "$SB_WORK/s10-readable.c"
 sh mini/pin/build.sh
 sh mini/seed/build.sh
@@ -78,7 +79,7 @@ python web/bundle.py --extra --site "$SB_WORK/site/swiftbox" SwiftBox.html
 
 最后两条汇编构建命令需要 Linux x86-64、GNU assembler、readelf 和 objcopy。其他系统重建网页时可沿用包内的两个 `.bin`。构建脚本检查 `.text` 无外部重定位。执行 Pin 汇编需要 BMI2，操作系统实际加载的是链接后的共享库。浏览器只执行 Wasm。
 
-`web/bundle.py --only swiftbox standard.html` 可单独封装标准版。网站按需加载所选程序，标准版在 WebAssembly SIMD 不可用时可以改用标量内核。网站资源带有内容摘要后缀。离线版内含全部程序、参数和源码，体积较大。更换文件后应重新评测再更新网页展示数据，标准版 Wasm 专项结果由参数与 Wasm 的联合 SHA-256 检查。
+`web/bundle.py --only swiftbox standard.html` 可单独封装标准版。网站按需加载所选程序，主系列、S10 和 Duo 在 WebAssembly SIMD 不可用时改用标量内核，先探测支持情况再下载。Duo 直接加载包含检测和分割的同一个文件，独立相机页始终内嵌标量版本。网站资源带有内容摘要后缀。离线完整版内含各检测器、参数和源码，Duo 以带分割的一体版提供。更换文件后应重新评测再更新网页展示数据，标准版 Wasm 专项结果由参数与 Wasm 的联合 SHA-256 检查。
 
 ## 重新拟合
 
@@ -105,7 +106,13 @@ bash mini/reproduce.sh all
 
 ### 独立 C 程序的拟合
 
-单独运行 `bash mini/reproduce.sh s10`。独立目录由 `$SB_WORK/compact-fit` 提供。只需重建 S10 时也能直接使用 `SB_WORK="$SB_WORK/s10-run" bash mini/s10/reproduce.sh`。[S10](../mini/s10/README.md) 先估计 10 个局部词和窗口筛选参数，再从训练图及误报中采样。对 1,548,375 个窗口拟合线性模板，利用协方差联合选择三值系数、类别增益和 96 个通道缩放量。最后用 VOC 2007 train 校准各类偏置。共享斜率已取整写入推理公式，拟合脚本打印未取整值供核查。核对记录见 [rebuild.json](../reports/development/rebuild.json)。两种检测器的复现记录均来自同一台机器。
+运行 `bash mini/reproduce.sh s10` 或 `bash mini/reproduce.sh duo` 会在 `$SB_WORK/compact-fit` 同时重建两款紧凑检测器。也可以直接运行 `SB_WORK="$SB_WORK/s10-run" bash mini/s10/reproduce.sh`。为便于查错，脚本会对比两份完整的 C 文件及 [scores.json](../mini/s10/scores.json) 中的共享斜率。重建一体版另运行 `python mask/combine.py --check`。同机重跑的文件指纹见 [rebuild.json](../reports/development/rebuild.json)。
+
+1. [拟合程序](../mini/s10/fit.py)先估计 10 个局部词和窗口筛选系数。在宽度 48、64、80、96 的四层网格上从训练图、困难负例和额外图像中采样，合计 1,548,375 个窗口。训练构建使用 `S10_TRAIN` 保留拟合时的循环与浮点归约顺序。启用快速浮点运算后，调整求和顺序也可能改变被选中的困难负例。
+2. 两款模型共用连续线性模板。用窗口协方差交替求解三值系数、20 个类别增益和 96 个通道缩放量。[非零代价](../mini/s10/quantize.py)取 0.108 和 0.219，迭代七轮。Duo 偏向零系数，压缩后给分割器留出空间。
+3. 在 VOC 2007 train 的 2,501 张图上使用正式的五层推理网格。按同类候选与标注框的 IoU 拟合 10 个分数斜率和 20 个截距。与普通标注的 IoU 大于 0.55 时，记录归一化边界误差，按类别求平均，合并水平两侧并分别保留上下两侧。最终存储 60 个单字节的校正量。
+4. 在 VOC 2007 val 的 2,510 张图上比较网格、峰值排序、边界修正和稀疏程度。显示阈值在 0.05 至 0.90 间按 0.01 逐档比较，取汇总 F0.8 最高的一档，S10 取 0.20，Duo 取 0.21。见 [S10](../reports/development/s10-dev.json) 和 [Duo](../reports/development/duo-dev.json) 的 `threshold_counts` 与 `best_f08_threshold`。测试集的 mAP 按完整返回序列计算。
+5. [打包器](../mini/s10/package.py)从 C 中解出三值符号，按二进制重新编码。Wasm 用 ThinLTO 和显式 SIMD，标量版本由同一套源码生成。[一体版](../mask/combine.py)合并两个入口并在预处理后核对词法序列。两种形式都计入所有参数。
 
 [C100 的拟合脚本](../mini/c100/fit.py) 在 VOC 训练划分搜索每类的一个可打印字符。统计对应条带上红色通道最高位为 1 的像素数，在所有候选边距上计算软 IoU 得分，再对排序较靠前的响应增加权重。位掩码、异或形式和乘数通过验证集比较确定。运行 `bash mini/reproduce.sh c100` 可从图像重新选出 20 个字符并逐字节核对完整源文件。运行 `python tools/check_c100.py --save "$SB_WORK/shuffle.json"` 可独立核对位运算，并在 4,952 张测试照片间整体打乱分数和边距 1,000 次。
 
@@ -131,21 +138,35 @@ python tools/bench.py --model models/swiftbox.sbx models/pocket.sbx models/nano.
 python mini/bench.py --assembly --save "$SB_WORK/mini-latency.json"
 python tools/bench_wasm.py --compare build/swiftbox-scalar.wasm --save "$SB_WORK/wasm-latency.json"
 python tools/bench_wasm.py --s10 --photos 128 --warmup 32 --loops 512 --save "$SB_WORK/s10-latency.json"
+python tools/bench_wasm.py --duo --photos 128 --warmup 32 --loops 512 --save "$SB_WORK/duo-latency.json"
+python mini/s10/ablation.py --jobs 8 --save "$SB_WORK/s10-ablation.json"
+```
+
+若本地有 V11 标签，可在同一个 V8 进程中交替测量两个版本和 Duo。每帧把完全相同的像素交给三个程序，轮换先后顺序。每个检测器都在自己的最高分框上计时一次掩码。发布记录来自固定逻辑核心，其他设备按本机条件选择核心编号。省略 `--compare` 可只测当前的两个模型。
+
+```sh
+git show v11.0.0:mini/release/s10.wasm > "$SB_WORK/previous-s10.wasm"
+taskset --cpu-list 20 python tools/bench_wasm.py --compact-pair --photos 128 --warmup 32 --loops 512 \
+  --compare "$SB_WORK/previous-s10.wasm" --save "$SB_WORK/compact-interleaved.json"
 ```
 
 `tools/evaluate.sh` 输出到 `$SB_WORK/evaluation`，也可指定 `SB_OUTPUT`。VOC、COCO 和 Wasm 的分块缓存放在各自的 `blocks` 子目录。保持环境和数据不变即可从中断处继续。升级工具链、重写解码逻辑或更换数据集时请指定新的输出目录。
 
-`web` 和 `mini` 还会在 VOC 2007 分割测试集上用冻结的预测框测掩码 AP。`web-coco` 对标准版和 S10 的相同检测列表分别计算 COCO 边界框、自动掩码和填满框的掩码指标。手工提示的 mIoU 另见 [SwiftMask 指南](../mask/README.md)。若只需要边界框，直接运行对应的 `tools/eval_wasm.py`、`mini/test_c.py` 或 `tools/eval_coco.py` 即可。
+`web` 和 `mini` 还会在 VOC 2007 分割测试集上用冻结的预测框测掩码 AP。`web-coco` 对标准版、S10、Duo 和 Weave 各自的冻结检测列表分别计算 COCO 边界框、自动掩码和填满框的掩码指标。手工提示的 mIoU 另见 [SwiftMask 指南](../mask/README.md)。若只需要边界框，直接运行对应的 `tools/eval_wasm.py`、`mini/test_c.py` 或 `tools/eval_coco.py` 即可。
 
-以下命令在 0.28 阈值下复核两款紧凑检测器。只重算区间可直接运行 `python tools/paired.py --archive reports/mini/paired.npz`。主系列的 0.40 阈值归档也能用 `--base 旧归档.npz --build v11=预测.npz --archive 新归档.npz` 追加，程序会核对逐图标注数量和阈值。
+下列命令从完整的预测重算三款紧凑版。S10 和 Duo 校验 C、SIMD Wasm 和标量 Wasm，Duo 还会逐图核对检测专版与一体版。成对重采样统一使用 0.28 的阈值比较召回率和精确率，网页默认阈值另行报告。归档里还保留了 V11 的 S10 排名记录。直接运行 `python tools/paired.py --archive reports/mini/paired.npz --all-pairs` 可复核包含上一版的完整区间，无需下载数据集。
 
 ```sh
 d="$SB_WORK/evaluation/compact"
-python mini/test_c.py --models weave s10 --split test --prediction-dir "$d"
+python mini/test_c.py --models s10 duo --split dev --save "$SB_WORK/validation.json"
+python mini/test_c.py --models weave duo s10 --split test --prediction-dir "$d"
 python tools/audit_voc.py "$d/s10-test.npz" --save "$d/audit-s10.json"
-python tools/paired.py --build "weave=$d/weave-test.npz" "s10=$d/s10-test.npz" \
-  --cut 28 --archive "$d/paired.npz" --save "$d/paired.json"
+python tools/audit_voc.py "$d/duo-test.npz" --web-threshold --save "$d/audit-web-duo.json"
+python tools/paired.py --build "weave=$d/weave-test.npz" "duo=$d/duo-test.npz" "s10=$d/s10-test.npz" \
+  --cut 28 --all-pairs --archive "$d/paired.npz" --save "$d/paired.json"
 ```
+
+需要和旧版逐图比较时，在上面的 `--build` 参数中，紧跟 Weave 加入 `"v11=/path/to/v11/s10-test.npz"`。原始 V11 的预测可以在该标签的独立目录用 `python mini/test_c.py --models s10 --split test --prediction-dir /path/to/v11` 重建。主系列的 0.40 阈值归档可用 `--base 旧归档.npz --build v11=预测.npz --archive 新归档.npz` 追加，程序会核对逐图标注数量与阈值。
 
 完成 20 类主模型的拟合后，`$SB_WORK/extra-ids.npy` 会保留所用的 46,000 个 COCO 图片 ID。用以下命令筛查近重复对结果的影响。它不会修改主评测的样本或分数。
 

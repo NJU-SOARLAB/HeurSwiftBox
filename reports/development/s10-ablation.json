@@ -1,0 +1,66 @@
+{
+  "split": "VOC 2007 val",
+  "images": 2510,
+  "raster": [
+    512,
+    384
+  ],
+  "source_sha256": "0295461d242a92b36aa5305dfde882a2c0790dad015c453a4af219cd7a62da80",
+  "protocol": "Frozen S10 coefficients including the score calibration. Vary grid widths and disable the 60 edge offsets by setting each to zero. All four variants use the release ranking rule. The four-scale row changes both widths and candidate count. The validation split was used for model selection.",
+  "rows": [
+    {
+      "widths": [
+        48,
+        64,
+        80,
+        96
+      ],
+      "candidates": 1408,
+      "side_corrections": false,
+      "map07": 0.24267502858672851,
+      "integral_ap": 0.2149003294018758,
+      "map07_at_75": 0.08787690452546733
+    },
+    {
+      "widths": [
+        48,
+        64,
+        80,
+        96
+      ],
+      "candidates": 1408,
+      "side_corrections": true,
+      "map07": 0.24572423055492082,
+      "integral_ap": 0.21734452816113842,
+      "map07_at_75": 0.09562913063784606
+    },
+    {
+      "widths": [
+        36,
+        52,
+        68,
+        84,
+        100
+      ],
+      "candidates": 1760,
+      "side_corrections": false,
+      "map07": 0.24998720922142378,
+      "integral_ap": 0.22194340239713228,
+      "map07_at_75": 0.08055803119368408
+    },
+    {
+      "widths": [
+        36,
+        52,
+        68,
+        84,
+        100
+      ],
+      "candidates": 1760,
+      "side_corrections": true,
+      "map07": 0.25959669356362347,
+      "integral_ap": 0.22968013883492552,
+      "map07_at_75": 0.08776543558236186
+    }
+  ]
+}

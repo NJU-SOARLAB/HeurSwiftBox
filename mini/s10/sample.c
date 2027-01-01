@@ -1,3 +1,4 @@
+#define S10_TRAIN
 #include "features.h"
 
 #include <stdlib.h>

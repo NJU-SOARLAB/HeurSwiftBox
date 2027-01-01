@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SwiftBox 体积与精度</title>
+<title>HeurSwiftBox 体积与精度</title>
 <style>
 :root{--ink:var(--foreground,#223542);--small:color-mix(in srgb,var(--ink) 72%,transparent);--track:var(--secondary,#edf1f3);--rule:var(--border,#d3dee6);--bar:var(--chart-2,#067665);--alt:var(--chart-1,#497ec2);--soft:var(--accent-surface,#e6f4f2)}
 *{box-sizing:border-box}
@@ -8,7 +8,7 @@ body{padding:0;margin:0;color:var(--ink);font:14px/1.5 var(--font-sans,system-ui
 button{cursor:pointer;background:none;border:0;color:inherit;font:inherit;touch-action:manipulation;padding:0}
 button:focus-visible{outline:2px solid var(--ring,#3280b4);outline-offset:2px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:1px 0 12px}
-nav>div{display:flex;gap:14px;align-items:center}
+nav>div{display:flex;gap:2px 14px;align-items:center;flex-wrap:wrap}
 nav button[aria-pressed=true]{font-weight:650;color:var(--ink)}
 nav>div:first-child button{padding:5px 0 3px;color:var(--small);border-bottom:2px solid transparent}
 nav>div:first-child [aria-pressed=true]{border-color:var(--bar);color:var(--ink)}
@@ -36,7 +36,7 @@ p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
   .grid{grid-template-columns:59px minmax(22px,1fr) 56px minmax(28px,1.25fr) 52px;gap:6px}
   .row{font-size:12px;height:31px}
   nav{font-size:13px;margin:0 0 10px;gap:6px}
-  nav>div{gap:10px}
+  nav>div{gap:2px 10px}
   #unit button{padding:3px 6px;font-size:11.5px}
   .axis{font-size:11.5px}
   #detail{font-size:12px}
@@ -45,22 +45,32 @@ p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
 </style></head>
 <body>
 <nav aria-label="图表设置">
-<div><button data-mode="1" aria-pressed="true">标准版迭代</button><button data-mode="0" aria-pressed="false">15 款对比</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
-<div id="unit"><button data-unit="data" aria-pressed="true">模型参数</button><button data-unit="c" aria-pressed="false">含参数源码</button><button data-unit="w" aria-pressed="false">含参数 Wasm</button></div>
+<div><button data-mode="3" aria-pressed="true">10 kB 内检测</button><button data-mode="4" aria-pressed="false">自动分割</button><button data-mode="0" aria-pressed="false">全部 16 款</button><button data-mode="1" aria-pressed="false">标准版迭代</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
+<div id="unit"><button data-unit="data" aria-pressed="false">模型参数</button><button data-unit="c" aria-pressed="true">含参数源码</button><button data-unit="w" aria-pressed="false">含参数 Wasm</button></div>
 </nav>
 <div class="grid axis"><span id="name">检测器</span><span id="left">体积 · B</span><span id="right">mAP@50</span></div>
 <div id="plot" aria-label="体积与精度条形图"></div>
-<button id="more" type="button">展开全部 15 款</button>
+<button id="more" type="button">展开全部 16 款</button>
 <div id="detail" aria-live="polite"></div>
 <p id="note"></p>
 <script>
-const data=[[{"name":"C100","key":"c100","c":100,"w":167,"data":0,"machine":null,"ap":1.266106333817936,"p":2.750783699059561,"r":2.9172207446808507,"cut":0.9,"compact":true,"shuffled":1.3715528020590835},{"name":"Pin","key":"pin","c":196,"w":319,"data":0,"machine":100,"ap":2.2204050999573717,"p":3.234782608695652,"r":0.772938829787234,"cut":0.6,"compact":true},{"name":"Seed","key":"seed","c":353,"w":532,"data":0,"machine":255,"ap":2.245319660397973,"p":4.219225750326229,"r":2.4185505319148937,"cut":0.6,"compact":true},{"name":"C 568","key":"c320","c":733,"w":952,"data":0,"machine":null,"ap":2.2195565814686566,"p":6.055363321799308,"r":2.327127659574468,"cut":0.6,"compact":true},{"name":"Byte","key":"byte","c":824,"w":1053,"data":0,"machine":null,"ap":2.8136437684232267,"p":4.987768415330253,"r":3.0501994680851063,"cut":0.6,"compact":true},{"name":"Grain","key":"grain","c":997,"w":1309,"data":0,"machine":null,"ap":3.6610362337800217,"p":13.376010781671157,"r":3.2995345744680855,"cut":0.28,"compact":true},{"name":"Fold","key":"fold","c":1791,"w":2106,"data":0,"machine":null,"ap":10.93511040171408,"p":24.485399712781238,"r":8.502327127659575,"cut":0.28,"compact":true},{"name":"Trit","key":"trit","c":2559,"w":3693,"data":0,"machine":null,"ap":7.234106311743542,"p":19.558359621451103,"r":7.214095744680852,"cut":0.28,"compact":true},{"name":"Sweep","key":"sweep","c":3387,"w":4551,"data":0,"machine":null,"ap":17.60976167513783,"p":34.69928644240571,"r":14.145611702127658,"cut":0.28,"compact":true},{"name":"Lite","key":"lite","c":3450,"w":4553,"data":0,"machine":null,"ap":8.618565510756666,"p":20.698924731182796,"r":8.319481382978724,"cut":0.28,"compact":true},{"name":"Weave","key":"weave","c":4585,"w":5705,"data":0,"machine":null,"ap":21.40026038134637,"p":38.642297650130544,"r":15.990691489361703,"cut":0.28,"compact":true},{"name":"S10","key":"s10","c":9828,"w":9993,"data":0,"machine":null,"ap":25.042884560931412,"p":50.91160858527579,"r":18.3344414893617,"cut":0.28,"compact":true},{"name":"Nano","key":"nano","c":42194,"w":55101,"data":15310,"machine":null,"ap":36.11758437330823,"p":55.135615829257446,"r":30.91755319148936,"cut":0.28,"compact":false},{"name":"Pocket","key":"pocket","c":51445,"w":64352,"data":24561,"machine":null,"ap":39.81299774800051,"p":56.383547008547005,"r":35.089760638297875,"cut":0.28,"compact":false},{"name":"标准版","key":"swiftbox","c":59917,"w":72824,"data":33033,"machine":null,"ap":45.04590504104424,"p":70.62260361511777,"r":32.14760638297872,"cut":0.4,"compact":false}],[{"key":"v5","name":"V5","c":112194,"w":115073,"data":72023,"ap":39.605796425167114,"p":67.00416914830257,"r":28.050199468085108,"cut":0.4,"views":10},{"key":"v6","name":"V6","c":74593,"w":86523,"data":42990,"ap":41.107217015675836,"p":65.65272496831433,"r":30.13630319148936,"cut":0.4,"views":18},{"key":"v7","name":"V7","c":64620,"w":81914,"data":38082,"ap":41.85063269684719,"p":66.49602824360106,"r":31.30817819148936,"cut":0.4,"views":18},{"key":"v8","name":"V8","c":64802,"w":76121,"data":38082,"ap":42.13371270473784,"p":68.88307807246919,"r":30.651595744680847,"cut":0.4,"views":18},{"key":"v9","name":"V9","c":63409,"w":75672,"data":37588,"ap":42.47702783030025,"p":67.96762589928058,"r":31.407912234042552,"cut":0.4,"views":18},{"key":"v10","name":"V10","c":61397,"w":73356,"data":35822,"ap":42.401403007073,"p":68.35257467472971,"r":31.00066489361702,"cut":0.4,"views":18},{"key":"v11","name":"V11","c":59917,"w":72824,"data":33033,"ap":44.73515630682499,"p":70.33266678785675,"r":32.155917553191486,"cut":0.4,"views":18}],[{"key":"small_recall_040","name":"小目标","n":2286,"before":12.16097987751531,"after":10.761154855643044,"delta":-1.3998250218722654,"low":-2.4096923648143274,"high":-0.41382772678141244},{"key":"medium_recall_040","name":"中目标","n":4591,"before":21.825310389893268,"after":22.282727074711392,"delta":0.4574166848181238,"low":-0.39174986413961843,"high":1.2357469940471408},{"key":"large_recall_040","name":"大目标","n":5155,"before":47.526673132880696,"after":50.4364694471387,"delta":2.909796314258001,"low":2.030075362609728,"high":3.76786846319307},{"key":"recall_040","name":"全部","n":12032,"before":31.00066489361702,"after":32.155917553191486,"delta":1.1552526595744683,"low":0.5975620283548622,"high":1.6830132145739405}]];
+const data=[[{"name":"C100","key":"c100","c":100,"w":167,"data":0,"machine":null,"ap":1.266106333817936,"p":2.750783699059561,"r":2.9172207446808507,"cut":0.9,"compact":true,"shuffled":1.3715528020590835},{"name":"Pin","key":"pin","c":196,"w":319,"data":0,"machine":100,"ap":2.2204050999573717,"p":3.234782608695652,"r":0.772938829787234,"cut":0.6,"compact":true},{"name":"Seed","key":"seed","c":353,"w":532,"data":0,"machine":255,"ap":2.245319660397973,"p":4.219225750326229,"r":2.4185505319148937,"cut":0.6,"compact":true},{"name":"C 568","key":"c320","c":733,"w":952,"data":0,"machine":null,"ap":2.2195565814686566,"p":6.055363321799308,"r":2.327127659574468,"cut":0.6,"compact":true},{"name":"Byte","key":"byte","c":824,"w":1053,"data":0,"machine":null,"ap":2.8136437684232267,"p":4.987768415330253,"r":3.0501994680851063,"cut":0.6,"compact":true},{"name":"Grain","key":"grain","c":997,"w":1309,"data":0,"machine":null,"ap":3.6610362337800217,"p":13.376010781671157,"r":3.2995345744680855,"cut":0.28,"compact":true},{"name":"Fold","key":"fold","c":1791,"w":2106,"data":0,"machine":null,"ap":10.93511040171408,"p":24.485399712781238,"r":8.502327127659575,"cut":0.28,"compact":true},{"name":"Trit","key":"trit","c":2559,"w":3693,"data":0,"machine":null,"ap":7.234106311743542,"p":19.558359621451103,"r":7.214095744680852,"cut":0.28,"compact":true},{"name":"Sweep","key":"sweep","c":3387,"w":4551,"data":0,"machine":null,"ap":17.60976167513783,"p":34.69928644240571,"r":14.145611702127658,"cut":0.28,"compact":true},{"name":"Lite","key":"lite","c":3450,"w":4553,"data":0,"machine":null,"ap":8.618565510756666,"p":20.698924731182796,"r":8.319481382978724,"cut":0.28,"compact":true},{"name":"Weave","key":"weave","c":4585,"w":5705,"data":0,"machine":null,"ap":21.40026038134637,"p":38.642297650130544,"r":15.990691489361703,"cut":0.28,"compact":true},{"name":"Duo","key":"duo","c":8913,"w":9730,"data":0,"machine":null,"ap":24.215844314616998,"p":41.206359613178165,"r":20.894281914893618,"cut":0.21,"compact":true},{"name":"S10","key":"s10","c":9782,"w":9789,"data":0,"machine":null,"ap":26.248184532346936,"p":41.35622817229336,"r":23.62034574468085,"cut":0.2,"compact":true},{"name":"Nano","key":"nano","c":42194,"w":55101,"data":15310,"machine":null,"ap":36.11758437330823,"p":55.135615829257446,"r":30.91755319148936,"cut":0.28,"compact":false},{"name":"Pocket","key":"pocket","c":51445,"w":64352,"data":24561,"machine":null,"ap":39.81299774800051,"p":56.383547008547005,"r":35.089760638297875,"cut":0.28,"compact":false},{"name":"标准版","key":"swiftbox","c":59917,"w":72824,"data":33033,"machine":null,"ap":45.04590504104424,"p":70.62260361511777,"r":32.14760638297872,"cut":0.4,"compact":false}],[{"key":"v5","name":"V5","c":112194,"w":115073,"data":72023,"ap":39.605796425167114,"p":67.00416914830257,"r":28.050199468085108,"cut":0.4,"views":10},{"key":"v6","name":"V6","c":74593,"w":86523,"data":42990,"ap":41.107217015675836,"p":65.65272496831433,"r":30.13630319148936,"cut":0.4,"views":18},{"key":"v7","name":"V7","c":64620,"w":81914,"data":38082,"ap":41.85063269684719,"p":66.49602824360106,"r":31.30817819148936,"cut":0.4,"views":18},{"key":"v8","name":"V8","c":64802,"w":76121,"data":38082,"ap":42.13371270473784,"p":68.88307807246919,"r":30.651595744680847,"cut":0.4,"views":18},{"key":"v9","name":"V9","c":63409,"w":75672,"data":37588,"ap":42.47702783030025,"p":67.96762589928058,"r":31.407912234042552,"cut":0.4,"views":18},{"key":"v10","name":"V10","c":61397,"w":73356,"data":35822,"ap":42.401403007073,"p":68.35257467472971,"r":31.00066489361702,"cut":0.4,"views":18},{"key":"v11","name":"V11","c":59917,"w":72824,"data":33033,"ap":44.73515630682499,"p":70.33266678785675,"r":32.155917553191486,"cut":0.4,"views":18}],[{"key":"small_recall_040","name":"小目标","n":2286,"before":12.16097987751531,"after":10.761154855643044,"delta":-1.3998250218722654,"low":-2.4096923648143274,"high":-0.41382772678141244},{"key":"medium_recall_040","name":"中目标","n":4591,"before":21.825310389893268,"after":22.282727074711392,"delta":0.4574166848181238,"low":-0.39174986413961843,"high":1.2357469940471408},{"key":"large_recall_040","name":"大目标","n":5155,"before":47.526673132880696,"after":50.4364694471387,"delta":2.909796314258001,"low":2.030075362609728,"high":3.76786846319307},{"key":"recall_040","name":"全部","n":12032,"before":31.00066489361702,"after":32.155917553191486,"delta":1.1552526595744683,"low":0.5975620283548622,"high":1.6830132145739405}],[{"key":"weave","name":"Weave","c":4585,"w":5705,"ap":21.400260381346364,"p":38.642297650130544,"r":15.990691489361703,"cut":0.28,"compact":true,"gap":{"estimate":0.048479241510005766,"p025":0.040525257586528834,"p975":0.06192222351353826}},{"key":"duo","name":"Duo","c":8913,"w":9730,"ap":24.215844314616998,"p":49.597855227882036,"r":16.913231382978726,"cut":0.28,"compact":true,"gap":{"estimate":0.020323402177299416,"p025":0.014291206231944324,"p975":0.027722965291262263}},{"key":"v11","name":"S10 v11","c":9828,"w":9993,"ap":25.042884560931405,"p":50.91160858527579,"r":18.3344414893617,"cut":0.28,"compact":true,"gap":{"estimate":0.012052999714155355,"p025":0.004597522418117902,"p975":0.018204675776534146}},{"key":"s10","name":"S10 v12","c":9782,"w":9789,"ap":26.24818453234694,"p":51.370328425821064,"r":18.849734042553195,"cut":0.28,"compact":true,"gap":{"estimate":0.012052999714155355,"p025":0.004597522418117902,"p975":0.018204675776534146}}],[{"key":"weave","name":"Weave","c":5584,"w":7217,"ap":13.979437542194658,"filled":8.449877024009375,"coco":4.144448250276474},{"key":"duo","name":"Duo","c":8913,"w":9730,"ap":18.05995596651698,"filled":11.588029572444196,"coco":6.206984713975966},{"key":"s10","name":"S10","c":10781,"w":11301,"ap":20.59901021558234,"filled":14.38306593779117,"coco":7.425759258189807},{"key":"swiftbox","name":"Max","c":60916,"w":74336,"ap":35.78307727619713,"filled":23.966762332283928,"coco":13.010523311042386}]];
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN');
-let mode=1,unit='data',selected=data[1].at(-1).key,expanded=false;
+let mode=3,unit='c',selected='s10',expanded=false;
 function choice(q,p,t){document.querySelectorAll(q).forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[p]===String(t))))}
 function highlight(t){
   selected=t.key;
   choice('.row','key',selected);
+  if(mode===3){
+    const gain=k=>(100*t.gap[k]).toFixed(2);
+    const base=t.key==='s10'?'S10 v11':t.name;
+    $('detail').textContent=t.name+'　含参源码 '+fmt(t.c)+' B，Wasm '+fmt(t.w)+' B。阈值 0.28 时，精确率 '+t.p.toFixed(1)+'%，召回率 '+t.r.toFixed(1)+'%。S10 v12 相比 '+base+' 提高 '+gain('estimate')+' 个百分点，配对重采样的 95% 区间为 '+gain('p025')+' 至 '+gain('p975')+' 个百分点。';
+    return;
+  }
+  if(mode===4){
+    $('detail').textContent=t.name+'　检测和分割合计源码 '+fmt(t.c)+' B，Wasm '+fmt(t.w)+' B。用同一批框填满作对照，VOC 掩码 mAP@50 为 '+t.filled.toFixed(2)+'%，分割后为 '+t.ap.toFixed(2)+'%。COCO 共有 20 类掩码 AP50 为 '+t.coco.toFixed(2)+'%。';
+    return;
+  }
   if(mode===2){
     const sign=t.delta>0?'上升':t.delta===0?'变化':'下降';
     $('detail').textContent=t.name+'共 '+fmt(t.n)+' 个。召回率'+sign+' '+Math.abs(t.delta).toFixed(2)+' 个百分点。变化的 95% 区间为 '+t.low.toFixed(2)+' 至 '+t.high.toFixed(2)+' 个百分点。';
@@ -74,18 +84,20 @@ function highlight(t){
     $('detail').textContent+=' 相比 '+base.name+'，模型参数减少 '+saved.toFixed(1)+'%。';
   }
   if(t.key==='swiftbox')$('detail').textContent+=' 网页 Wasm 实测 mAP@50 为 '+data[1].at(-1).ap.toFixed(2)+'%。';
+  if(t.key==='duo')$('detail').textContent+=' Duo 的体积包括检测和实例分割，图中精度按检测框计算。';
 }
 function draw(){
   choice('[data-mode]','mode',mode);choice('[data-unit]','unit',unit);
   const recall=mode===2;
-  $('name').textContent=['检测器','版本','目标'][mode];
+  $('name').textContent=['检测器','版本','目标','检测器','检测器'][mode];
   $('left').textContent=recall?data[1].at(-2).name+' 召回率':({data:'参数',c:'源码',w:'Wasm'}[unit]+' · B');
-  $('right').textContent=recall?data[1].at(-1).name+' 召回率':'mAP@50';
+  $('right').textContent=recall?data[1].at(-1).name+' 召回率':mode===4?'掩码 mAP@50':'框 mAP@50';
   $('unit').hidden=recall;
+  document.querySelector('[data-unit="data"]').hidden=mode>=3;
   $('more').hidden=!!mode||unit==='data';
   $('more').textContent=expanded?'收起':'展开全部 '+data[0].length+' 款';
-  const ceiling=unit==='data'?(mode?80000:40000):mode?120000:80000;
-  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave','s10'].includes(x.key))));
+  const ceiling=mode===3?10000:mode===4?80000:unit==='data'?(mode?80000:40000):mode?120000:80000;
+  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave','duo','s10'].includes(x.key))));
   $('plot').replaceChildren(...visible.map(t=>{
     const b=document.createElement('button');
     b.className='grid row';b.dataset.key=t.key;
@@ -96,9 +108,13 @@ function draw(){
     return b;
   }));
   highlight(visible.find(x=>x.key===selected)||(recall?visible[0]:visible.at(-1)));
+  if(mode>=3){
+    $('note').textContent=(mode===3?'VOC 2007 测试集 4,952 张，11 点法。Duo 的体积还含分割。':'VOC 2007 分割测试集 210 张、607 个实例。漏检和误检均计入，使用预测框和预测类别。')+' 字节按未压缩的文件长度统计。满刻度分别为 '+fmt(ceiling)+' B 和 50%。';
+    return;
+  }
   $('note').textContent=recall?'VOC 2007 测试集，网页 Wasm，阈值 0.40。按框面积平方根除以照片长边分组，分界是 0.12 和 0.32。按整张图配对重抽 1,000 次，满刻度 50%。':'VOC 2007 测试集全部 4,952 张照片，11 点法。'+(mode?'使用各版 Wasm，V7 为中间版本。':'使用原生 C 或 C++，多档模型取高精度档。')+(!mode&&unit==='data'?'仅列有独立参数文件的三款。':'')+'满刻度分别为 '+fmt(ceiling)+' B 和 50%。';
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);if(mode===0&&unit==='data')unit='c';draw()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);if((!mode||mode>=3)&&unit==='data')unit='c';if(mode===4)selected='duo';if(mode===3)selected='s10';draw()});
 document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{unit=b.dataset.unit;draw()});
 $('more').onclick=()=>{expanded=!expanded;draw()};draw();
 </script></body></html>

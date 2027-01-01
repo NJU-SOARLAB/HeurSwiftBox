@@ -1,8 +1,21 @@
 {
   "unit": "B",
   "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
-  "offline_page_all_detectors": 693697,
+  "offline_page_all_detectors": 770764,
   "segmentation": {
+    "duomask": {
+      "source_language": "C",
+      "classes": 20,
+      "source_with_parameters": 8913,
+      "source_sha256": "01a3a04db5b4ff91487d8a2f227e3e4c7c4f7e5c9ab848e3ffc3cabac7eb9798",
+      "wasm_with_parameters": 9730,
+      "wasm_sha256": "7479973cd518e3ef904ca9e90f26da5dd5e66f72e05eecae07d170c9af6d1476",
+      "scalar_wasm_with_parameters": 9684,
+      "scalar_wasm_sha256": "31800b9edd9ebd37573379f67e2e02863b924d82b9866f17125ba45afc082465",
+      "external_parameter_bytes": 0,
+      "standalone_page": 16996,
+      "detection_scratch_buffer_bytes": 4194304
+    },
     "swiftmask": {
       "source_language": "C",
       "source_with_parameters": 999,
@@ -22,7 +35,7 @@
       "source_with_parameters": 100,
       "wasm_with_parameters": 167,
       "wasm_sha256": "d368bae330c124bb84195cebc64740c1f89509194fc52c4f028469b993b3f780",
-      "standalone_page": 3808
+      "standalone_page": 3873
     },
     "pin": {
       "classes": 20,
@@ -33,7 +46,7 @@
       "source_with_parameters": 196,
       "wasm_with_parameters": 319,
       "wasm_sha256": "9ca3a8f75e11fe8cc2ce948cd5a77f217d04cacb15d20ff80121ff090f73242a",
-      "standalone_page": 3856,
+      "standalone_page": 3921,
       "assembly_source": 1067,
       "x86_64_text_with_parameters": 100,
       "x86_64_shared_object": 13176
@@ -47,7 +60,7 @@
       "source_with_parameters": 353,
       "wasm_with_parameters": 532,
       "wasm_sha256": "4c54c5ded8aac84e68d71ce7e22e771c12cec70444571687ea9bd51f5e1c74c6",
-      "standalone_page": 4059,
+      "standalone_page": 4124,
       "assembly_source": 1903,
       "x86_64_text_with_parameters": 255,
       "x86_64_shared_object": 13176
@@ -131,20 +144,36 @@
       "source_with_parameters": 4585,
       "wasm_with_parameters": 5705,
       "wasm_sha256": "962054997660dd00d721e082f5f6c62e23a92f9c6ab2ac3d2f3e9fae31f8069a",
-      "standalone_page": 10960
+      "standalone_page": 11025
+    },
+    "duo": {
+      "classes": 20,
+      "embedded_table_bytes": 2641,
+      "external_parameter_bytes": 0,
+      "source_language": "C",
+      "source_sha256": "176e50878656267f2a150e818fd63eac8388256c995014f18acad0a098f60e6f",
+      "source_with_parameters": 7953,
+      "wasm_with_parameters": 8306,
+      "wasm_sha256": "500a2b27c44e7256c4dbd5708bf247990229d1c2cdb0d298cdd4b890efdf2cfa",
+      "scalar_wasm_with_parameters": 8260,
+      "scalar_wasm_sha256": "b8b1fd908436c6d6780f66a29f7ba0bf920e60939d0820e40200f00a7901d210",
+      "wasm_table_bytes": 2168,
+      "scratch_buffer_bytes": 4194304
     },
     "s10": {
       "classes": 20,
-      "embedded_table_bytes": 4402,
+      "embedded_table_bytes": 4462,
       "external_parameter_bytes": 0,
       "source_language": "C",
-      "source_sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd",
-      "source_with_parameters": 9828,
-      "wasm_with_parameters": 9993,
-      "wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad",
-      "wasm_table_bytes": 3693,
+      "source_sha256": "0295461d242a92b36aa5305dfde882a2c0790dad015c453a4af219cd7a62da80",
+      "source_with_parameters": 9782,
+      "wasm_with_parameters": 9789,
+      "wasm_sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f",
+      "scalar_wasm_with_parameters": 9743,
+      "scalar_wasm_sha256": "afbaa62c2ff223500cff387501cd811d98b9144088855f656fd69f7a38d94109",
+      "wasm_table_bytes": 3653,
       "scratch_buffer_bytes": 4194304,
-      "standalone_page": 16686
+      "standalone_page": 16419
     },
     "swiftbox": {
       "classes": 20,

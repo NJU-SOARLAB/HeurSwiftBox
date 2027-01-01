@@ -28,14 +28,14 @@ __HEAD__
 <div class="bytes"><small id="engineLabel"></small><strong id="engineSize"></strong></div>
 <div class="parts"><span id="byteDetails"></span><button id="quick" class="text" hidden></button></div>
 <div id="maskCost" hidden><div id="combined">
-<b>SwiftMask</b><span id="maskCodeBytes"></span><span id="maskEngineBytes"></span>
+<b id="maskPart">SwiftMask</b><span id="maskCodeBytes"></span><span id="maskEngineBytes"></span>
 <b data-en="Total">检测＋分割</b><span id="totalCodeBytes"></span><span id="totalEngineBytes"></span>
 </div></div>
 <details id="compare" hidden>
 <summary id="compareTitle"></summary>
 <div class="columns"><span data-en="Detector">检测器</span><span data-en="Source · B">源码 · B</span><span>Wasm · B</span><span>mAP@50</span></div>
 <div id="compareRows"></div>
-<p data-en="Choose a row to run it. Both sizes include all parameters. Accuracy is native C or C++ on all 4,952 VOC 2007 test images, 11-point AP. Multi-mode detectors use Max. The 80-class detector is evaluated separately on COCO.">点选一行即可试用。两种大小都含全部参数。精度按 C 或 C++ 原生版在 VOC 2007 测试集全部 4,952 张图上的 11 点法计算，多档模型取高精度档。80 类版使用 COCO 单独评测。</p>
+<p data-en="Choose a row to try it. Both sizes include all parameters. Duo also includes masks. Box accuracy uses native C or C++ on all 4,952 VOC 2007 test images with 11-point AP. Multi-mode detectors use Max. The 80-class detector is evaluated separately on COCO.">点选一行即可试用。两种大小都含全部参数，Duo 还含分割。框精度按 C 或 C++ 原生版在 VOC 2007 测试集全部 4,952 张图上的 11 点法计算，多档模型取高精度档。80 类版使用 COCO 单独评测。</p>
 </details>
 </section>
 <p id="error" hidden class="notice" role="alert"><span id="message"></span><label id="cameraFallback" hidden><span data-en="Take a photo">直接拍张照</span><input id="capture" type="file" accept="image/*" capture="environment"></label></p>
@@ -96,7 +96,7 @@ __HEAD__
 </div>
 <section id="tinyPages" hidden>
 <div><h2 id="tinyTitle"></h2><small data-en="One file with the camera, interface and detector. Experimental accuracy.">相机、界面和检测器装进一个文件。实验版容易漏检。</small></div>
-<a id="c100Page"></a><a id="pinPage"></a><a id="seedPage"></a><a id="weavePage"></a><a id="s10Page"></a>
+<a id="c100Page"></a><a id="pinPage"></a><a id="seedPage"></a><a id="weavePage"></a><a id="s10Page"></a><a id="duoPage"></a>
 </section>
 <details id="about"><summary id="categoryCount" data-en="Categories and method">类别与检测原理</summary>
 <p id="classes"></p>

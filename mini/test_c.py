@@ -12,7 +12,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "training"), str(ROOT / "python")]
 from data import dataset, evaluate, NAMES
-from swiftbox_mini import MULTIPLE, RASTERS, WORKSPACE
+from swiftbox_mini import MULTIPLE, RASTERS, WORKSPACE, default_threshold
 
 cv2.setNumThreads(1)
 RELEASE = ROOT / "mini/release"
@@ -44,8 +44,8 @@ def c100_rows(raw):
     ).astype("f")
 
 
-def detector(name):
-    f = C.CDLL(str(ROOT / "build/mini" / f"{name}.so")).d
+def detector(name, library=None):
+    f = C.CDLL(str(ROOT / "build/mini" / f"{library or name}.so")).d
     f.restype = None
     f.argtypes = (
         [C.c_void_p]
@@ -97,6 +97,29 @@ class Wasm:
         ).reshape(slots, 5)
 
 
+def display_operating_point(name, photos, pred, split):
+    """Score the fixed UI cut and all integer slider settings from the same ranks."""
+    cut = default_threshold(name)
+    point = evaluate(photos, pred, min_score=cut, verbose=False)
+    result = dict(web_threshold=cut, web_point=point)
+    if name in WORKSPACE:
+        metric, traces = evaluate(photos, pred, details=True, verbose=False)
+        scores = np.concatenate(traces)
+        total = sum(metric["totals"])
+        curve = []
+        for step in range(5, 91):
+            take = scores[:, 0] >= step / 100
+            tp = int(scores[take, 1].sum())
+            curve.append([step, tp, int(take.sum()) - tp])
+        assert curve[round(cut * 100) - 5][1:] == [sum(point["tp"]), sum(point["fp"])]
+        result["threshold_counts"] = curve
+        if split == "dev":
+            # F_beta = (1+beta^2) TP / (beta^2 GT + TP + FP).
+            peak = max(curve, key=lambda x: x[1] / max(1, 0.64 * total + x[1] + x[2]))
+            result["best_f08_threshold"] = peak[0] / 100
+    return result
+
+
 def run_one(name, photos, cfg):
     slots = 60 if name in MULTIPLE else 20
     fixed = name in FIXED
@@ -110,7 +133,17 @@ def run_one(name, photos, cfg):
         else None
     )
     f = detector(name)
+    joined = detector(name, "duomask") if name == "duo" else None
+    bundled = (
+        [
+            ROOT / "mask/release" / ("duomask" + suffix + ".wasm")
+            for suffix in ("", "-scalar")
+        ]
+        if joined
+        else []
+    )
     wasm_file = RELEASE / f"{name}.wasm"
+    scalar_file = RELEASE / f"{name}-scalar.wasm"
     if not cfg.native_only:
         import wasmtime as wm
 
@@ -118,6 +151,14 @@ def run_one(name, photos, cfg):
         module = wm.Module.from_file(engine, str(wasm_file))
         assert not module.imports
         assert sorted(e.name for e in module.exports) == ["d", "memory"]
+        if name in WORKSPACE:
+            scalar = wm.Module.from_file(engine, str(scalar_file))
+            assert not scalar.imports
+            assert sorted(e.name for e in scalar.exports) == ["d", "memory"]
+        merged = [wm.Module.from_file(engine, str(file)) for file in bundled]
+        for packed in merged:
+            assert not packed.imports
+            assert sorted(e.name for e in packed.exports) == ["d", "m", "memory"]
     local = threading.local()
 
     def infer(im):
@@ -142,6 +183,11 @@ def run_one(name, photos, cfg):
             if not hasattr(local, "work"):
                 local.work = C.create_string_buffer(WORKSPACE[name])
             f(pix.ctypes.data, out.ctypes.data, local.work)
+            if joined:
+                native = np.empty_like(out)
+                joined(pix.ctypes.data, native.ctypes.data, local.work)
+                if not np.array_equal(native, out):
+                    raise AssertionError((name, im.name, "combined C mismatch"))
         else:
             f(pix.ctypes.data, *args, out.ctypes.data)
         if asm:
@@ -166,6 +212,22 @@ def run_one(name, photos, cfg):
             err = float(np.max(np.abs(out - other)))
             if err > 1.0e-4 or not np.isfinite(err):
                 raise AssertionError((name, im.name, err))
+            if name in WORKSPACE:
+                if not hasattr(local, "scalar"):
+                    local.scalar = Wasm(wm, engine, scalar)
+                fallback = local.scalar.run(pix, fixed, slots, name)
+                if err != 0 or not np.array_equal(out, fallback):
+                    raise AssertionError((name, im.name, "C/SIMD/scalar mismatch"))
+                if merged:
+                    if not hasattr(local, "combined"):
+                        local.combined = [Wasm(wm, engine, packed) for packed in merged]
+                    for runtime in local.combined:
+                        if not np.array_equal(
+                            out, runtime.run(pix, fixed, slots, name)
+                        ):
+                            raise AssertionError(
+                                (name, im.name, "combined Wasm mismatch")
+                            )
             out = other.copy()
         assert (
             np.isfinite(out).all()
@@ -199,8 +261,20 @@ def run_one(name, photos, cfg):
         )
 
     result = report(photos, pred)
+    result.update(display_operating_point(name, photos, pred, cfg.split))
     if name in WORKSPACE:
         result["workspace_bytes"] = WORKSPACE[name]
+        result["verified_scalar_wasm"] = not cfg.native_only
+        result["size_scalar_wasm"] = scalar_file.stat().st_size
+        result["scalar_wasm_sha256"] = hashlib.sha256(
+            scalar_file.read_bytes()
+        ).hexdigest()
+    if joined:
+        result["combined_sha256"] = {
+            file.name: hashlib.sha256(file.read_bytes()).hexdigest()
+            for file in [bundled[0].with_suffix(".c"), *bundled]
+        }
+        result["verified_combined_wasm"] = not cfg.native_only
     if name in WORKSPACE or name == "weave":
         result["source_sha256"] = hashlib.sha256(
             (RELEASE / f"{name}.c").read_bytes()
@@ -252,12 +326,6 @@ def run_one(name, photos, cfg):
     if asm:
         result["verified_x64"] = True
         result["size_x64"] = (ROOT / f"build/mini/{name}-x64.bin").stat().st_size
-    result["web_threshold"] = 0.60 if name in ("pin", "seed", "byte", "c320") else 0.28
-    if name == "c100":
-        result["web_threshold"] = 0.90
-    result["web_point"] = evaluate(
-        photos, pred, min_score=result["web_threshold"], verbose=False
-    )
     m = result["ranking"]
     p = result["operating_point"]
     print(
@@ -289,7 +357,7 @@ if __name__ == "__main__":
     group.add_argument(
         "--prediction-dir",
         type=Path,
-        help="Save Weave and S10 predictions with sidecars for audits",
+        help="Save Weave, Duo and S10 predictions with sidecars for audits",
     )
     args = p.parse_args()
     if args.prediction_dir:

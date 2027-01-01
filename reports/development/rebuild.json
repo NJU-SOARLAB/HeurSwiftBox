@@ -1,5 +1,5 @@
 {
-  "method": "Same-host replay. Standard v11 reused extracted features and training splits, reran both margin fits, quantization, tree and calibration stages, edge regression and SBX8 export. S10 used a separate fit directory and regenerated its C source. Pocket, Nano and the 80-class model retain the v10 replay checks.",
+  "method": "Same-host replay. S10 and Duo v12 used a clean fit directory, the same dataset index and the frozen 46,000 COCO image IDs. All features, sampled windows, continuous templates, ternary coefficients, score and box calibration were regenerated. Both C files and scores.json were byte-identical. Standard v11 reused extracted features and training splits, then reran fits, quantization, tree and calibration stages, edge regression and SBX8 export. Pocket, Nano and the 80-class model retain the v10 replay checks.",
   "models": {
     "nano": {
       "files_bytes": 15310,
@@ -79,8 +79,27 @@
     "rebuilt_sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1"
   },
   "s10": {
-    "release_sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd",
-    "rebuilt_sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd",
-    "wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad"
+    "release_sha256": "0295461d242a92b36aa5305dfde882a2c0790dad015c453a4af219cd7a62da80",
+    "rebuilt_sha256": "0295461d242a92b36aa5305dfde882a2c0790dad015c453a4af219cd7a62da80",
+    "wasm_sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f",
+    "scalar_wasm_sha256": "afbaa62c2ff223500cff387501cd811d98b9144088855f656fd69f7a38d94109",
+    "scores_sha256": "4431d18e13a1055523f172a53f3dcaa93fef41ead42359fea7cb6c65e7ba76b5",
+    "export_inputs": {
+      "head.npy": "d90e40cc168daeb8618383a037870eb1a8835eaf199068c4d48c190bf61f3c4e",
+      "templates.npy": "959f3ef1d6bd1f8e88cebf0339c84a929e371c5f20ffd3838fe37cbaf0ef8261",
+      "ternary.npz": "aa001272461a0f143ed3f160ed84f0dd62027c582394bbf4cf6f24ba5805004c"
+    }
+  },
+  "duo": {
+    "release_sha256": "176e50878656267f2a150e818fd63eac8388256c995014f18acad0a098f60e6f",
+    "rebuilt_sha256": "176e50878656267f2a150e818fd63eac8388256c995014f18acad0a098f60e6f",
+    "wasm_sha256": "500a2b27c44e7256c4dbd5708bf247990229d1c2cdb0d298cdd4b890efdf2cfa",
+    "scalar_wasm_sha256": "b8b1fd908436c6d6780f66a29f7ba0bf920e60939d0820e40200f00a7901d210",
+    "scores_sha256": "4431d18e13a1055523f172a53f3dcaa93fef41ead42359fea7cb6c65e7ba76b5",
+    "export_inputs": {
+      "head.npy": "d90e40cc168daeb8618383a037870eb1a8835eaf199068c4d48c190bf61f3c4e",
+      "templates.npy": "959f3ef1d6bd1f8e88cebf0339c84a929e371c5f20ffd3838fe37cbaf0ef8261",
+      "duo.npz": "c32ce0d57950a47592a687d7584636294287dc5d62ad9e78f3ef31f9b3c7d22e"
+    }
   }
 }

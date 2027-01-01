@@ -16,5 +16,8 @@ if [[ ! -f $SB_WORK/extra-ids.npy ]];then python -u training/extra.py;fi
 python -u mini/s10/fit.py
 python -u mini/s10/quantize.py
 python -u mini/s10/calibration.py
-cmp "$SB_WORK/s10.c" mini/release/s10.c
-sha256sum "$SB_WORK/s10.c"
+for name in s10 duo;do
+    cmp "$SB_WORK/$name.c" "mini/release/$name.c"
+    sha256sum "$SB_WORK/$name.c"
+done
+cmp "$SB_WORK/scores.json" mini/s10/scores.json

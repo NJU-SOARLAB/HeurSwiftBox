@@ -50,6 +50,7 @@ def core_archive():
 
 TINY = {
     "s10": "S10",
+    "duo": "Duo",
     "c100": "C100",
     "pin": "Pin",
     "seed": "Seed",
@@ -64,6 +65,7 @@ TINY = {
 }
 FIXED = {
     "s10": 512,
+    "duo": 512,
     "c100": 512,
     "pin": 512,
     "c320": 568,
@@ -101,6 +103,18 @@ def metric(name):
     return values
 
 
+def attach_curve(info, record):
+    """Pack observed validation-independent counts into tenths of a percent."""
+    total = sum(record["ranking"]["totals"])
+    counts = record["threshold_counts"]
+    assert [q[0] for q in counts] == list(range(5, 91))
+    info["curve"] = [
+        v
+        for _, tp, fp in counts
+        for v in (round(1000 * tp / max(1, tp + fp)), round(1000 * tp / total))
+    ]
+
+
 def reference_ap(key):
     """Compare only like-for-like 20-class scores. Use the same native protocol."""
     if key in TINY:
@@ -123,10 +137,15 @@ def scores_for_masks(models, mask):
     digest = hashlib.sha256(mask).hexdigest()
     prompt = [load(f"masks/voc07-test-{k}.json") for k in ("generic", "prompt")]
     assert all(i["mask_sha256"] == digest and i["instances"] == 607 for i in prompt)
-    for key, tag in (("swiftbox", "auto"), ("s10", "s10")):
+    for key, tag in (
+        ("swiftbox", "auto"),
+        ("s10", "s10"),
+        ("duo", "duo"),
+        ("weave", "weave"),
+    ):
         if key not in models:
             continue
-        compact = key == "s10"
+        compact = key in TINY
         detector = (
             load("mini/eval.json")["models"][key]
             if compact
@@ -135,18 +154,26 @@ def scores_for_masks(models, mask):
         voc = load(f"masks/voc07-test-{tag}.json")
         coco = load(f"masks/coco-val-{tag}.json")
         boxes = load(f"coco/web-shared-{key}.json")
-        assert voc["mask_sha256"] == coco["mask_sha256"] == digest
+        actual = detector["combined_sha256"]["duomask.wasm"] if key == "duo" else digest
+        assert voc["mask_sha256"] == coco["mask_sha256"] == actual
         assert voc["prediction_sha256"] == detector["prediction_sha256"]
         assert voc["images"] == 210 and coco["images"] == boxes["images"] == 5000
         engine = (
-            (ROOT / "mini/release/s10.wasm").read_bytes()
+            (ROOT / f"mini/release/{key}.wasm").read_bytes()
             if compact
             else (ROOT / "models/swiftbox.sbx").read_bytes()
             + (ROOT / "build/swiftbox.wasm").read_bytes()
         )
         check = hashlib.sha256(engine).hexdigest()
+        measured = detector["wasm_sha256" if compact else "build_hash"]
+        if key == "duo":
+            assert detector["verified_combined_wasm"] and check == measured
+            measured = actual
+            check = hashlib.sha256(
+                (ROOT / "mask/release/duomask.wasm").read_bytes()
+            ).hexdigest()
         if (
-            check != detector["wasm_sha256" if compact else "build_hash"]
+            check != measured
             or check != boxes["build_hash"]
             or check != coco["build_hash"]
         ):
@@ -233,30 +260,49 @@ def build(path, variants, site=False):
                 summary = f"COCO val2017 · {summary} · P {pt['precision']:.1%} / R {pt['recall']:.1%} @ {pt['threshold']:.2f}"
             models[name][key] = summary
     if "coco80" in variants and 20 in kernels:
+        measured_mini = json.loads((ROOT / "reports/mini/eval.json").read_text())[
+            "models"
+        ]
         for key, title in TINY.items():
             release = ROOT / "mini/release"
-            c = (release / (key + ".c")).read_bytes()
-            wasm = (release / (key + ".wasm")).read_bytes()
+            stem = key
+            if key == "duo":
+                # The demo uses one module containing both functions. Keep
+                # the smaller box-only files available as direct downloads.
+                if site:
+                    for filename in ("duo.c", "duo.wasm", "duo-scalar.wasm"):
+                        put(filename, (release / filename).read_bytes())
+                release, stem = ROOT / "mask/release", "duomask"
+            c = (release / (stem + ".c")).read_bytes()
+            wasm = (release / (stem + ".wasm")).read_bytes()
             table = re.findall(rb'"(?:\\.|[^"\\])*"', c)
-            assert len(table) == 1, key
-            params = len(ast.literal_eval("b" + table[0].decode("ascii")))
+            assert len(table) == (2 if key == "duo" else 1), key
+            params = sum(len(ast.literal_eval("b" + s.decode("ascii"))) for s in table)
             models[key] = dict(
                 title=title,
                 en=title,
                 count=20,
                 compact=True,
+                cut=measured_mini[key]["web_threshold"],
                 fixed=FIXED.get(key),
-                height={"pin": 512, "s10": 384}.get(key, 320),
-                slots=3 if key in ("sweep", "weave", "s10") else 1,
+                height={"pin": 512, "s10": 384, "duo": 384}.get(key, 320),
+                slots=3 if key in ("sweep", "weave", "s10", "duo") else 1,
                 pbytes=params,
                 cbytes=len(c),
                 wbytes=len(wasm),
-                wasm=put(key + ".wasm", wasm),
-                code=put(key + ".c", c),
+                wasm=put(stem + ".wasm", wasm),
+                code=put(stem + ".c", c),
                 metric=metric(key),
             )
-            if key == "s10":
+            standalone = wasm
+            if key in ("s10", "duo"):
+                attach_curve(models[key], measured_mini[key])
                 models[key]["work"] = 4 * 1024 * 1024
+                filename = stem + "-scalar.wasm"
+                standalone = (release / filename).read_bytes()
+                models[key]["scalar"] = put(filename, standalone)
+                if key == "duo":
+                    models[key]["bundled"] = True
             if key == "c100":
                 check = json.loads(
                     (ROOT / "reports/mini/c100-shuffle.json").read_text()
@@ -281,9 +327,9 @@ def build(path, variants, site=False):
                     native=put(key + "-x64.bin", binary),
                     x64=len(binary),
                 )
-            if key in ("c100", "pin", "seed", "weave", "s10"):
+            if key in ("c100", "pin", "seed", "weave", "s10", "duo"):
                 raw = (ROOT / "tiny" / f"{key}.html").read_bytes()
-                assert encode(wasm).encode() in raw, f"Rebuild {key}.html"
+                assert encode(standalone).encode() in raw, f"Rebuild {key}.html"
                 models[key].update(tiny=put(key + ".html", raw), pageSize=len(raw))
         kernels[20]["names"] = VOC
     for key, info in models.items():
@@ -308,17 +354,7 @@ def build(path, variants, site=False):
                     f"VOC 2007 test · mAP@50 (11 pt) {stat['ranking']['map07']:.2%} · P {pt['precision']:.1%} / R {pt['recall']:.1%} @ {stat['threshold']:.2f}"
                 )
                 if "threshold_counts" in stat:
-                    total = sum(stat["ranking"]["totals"])
-                    curve = stat["threshold_counts"]
-                    assert [q[0] for q in curve] == list(range(5, 91))
-                    models["swiftbox"]["curve"] = [
-                        v
-                        for _, tp, fp in curve
-                        for v in (
-                            round(1000 * tp / max(1, tp + fp)),
-                            round(1000 * tp / total),
-                        )
-                    ]
+                    attach_curve(models["swiftbox"], stat)
     sample = put("cyclist.webp", (ROOT / "examples/cyclist.webp").read_bytes())
     if not site:
         sample = "data:image/webp;base64," + sample

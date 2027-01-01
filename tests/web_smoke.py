@@ -103,6 +103,16 @@ const waitFor=(ready)=>new Promise((resolve,reject)=>{
         assert(byId('nativeBytes').download===id+'-x64.bin','x86-64 filename');
       }
       assert(byId('downloadCode').textContent.includes(m.cbytes),'source size');
+      if(m.work){
+        assert(state.cut===m.cut&&!byId('pr').hidden,'compact display threshold');
+        assert(state.active.some(b=>english[b.label]==='bicycle'),'default compact ranking');
+        const pt=byId('pr').textContent;
+        byId('cut').value=35;
+        byId('cut').dispatchEvent(new Event('input'));
+        assert(pt!==byId('pr').textContent,'compact slider precision and recall');
+        byId('cut').value=Math.round(100*m.cut);
+        byId('cut').dispatchEvent(new Event('input'));
+      }
       assert(byId('presetControls').hidden,'single pass');
       assert(parseInt(byId('sourceSize').textContent.replace(/,/g,''))===m.cbytes&&parseInt(byId('modelSize').textContent.replace(/,/g,''))===(m.x64||m.pbytes),'size in header');
       if(m.fixed)assert(String(state.rasters[0])===m.fixed+','+m.height,'fixed frame');
@@ -137,7 +147,7 @@ const waitFor=(ready)=>new Promise((resolve,reject)=>{
   assert(state.active.some(b=>english[b.label]==='bicycle'),'return to original');
   assert(state.cut===.28,'restore the manual threshold for this detector only');
   assert(!state.stream,'camera is inactive');
-  for(const id of ['c100','pin','seed','weave','s10']){
+  for(const id of ['c100','pin','seed','weave','s10','duo']){
     const a=byId(id+'Page'),v=variants[id];
     assert(a.download===id+'.html'&&a.href.endsWith(v.tiny),'single-file download');
     assert(base64(v.tiny).length===v.pageSize,'whole page byte count');
@@ -215,7 +225,7 @@ with tempfile.TemporaryDirectory() as d:
         page.set_viewport_size(dict(width=320, height=730))
         page.locator("#compareTitle").click()
         rows = page.locator("#compareRows button")
-        assert rows.count() == 15
+        assert rows.count() == 16
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         assert "C100" in rows.first.inner_text()
         assert (

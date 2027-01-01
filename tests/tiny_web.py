@@ -36,6 +36,8 @@ with sync_playwright() as api:
         ("zh-CN", "seed", "zh"),
         ("en-US", "s10", "en"),
         ("zh-CN", "s10", "zh"),
+        ("en-US", "duo", "en"),
+        ("zh-CN", "duo", "zh"),
         ("en-US", "weave", "en"),
         ("zh-TW", "weave", "zh"),
         ("de-DE", "seed", "en"),
@@ -79,8 +81,25 @@ with sync_playwright() as api:
             assert ("自行车" if language == "zh" else "bike") in page.locator(
                 "#Z"
             ).inner_text()
+        if key in ("s10", "duo"):
+            assert ("自行车" if language == "zh" else "bike") in page.locator(
+                "#Z"
+            ).inner_text()
+            assert page.evaluate("Number(O.value)") == (0.20 if key == "s10" else 0.21)
         page.evaluate("R.value=5;R.dispatchEvent(new Event('input'))")
         assert page.evaluate("Number(O.value)===.05&&Z.textContent.length>0")
+        if key == "duo":
+            assert f.stat().st_size < 20000
+            assert page.locator("#D").inner_text() == (
+                "显示分割" if language == "zh" else "Show masks"
+            )
+            assert page.evaluate("""() => {
+              const masks=C.toDataURL(), first=Z.textContent;
+              M.click();
+              const boxes=C.toDataURL();
+              M.click();
+              return M.checked&&first===Z.textContent&&boxes!==masks&&C.toDataURL()===masks;
+            }""")
         page.locator("#K").click()
         wait(
             page,

@@ -148,8 +148,12 @@ def run(path, folder):
                      x=>byId('maskScore').textContent.includes(x)) &&
                    byId('sharedScore').textContent.includes(variants.s10.webShared)"""
             )
-            assert "10,827 B" in page.locator("#totalCodeBytes").inner_text()
-            assert "11,505 B" in page.locator("#totalEngineBytes").inner_text()
+            assert page.evaluate("""() => {
+              const includes=(id,n)=>byId(id).textContent.includes(fmt(n)+' B');
+              return includes('totalCodeBytes',variants.s10.cbytes+maskProgram.cbytes)
+                 &&includes('totalEngineBytes',engine.codeBytes+maskProgram.wbytes)
+                 &&byId('quick').textContent.includes('Duo');
+            }""")
             page.evaluate(
                 "byId('cut').value=15;byId('cut').dispatchEvent(new Event('input'))"
             )
@@ -159,6 +163,56 @@ def run(path, folder):
             assert all(
                 sum(e["counts"]) == e["crop"][2] * e["crop"][3]
                 for e in obj["instances"]
+            )
+            page.locator("#quick").click()
+            page.wait_for_function("()=>modelName==='duo'")
+            ready(page)
+            assert page.evaluate("""() => {
+              const a=variants.duo,includes=(id,n)=>byId(id).textContent.includes(fmt(n)+' B');
+              return a.bundled&&a.cbytes<10000&&a.wbytes<10000&&engine.maskAsset===a.wasm&&
+                byId('maskCost').hidden&&byId('byteDetails').textContent.includes('Duo')&&
+                !byId('maskScore').hidden&&a.maskAP.every(m=>byId('maskScore').textContent.includes(m))&&
+                includes('totalCodeBytes',a.cbytes)&&includes('totalEngineBytes',a.wbytes)&&
+                byId('maskCodeBytes').hidden&&byId('downloadCode').download==='duomask.c';
+            }""")
+            page.evaluate(
+                "byId('cut').value=15;byId('cut').dispatchEvent(new Event('input'))"
+            )
+            ready(page)
+            duo = download(page, "#json", folder)
+            assert duo["model"] == "duo" and len(duo["instances"]) > 0
+            assert any(len(obj["counts"]) > 2 for obj in duo["instances"])
+            # Simulate a browser without SIMD. The fallback must produce the
+            # same boxes and the same crop masks on the same photo.
+            page.add_init_script("WebAssembly.validate=()=>false")
+            page.goto(path.resolve().as_uri() + "?model=duo&task=segment")
+            ready(page)
+            assert page.evaluate("""engine.scalar&&engine.maskAsset===variants.duo.scalar&&
+               engine.codeBytes===base64(variants.duo.scalar).length&&
+               byId('downloadWasm').download==='duomask-scalar.wasm'&&
+               byId('totalEngineBytes').textContent.includes(fmt(engine.codeBytes)+' B')""")
+            page.evaluate(
+                "byId('cut').value=15;byId('cut').dispatchEvent(new Event('input'))"
+            )
+            ready(page)
+            fallback = download(page, "#json", folder)
+            assert (
+                duo["boxes"] == fallback["boxes"]
+                and duo["instances"] == fallback["instances"]
+            )
+            page.goto(path.resolve().as_uri() + "?model=s10&task=segment")
+            ready(page)
+            assert page.evaluate(
+                "engine.scalar&&byId('downloadWasm').download==='s10-scalar.wasm'"
+            )
+            page.evaluate(
+                "byId('cut').value=15;byId('cut').dispatchEvent(new Event('input'))"
+            )
+            ready(page)
+            fallback = download(page, "#json", folder)
+            assert (
+                obj["boxes"] == fallback["boxes"]
+                and obj["instances"] == fallback["instances"]
             )
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             assert not remote and not errors, (remote, errors)

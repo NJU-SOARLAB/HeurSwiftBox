@@ -5,25 +5,26 @@
   "threads": 1,
   "node": "v24.22.0",
   "v8": "13.6.233.17-node.57",
-  "method": "Warm V8 CPU time inside the browser adapters. One S10 call per decoded frame and one SwiftMask call on its highest-scoring box, even below the display threshold. Excludes resize, JS copies, decoding, rendering, worker messaging and startup. Desktop measurement.",
+  "unique_wasm_bytes": 11301,
+  "method": "Warm V8 CPU time inside the browser adapters. One detector call per decoded frame and one SwiftMask call on its highest-scoring box, even below the display threshold. Excludes resize, JS copies, decoding, rendering, worker messaging and startup. Desktop measurement.",
   "collection": "VOC 2007 val",
   "width": 512,
   "height": 384,
   "photos": 128,
   "warmup": 32,
   "loops": 512,
-  "mean_crop_pixels": 69114.6015625,
+  "mean_crop_pixels": 69271.8828125,
   "rows": [
     {
       "kernel": "s10",
-      "wasm_bytes": 9993,
-      "wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad",
+      "wasm_bytes": 9789,
+      "wasm_sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f",
       "mode": "fixed",
       "calls": 512,
-      "mean_ms": 108.38764749609382,
-      "p50_ms": 105.09780249999767,
-      "p95_ms": 129.5189192000008,
-      "p99_ms": 148.64879932999975
+      "mean_ms": 92.50720301562517,
+      "p50_ms": 89.00143699999899,
+      "p95_ms": 117.35773085000231,
+      "p99_ms": 143.07636851999993
     },
     {
       "kernel": "swiftmask",
@@ -31,10 +32,10 @@
       "wasm_sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c",
       "mode": "top-1 crop",
       "calls": 512,
-      "mean_ms": 9.947189578124942,
-      "p50_ms": 10.759149999998044,
-      "p95_ms": 18.574972550001437,
-      "p99_ms": 22.573288350000507
+      "mean_ms": 10.2589585078126,
+      "p50_ms": 10.9186394999997,
+      "p95_ms": 19.914721500000816,
+      "p99_ms": 24.836089180001498
     }
   ]
 }

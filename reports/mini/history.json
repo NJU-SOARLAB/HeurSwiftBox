@@ -74,5 +74,47 @@
       "wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad",
       "c_sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd"
     }
+  },
+  "v12": {
+    "s10": {
+      "images": 4952,
+      "size_c": 9782,
+      "size_wasm": 9789,
+      "size_scalar_wasm": 9743,
+      "ap07": 0.26248184532346935,
+      "integral_ap": 0.23198739566199483,
+      "threshold": 0.2,
+      "precision": 0.41356228172293363,
+      "recall": 0.2362034574468085,
+      "tp": 2842,
+      "fp": 4030,
+      "wasm_sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f",
+      "c_sha256": "0295461d242a92b36aa5305dfde882a2c0790dad015c453a4af219cd7a62da80"
+    },
+    "duo": {
+      "images": 4952,
+      "size_c": 7953,
+      "size_wasm": 8306,
+      "size_scalar_wasm": 8260,
+      "ap07": 0.24215844314617,
+      "integral_ap": 0.20745887908165167,
+      "threshold": 0.21,
+      "precision": 0.4120635961317817,
+      "recall": 0.20894281914893617,
+      "tp": 2514,
+      "fp": 3587,
+      "wasm_sha256": "500a2b27c44e7256c4dbd5708bf247990229d1c2cdb0d298cdd4b890efdf2cfa",
+      "c_sha256": "176e50878656267f2a150e818fd63eac8388256c995014f18acad0a098f60e6f",
+      "combined_sha256": {
+        "duomask.c": "01a3a04db5b4ff91487d8a2f227e3e4c7c4f7e5c9ab848e3ffc3cabac7eb9798",
+        "duomask.wasm": "7479973cd518e3ef904ca9e90f26da5dd5e66f72e05eecae07d170c9af6d1476",
+        "duomask-scalar.wasm": "31800b9edd9ebd37573379f67e2e02863b924d82b9866f17125ba45afc082465"
+      },
+      "combined_sizes": {
+        "duomask.c": 8913,
+        "duomask.wasm": 9730,
+        "duomask-scalar.wasm": 9684
+      }
+    }
   }
 }

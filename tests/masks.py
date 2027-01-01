@@ -14,7 +14,7 @@ class Masks(unittest.TestCase):
     def setUpClass(cls):
         cls.work = tempfile.TemporaryDirectory()
         cls.engines = []
-        for source in ("kernel.c", "release/swiftmask.c"):
+        for source in ("kernel.c", "release/swiftmask.c", "release/duomask.c"):
             path = Path(cls.work.name) / (Path(source).stem + ".so")
             subprocess.run(
                 [
@@ -34,6 +34,8 @@ class Masks(unittest.TestCase):
             )
             cls.engines.append(Segmenter(path))
         cls.engines.append(Segmenter(wasm=True))
+        for f in ("duomask.wasm", "duomask-scalar.wasm"):
+            cls.engines.append(Segmenter(ROOT / "mask/release" / f, wasm=True))
 
     @classmethod
     def tearDownClass(cls):

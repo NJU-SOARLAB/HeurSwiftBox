@@ -1,5 +1,5 @@
 {
-  "model_then_wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad",
+  "model_then_wasm_sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f",
   "split": "VOC 2007 test",
   "procedure": "32x32 grayscale, top-left 8x8 DCT median bits. Minimum Hamming distance to a training photo over both orientations of the test photo. Similarity is a screening heuristic, not proof of identity.",
   "training": {
@@ -19,29 +19,29 @@
       "excluded_distance_at_most": -1,
       "images": 4952,
       "positives": 12032,
-      "map07": 0.2504288456093141,
-      "integral_ap": 0.22016452282020435
+      "map07": 0.26248184532346935,
+      "integral_ap": 0.23198739566199483
     },
     {
       "excluded_distance_at_most": 0,
       "images": 4952,
       "positives": 12032,
-      "map07": 0.2504288456093141,
-      "integral_ap": 0.22016452282020435
+      "map07": 0.26248184532346935,
+      "integral_ap": 0.23198739566199483
     },
     {
       "excluded_distance_at_most": 3,
       "images": 4952,
       "positives": 12032,
-      "map07": 0.2504288456093141,
-      "integral_ap": 0.22016452282020435
+      "map07": 0.26248184532346935,
+      "integral_ap": 0.23198739566199483
     },
     {
       "excluded_distance_at_most": 7,
       "images": 4946,
       "positives": 12024,
-      "map07": 0.2500324125122489,
-      "integral_ap": 0.2198622298975134
+      "map07": 0.2619828298182531,
+      "integral_ap": 0.23170599073792902
     }
   ]
 }

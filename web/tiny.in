@@ -2,7 +2,7 @@
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <link rel=icon href=data:,>
-<title>SwiftBox · @TITLE@</title>
+<title>HeurSwiftBox · @TITLE@</title>
 <style>
 body{color-scheme:light dark;max-width:620px;margin:3vh auto;padding:0 4%;font:16px/1.6 system-ui}
 h2{margin:0}
@@ -12,7 +12,7 @@ button,label{display:inline-block;width:48%;color:#fff;background:#065;padding:1
 input{width:100%}
 a{color:inherit}
 </style>
-<h2>SwiftBox · @TITLE@</h2>
+<h2>HeurSwiftBox · @TITLE@</h2>
 <small>C @CB@ B · Wasm @WB@ B · HTML @SIZE@ B</small>
 <p><canvas hidden width=@WIDTH@ height=@HEIGHT@ id=C></canvas></p>
 <label><b id=L></b><input id=P type=file accept="image/*" hidden></label>
@@ -21,5 +21,5 @@ a{color:inherit}
 <input type=range id=R min=5 max=90 value=@CUT@>
 <p id=Z></p>
 <video id=V muted playsinline hidden></video>
-<a href=https://www.soar-lab.org/swiftbox/>SwiftBox ↗</a>
+<a href=https://www.soar-lab.org/swiftbox/>HeurSwiftBox ↗</a>
 <script>@JS@</script>

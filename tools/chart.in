@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SwiftBox 体积与精度</title>
+<title>HeurSwiftBox 体积与精度</title>
 <style>
 :root{--ink:var(--foreground,#223542);--small:color-mix(in srgb,var(--ink) 72%,transparent);--track:var(--secondary,#edf1f3);--rule:var(--border,#d3dee6);--bar:var(--chart-2,#067665);--alt:var(--chart-1,#497ec2);--soft:var(--accent-surface,#e6f4f2)}
 *{box-sizing:border-box}
@@ -8,7 +8,7 @@ body{padding:0;margin:0;color:var(--ink);font:14px/1.5 var(--font-sans,system-ui
 button{cursor:pointer;background:none;border:0;color:inherit;font:inherit;touch-action:manipulation;padding:0}
 button:focus-visible{outline:2px solid var(--ring,#3280b4);outline-offset:2px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:1px 0 12px}
-nav>div{display:flex;gap:14px;align-items:center}
+nav>div{display:flex;gap:2px 14px;align-items:center;flex-wrap:wrap}
 nav button[aria-pressed=true]{font-weight:650;color:var(--ink)}
 nav>div:first-child button{padding:5px 0 3px;color:var(--small);border-bottom:2px solid transparent}
 nav>div:first-child [aria-pressed=true]{border-color:var(--bar);color:var(--ink)}
@@ -36,7 +36,7 @@ p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
   .grid{grid-template-columns:59px minmax(22px,1fr) 56px minmax(28px,1.25fr) 52px;gap:6px}
   .row{font-size:12px;height:31px}
   nav{font-size:13px;margin:0 0 10px;gap:6px}
-  nav>div{gap:10px}
+  nav>div{gap:2px 10px}
   #unit button{padding:3px 6px;font-size:11.5px}
   .axis{font-size:11.5px}
   #detail{font-size:12px}
@@ -45,8 +45,8 @@ p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
 </style></head>
 <body>
 <nav aria-label="图表设置">
-<div><button data-mode="1" aria-pressed="true">标准版迭代</button><button data-mode="0" aria-pressed="false">__COUNT__ 款对比</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
-<div id="unit"><button data-unit="data" aria-pressed="true">模型参数</button><button data-unit="c" aria-pressed="false">含参数源码</button><button data-unit="w" aria-pressed="false">含参数 Wasm</button></div>
+<div><button data-mode="3" aria-pressed="true">10 kB 内检测</button><button data-mode="4" aria-pressed="false">自动分割</button><button data-mode="0" aria-pressed="false">全部 __COUNT__ 款</button><button data-mode="1" aria-pressed="false">标准版迭代</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
+<div id="unit"><button data-unit="data" aria-pressed="false">模型参数</button><button data-unit="c" aria-pressed="true">含参数源码</button><button data-unit="w" aria-pressed="false">含参数 Wasm</button></div>
 </nav>
 <div class="grid axis"><span id="name">检测器</span><span id="left">体积 · B</span><span id="right">mAP@50</span></div>
 <div id="plot" aria-label="体积与精度条形图"></div>
@@ -56,11 +56,21 @@ p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
 <script>
 const data=__METRICS__;
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('zh-CN');
-let mode=1,unit='data',selected=data[1].at(-1).key,expanded=false;
+let mode=3,unit='c',selected='s10',expanded=false;
 function choice(q,p,t){document.querySelectorAll(q).forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[p]===String(t))))}
 function highlight(t){
   selected=t.key;
   choice('.row','key',selected);
+  if(mode===3){
+    const gain=k=>(100*t.gap[k]).toFixed(2);
+    const base=t.key==='s10'?'S10 v11':t.name;
+    $('detail').textContent=t.name+'　含参源码 '+fmt(t.c)+' B，Wasm '+fmt(t.w)+' B。阈值 0.28 时，精确率 '+t.p.toFixed(1)+'%，召回率 '+t.r.toFixed(1)+'%。S10 v12 相比 '+base+' 提高 '+gain('estimate')+' 个百分点，配对重采样的 95% 区间为 '+gain('p025')+' 至 '+gain('p975')+' 个百分点。';
+    return;
+  }
+  if(mode===4){
+    $('detail').textContent=t.name+'　检测和分割合计源码 '+fmt(t.c)+' B，Wasm '+fmt(t.w)+' B。用同一批框填满作对照，VOC 掩码 mAP@50 为 '+t.filled.toFixed(2)+'%，分割后为 '+t.ap.toFixed(2)+'%。COCO 共有 20 类掩码 AP50 为 '+t.coco.toFixed(2)+'%。';
+    return;
+  }
   if(mode===2){
     const sign=t.delta>0?'上升':t.delta===0?'变化':'下降';
     $('detail').textContent=t.name+'共 '+fmt(t.n)+' 个。召回率'+sign+' '+Math.abs(t.delta).toFixed(2)+' 个百分点。变化的 95% 区间为 '+t.low.toFixed(2)+' 至 '+t.high.toFixed(2)+' 个百分点。';
@@ -74,18 +84,20 @@ function highlight(t){
     $('detail').textContent+=' 相比 '+base.name+'，模型参数减少 '+saved.toFixed(1)+'%。';
   }
   if(t.key==='swiftbox')$('detail').textContent+=' 网页 Wasm 实测 mAP@50 为 '+data[1].at(-1).ap.toFixed(2)+'%。';
+  if(t.key==='duo')$('detail').textContent+=' Duo 的体积包括检测和实例分割，图中精度按检测框计算。';
 }
 function draw(){
   choice('[data-mode]','mode',mode);choice('[data-unit]','unit',unit);
   const recall=mode===2;
-  $('name').textContent=['检测器','版本','目标'][mode];
+  $('name').textContent=['检测器','版本','目标','检测器','检测器'][mode];
   $('left').textContent=recall?data[1].at(-2).name+' 召回率':({data:'参数',c:'源码',w:'Wasm'}[unit]+' · B');
-  $('right').textContent=recall?data[1].at(-1).name+' 召回率':'mAP@50';
+  $('right').textContent=recall?data[1].at(-1).name+' 召回率':mode===4?'掩码 mAP@50':'框 mAP@50';
   $('unit').hidden=recall;
+  document.querySelector('[data-unit="data"]').hidden=mode>=3;
   $('more').hidden=!!mode||unit==='data';
   $('more').textContent=expanded?'收起':'展开全部 '+data[0].length+' 款';
-  const ceiling=unit==='data'?(mode?80000:40000):mode?120000:80000;
-  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave','s10'].includes(x.key))));
+  const ceiling=mode===3?10000:mode===4?80000:unit==='data'?(mode?80000:40000):mode?120000:80000;
+  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave','duo','s10'].includes(x.key))));
   $('plot').replaceChildren(...visible.map(t=>{
     const b=document.createElement('button');
     b.className='grid row';b.dataset.key=t.key;
@@ -96,9 +108,13 @@ function draw(){
     return b;
   }));
   highlight(visible.find(x=>x.key===selected)||(recall?visible[0]:visible.at(-1)));
+  if(mode>=3){
+    $('note').textContent=(mode===3?'VOC 2007 测试集 4,952 张，11 点法。Duo 的体积还含分割。':'VOC 2007 分割测试集 210 张、607 个实例。漏检和误检均计入，使用预测框和预测类别。')+' 字节按未压缩的文件长度统计。满刻度分别为 '+fmt(ceiling)+' B 和 50%。';
+    return;
+  }
   $('note').textContent=recall?'VOC 2007 测试集，网页 Wasm，阈值 0.40。按框面积平方根除以照片长边分组，分界是 0.12 和 0.32。按整张图配对重抽 1,000 次，满刻度 50%。':'VOC 2007 测试集全部 4,952 张照片，11 点法。'+(mode?'使用各版 Wasm，V7 为中间版本。':'使用原生 C 或 C++，多档模型取高精度档。')+(!mode&&unit==='data'?'仅列有独立参数文件的三款。':'')+'满刻度分别为 '+fmt(ceiling)+' B 和 50%。';
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);if(mode===0&&unit==='data')unit='c';draw()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);if((!mode||mode>=3)&&unit==='data')unit='c';if(mode===4)selected='duo';if(mode===3)selected='s10';draw()});
 document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{unit=b.dataset.unit;draw()});
 $('more').onclick=()=>{expanded=!expanded;draw()};draw();
 </script></body></html>

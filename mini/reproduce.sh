@@ -42,9 +42,10 @@ fit_lite() {
   python -u mini/lite/pack.py --level 9 --out "$SB_WORK/lite.c"
 }
 case ${1:-all} in
-  c100|pin|seed|fold|sweep|byte|lite|s10) "fit_$1";;
+  s10|duo) fit_s10;;
+  c100|pin|seed|fold|sweep|byte|lite) "fit_$1";;
   all) fit_c100;fit_pin;fit_seed;fit_fold;fit_sweep;fit_byte;fit_lite;fit_s10;;
-  *) echo "Expected c100, pin, seed, fold, sweep, byte, lite, s10 or all" >&2; exit 2;;
+  *) echo "Expected c100, pin, seed, fold, sweep, byte, lite, s10, duo or all" >&2; exit 2;;
 esac
 python mini/pack_source.py "$SB_WORK"
 fail=0

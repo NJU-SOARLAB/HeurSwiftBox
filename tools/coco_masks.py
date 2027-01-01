@@ -91,7 +91,10 @@ def evaluate(gt, rows, categories, image_ids, threshold):
     )
 
 
-def compare(gt, images, predictions, category_ids, wanted, summary, output, jobs):
+def compare(
+    gt, images, predictions, category_ids, wanted, summary, output, jobs, kernel=None
+):
+    kernel = kernel or WASM
     from data import VOC_NAMES
     from coco_data import COCO_IDS, COCO_NAMES
     from extra import aliases
@@ -104,7 +107,7 @@ def compare(gt, images, predictions, category_ids, wanted, summary, output, jobs
 
     def one(pair):
         if not hasattr(local, "engine"):
-            local.engine = Segmenter(wasm=True)
+            local.engine = Segmenter(kernel, wasm=True)
         im, det = pair
         rows = (
             dict(
@@ -142,8 +145,8 @@ def compare(gt, images, predictions, category_ids, wanted, summary, output, jobs
         detector_wasm=summary["wasm"],
         build_hash=summary["build_hash"],
         preset=summary["preset"],
-        mask_program=WASM.name,
-        mask_sha256=hashlib.sha256(WASM.read_bytes()).hexdigest(),
+        mask_program=kernel.name,
+        mask_sha256=hashlib.sha256(kernel.read_bytes()).hexdigest(),
         min_processed_side=min(sides),
         category_ids=wanted,
         detections=len(mask),

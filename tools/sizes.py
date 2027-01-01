@@ -49,13 +49,17 @@ def sizes(portable=False):
             "wasm_with_parameters": size(wasm),
             "wasm_sha256": digest(wasm),
         }
-        if name == "s10":
+        if name in ("s10", "duo"):
             pack = runpy.run_path(str(ROOT / "mini/s10/package.py"))
-            payload = pack["binary"](literal)
+            payload = pack["binary"](literal, name)
             assert read(wasm).count(payload) == 1
+            scalar = wasm.with_name(f"{name}-scalar.wasm")
+            assert read(scalar).count(payload) == 1
+            row["scalar_wasm_with_parameters"] = size(scalar)
+            row["scalar_wasm_sha256"] = digest(scalar)
             row["wasm_table_bytes"] = len(payload)
             row["scratch_buffer_bytes"] = 4 * 1024**2
-        if (ROOT / "tiny" / (name + ".html")).exists():
+        if name != "duo" and (ROOT / "tiny" / (name + ".html")).exists():
             row["standalone_page"] = size(f"tiny/{name}.html")
         if (ROOT / "mini" / name / "detector.S").exists():
             row["assembly_source"] = size(f"mini/{name}/detector.S")
@@ -91,6 +95,19 @@ def sizes(portable=False):
         "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
         "offline_page_all_detectors": size("SwiftBox.html"),
         "segmentation": {
+            "duomask": {
+                "source_language": "C",
+                "classes": 20,
+                "source_with_parameters": size("mask/release/duomask.c"),
+                "source_sha256": digest("mask/release/duomask.c"),
+                "wasm_with_parameters": size("mask/release/duomask.wasm"),
+                "wasm_sha256": digest("mask/release/duomask.wasm"),
+                "scalar_wasm_with_parameters": size("mask/release/duomask-scalar.wasm"),
+                "scalar_wasm_sha256": digest("mask/release/duomask-scalar.wasm"),
+                "external_parameter_bytes": 0,
+                "standalone_page": size("tiny/duo.html"),
+                "detection_scratch_buffer_bytes": 4 * 1024**2,
+            },
             "swiftmask": {
                 "source_language": "C",
                 "source_with_parameters": size("mask/release/swiftmask.c"),
@@ -98,7 +115,7 @@ def sizes(portable=False):
                 "wasm_with_parameters": size("mask/release/swiftmask.wasm"),
                 "wasm_sha256": digest("mask/release/swiftmask.wasm"),
                 "external_parameter_bytes": 0,
-            }
+            },
         },
         "detectors": items,
     }

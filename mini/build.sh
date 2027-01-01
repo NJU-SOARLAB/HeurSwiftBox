@@ -15,9 +15,13 @@ for name in c100 pin seed byte c320 lite trit grain fold sweep weave; do
       cp "build/mini/$name.wasm" "mini/release/$name.wasm"
    fi
 done
-# For S10 the compiler repacks the same rANS symbols from printable to binary.
+# Repack the same rANS symbols from printable to binary for each Wasm build.
 python mini/s10/package.py --out build/mini
-cmp mini/release/s10.c build/mini/s10.c
-"${CC:-cc}" -std=c11 -O3 -ffp-contract=off -fno-math-errno -fPIC -shared mini/release/s10.c -lm -o build/mini/s10.so
-cp build/mini/s10.wasm mini/release/s10.wasm
+for name in s10 duo; do
+   cmp "mini/release/$name.c" "build/mini/$name.c"
+   "${CC:-cc}" -std=c11 -O3 -ffp-contract=off -fno-math-errno -fPIC -shared "mini/release/$name.c" -lm -o "build/mini/$name.so"
+   cp "build/mini/$name.wasm" "build/mini/$name-scalar.wasm" mini/release/
+done
+python mask/combine.py
+"${CC:-cc}" -std=c11 -O3 -ffp-contract=off -fno-math-errno -fPIC -shared mask/release/duomask.c -lm -o build/mini/duomask.so
 wc -c mini/release/*.c mini/release/*.wasm

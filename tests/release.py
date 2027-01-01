@@ -69,7 +69,7 @@ def check(portable=False):
     offline = (ROOT / "SwiftBox.html").read_bytes()
     small = load("mini/eval.json")
     assert (
-        small["split"] == "test" and small["n"] == 4952 and len(small["models"]) == 12
+        small["split"] == "test" and small["n"] == 4952 and len(small["models"]) == 13
     )
 
     def embedded(path):
@@ -81,22 +81,79 @@ def check(portable=False):
     assert "swiftmask.wasm" not in deployed["initial_simd_files"]
     mask = table["segmentation"]["swiftmask"]
     assert mask["source_with_parameters"] < 1000
-    compact = table["detectors"]["s10"]
+    both = table["segmentation"]["duomask"]
+    assert both["external_parameter_bytes"] == 0 and both["standalone_page"] < 20000
     assert (
-        max(compact["source_with_parameters"], compact["wasm_with_parameters"]) < 10000
+        max(
+            both[k]
+            for k in (
+                "source_with_parameters",
+                "wasm_with_parameters",
+                "scalar_wasm_with_parameters",
+            )
+        )
+        < 10000
     )
-    assert compact["external_parameter_bytes"] == 0
-    assert (
-        compact["source_sha256"]
-        == verified["s10"]["release_sha256"]
-        == verified["s10"]["rebuilt_sha256"]
-    )
-    assert compact["wasm_sha256"] == verified["s10"]["wasm_sha256"]
-    assert compact["scratch_buffer_bytes"] == small["models"]["s10"]["workspace_bytes"]
-    assert compact["wasm_table_bytes"] < compact["embedded_table_bytes"]
+    duo = small["models"]["duo"]
+    assert duo["verified_combined_wasm"]
+    assert duo["combined_sha256"] == {
+        "duomask.c": both["source_sha256"],
+        "duomask.wasm": both["wasm_sha256"],
+        "duomask-scalar.wasm": both["scalar_wasm_sha256"],
+    }
+    for name in duo["combined_sha256"]:
+        embedded(f"mask/release/{name}")
+    embedded("tiny/duo.html")
+    for name in ("s10", "duo"):
+        compact = table["detectors"][name]
+        record = small["models"][name]
+        assert (
+            max(
+                compact[k]
+                for k in (
+                    "source_with_parameters",
+                    "wasm_with_parameters",
+                    "scalar_wasm_with_parameters",
+                )
+            )
+            < 10000
+        )
+        assert compact["external_parameter_bytes"] == 0
+        assert (
+            compact["source_sha256"]
+            == verified[name]["release_sha256"]
+            == verified[name]["rebuilt_sha256"]
+        )
+        assert compact["wasm_sha256"] == verified[name]["wasm_sha256"]
+        assert record["verified_scalar_wasm"]
+        assert record["size_scalar_wasm"] == compact["scalar_wasm_with_parameters"]
+        assert (
+            record["scalar_wasm_sha256"]
+            == compact["scalar_wasm_sha256"]
+            == verified[name]["scalar_wasm_sha256"]
+        )
+        assert compact["scratch_buffer_bytes"] == record["workspace_bytes"]
+        assert compact["wasm_table_bytes"] < compact["embedded_table_bytes"]
+        assert (
+            load(f"mini/{name}-overlap.json")["model_then_wasm_sha256"]
+            == compact["wasm_sha256"]
+        )
+        assert (
+            load(f"development/{name}-dev.json")["models"][name]["source_sha256"]
+            == compact["source_sha256"]
+        )
+        latency = load(f"web/{name}-latency.json")
+        expected = (both, both) if name == "duo" else (compact, mask)
+        assert [r["wasm_sha256"] for r in latency["rows"]] == [
+            z["wasm_sha256"] for z in expected
+        ]
+        assert latency["unique_wasm_bytes"] == sum(
+            n["wasm_with_parameters"] for n in ((both,) if name == "duo" else expected)
+        )
+    embedded("mini/release/s10-scalar.wasm")
     mini_paired = load("mini/paired.json")
     assert mini_paired["draws"] == 1000 and mini_paired["images"] == 4952
-    for name in ("weave", "s10"):
+    for name in ("weave", "duo", "s10"):
         audit = load(f"mini/audit-{name}.json")
         result = small["models"][name]
         assert result["max_absolute_error"] == 0 and result["input"].endswith(" RGBA")
@@ -106,21 +163,64 @@ def check(portable=False):
         assert checked["model_then_wasm_sha256"] == result["wasm_sha256"]
         assert abs(checked["map07"]["estimate"] - result["ranking"]["map07"]) < 1e-10
         assert audit["max_ap_error"] < 1e-10 and audit["images"] == 4952
-        assert audit["tp"] == sum(result["web_point"]["tp"])
+        assert audit["tp"] == sum(result["operating_point"]["tp"])
+        if name in ("s10", "duo"):
+            dev = load(f"development/{name}-dev.json")["models"][name]
+            web_audit = load(f"mini/audit-web-{name}.json")
+            assert web_audit["threshold"] == result["web_threshold"]
+            assert web_audit["tp"] == sum(result["web_point"]["tp"])
+            assert web_audit["fp"] == sum(result["web_point"]["fp"])
+            assert (
+                dev["best_f08_threshold"]
+                == result["web_threshold"]
+                == dev["web_threshold"]
+            )
+            point = result["threshold_counts"][round(result["web_threshold"] * 100) - 5]
+            assert point[1:] == [sum(result["web_point"][z]) for z in ("tp", "fp")]
+    before = load("mini/history.json")["v11"]["s10"]
     assert (
-        load("mini/s10-overlap.json")["model_then_wasm_sha256"]
-        == compact["wasm_sha256"]
+        before["wasm_sha256"]
+        == mini_paired["releases"]["v11"]["model_then_wasm_sha256"]
     )
-    assert (
-        load("development/s10-dev.json")["models"]["s10"]["source_sha256"]
-        == compact["source_sha256"]
-    )
-    for key, tag in (("swiftbox", "auto"), ("s10", "s10")):
+    ablation = load("development/s10-ablation.json")
+    reference = load("development/s10-dev.json")["models"]["s10"]
+    assert ablation["source_sha256"] == reference["source_sha256"]
+    assert ablation["images"] == reference["images"] == 2510
+    assert [(len(r["widths"]), r["side_corrections"]) for r in ablation["rows"]] == [
+        (4, False),
+        (4, True),
+        (5, False),
+        (5, True),
+    ]
+    shipped = ablation["rows"][-1]
+    assert abs(shipped["map07"] - reference["ranking"]["map07"]) < 1e-10
+    assert abs(shipped["map07_at_75"] - reference["ranking_iou75"]["map07"]) < 1e-10
+    interleaved = load("web/compact-interleaved.json")
+    assert interleaved["width"] == 512 and interleaved["height"] == 384
+    assert interleaved["loops"] == 512 and interleaved["photos"] == 128
+    assert len(interleaved["rows"]) == 6
+    programs = {"previous": before, "s10": table["detectors"]["s10"], "duo": both}
+    for row in interleaved["rows"]:
+        program = programs[row["program"]]
+        if row["mode"] == "top-1 crop" and row["program"] != "duo":
+            program = mask
+        assert row["wasm_sha256"] == program["wasm_sha256"]
+        assert row["calls"] == 512 and 0 < row["p50_ms"] <= row["p95_ms"]
+    for key, tag in (
+        ("swiftbox", "auto"),
+        ("s10", "s10"),
+        ("duo", "duo"),
+        ("weave", "weave"),
+    ):
         voc = load(f"masks/voc07-test-{tag}.json")
         coco = load(f"masks/coco-val-{tag}.json")
         boxes = load(f"coco/web-shared-{key}.json")
         assert voc["images"] == 210 and voc["instances"] == 607
-        assert mask["wasm_sha256"] == voc["mask_sha256"] == coco["mask_sha256"]
+        assert (
+            (both if key == "duo" else mask)["wasm_sha256"]
+            == voc["mask_sha256"]
+            == coco["mask_sha256"]
+        )
         assert voc["mask"]["map07"] > voc["filled_box"]["map07"]
         assert coco["mask"]["metrics"]["AP50"] > coco["filled_box"]["metrics"]["AP50"]
         assert coco["images"] == boxes["images"] == 5000
@@ -128,17 +228,14 @@ def check(portable=False):
             coco["detections"] == boxes["num_detections"]
             and coco["category_ids"] == boxes["category_ids"]
         )
-        det = (
-            small["models"]["s10"]
-            if key == "s10"
-            else load("web/swiftbox-quality.json")
-        )
+        if key == "swiftbox":
+            det = load("web/swiftbox-quality.json")
+            web_digest = det["build_hash"]
+        else:
+            det = small["models"][key]
+            web_digest = (both if key == "duo" else det)["wasm_sha256"]
         assert voc["prediction_sha256"] == det["prediction_sha256"]
-        assert (
-            boxes["build_hash"]
-            == coco["build_hash"]
-            == (compact["wasm_sha256"] if key == "s10" else det["build_hash"])
-        )
+        assert boxes["build_hash"] == coco["build_hash"] == web_digest
         assert (
             min(
                 voc["min_processed_side"],
@@ -147,11 +244,6 @@ def check(portable=False):
             )
             >= 320
         )
-    compact_time = load("web/s10-latency.json")
-    assert [r["wasm_sha256"] for r in compact_time["rows"]] == [
-        compact["wasm_sha256"],
-        mask["wasm_sha256"],
-    ]
     for split, images, objects in (("voc07-test", 210, 607), ("voc12-val", 1128, 2504)):
         for method in ("prompt", "generic"):
             row = load(f"masks/{split}-{method}.json")
@@ -165,8 +257,9 @@ def check(portable=False):
             assert metric["size_c"] == row["source_with_parameters"]
             assert metric["size_wasm"] == row["wasm_with_parameters"]
             assert metric["verified_wasm"] and metric["max_absolute_error"] <= 1.0e-4
-            embedded(f"mini/release/{key}.c")
-            embedded(f"mini/release/{key}.wasm")
+            if key != "duo":  # Offline Duo contains d and m in a single module.
+                embedded(f"mini/release/{key}.c")
+                embedded(f"mini/release/{key}.wasm")
             if "standalone_page" in row:
                 embedded(f"tiny/{key}.html")
             if "size_x64" in metric:

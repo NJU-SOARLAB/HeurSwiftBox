@@ -103,13 +103,14 @@ function createMaskEditor(){
     couch:'sofa',dining_table:'diningtable',tv:'tvmonitor'};
   const tools=['addBox','keep','drop'];
   let enabled=options.get('task')==='segment',tool='',drag=null,chosen,manual=[],items=[];
-  let frame=0,sent=-1,ms=0,runner,pending=null,revision=0;
+  let frame=0,sent=-1,ms=0,runner,loaded,pending=null,revision=0;
   const isLive=()=>state.kind==='camera'||(state.kind==='video'&&!video.paused);
   const unit=n=>fmt(n)+' B';
   const title=b=>b.manual?t('手动框','Manual box'):names[b.label];
   const color=i=>palette[i%palette.length];
   function info(){
-    $('maskBadge').textContent='+'+unit(maskProgram.cbytes);
+    const bundled=!!variants[modelName]?.bundled;
+    $('maskBadge').textContent=bundled?t('内嵌','Built in'):'+'+unit(maskProgram.cbytes);
     for(const [id,file,url,n] of [['maskSource','swiftmask.c',maskProgram.code,maskProgram.cbytes],['maskWasm','swiftmask.wasm',maskProgram.wasm,maskProgram.wbytes]]){
       const a=$(id);a.href=remote?url:'data:application/octet-stream;base64,'+url;
       a.download=file;a.textContent=file+' · '+unit(n);
@@ -121,14 +122,15 @@ function createMaskEditor(){
     if(modelName){
       const a=variants[modelName];
       const score=$('maskScore');
-      score.hidden=!a.maskAP||engine.scalar||(!a.compact&&state.mode!==3);
+      score.hidden=!a.maskAP||(!a.compact&&(engine.scalar||state.mode!==3));
       if(!score.hidden)score.textContent=t(
         '全自动实例分割，包含漏检和误检。VOC 2007 分割测试集 210 张图，掩码 mAP@50 为 '+a.maskAP[0]+'。COCO val2017 的 20 个共有类别，掩码 AP50 为 '+a.maskAP[1]+'。',
         'Automatic instance masks include missed objects and false alarms. Mask mAP@50 was '+a.maskAP[0]+' on the 210 VOC 2007 segmentation test images. Mask AP50 was '+a.maskAP[1]+' on the 20 shared classes of COCO val2017.');
       $('maskCodeBytes').textContent='C '+unit(maskProgram.cbytes);
       $('maskEngineBytes').textContent='Wasm '+unit(maskProgram.wbytes);
-      $('totalCodeBytes').textContent=t('源码 ','Source ')+unit((a.cbytes||a.source)+maskProgram.cbytes);
-      $('totalEngineBytes').textContent='Wasm '+unit(engine.paramBytes+engine.codeBytes+maskProgram.wbytes);
+      for(const id of ['maskPart','maskCodeBytes','maskEngineBytes'])$(id).hidden=bundled;
+      $('totalCodeBytes').textContent=t('源码 ','Source ')+unit((a.cbytes||a.source)+(bundled?0:maskProgram.cbytes));
+      $('totalEngineBytes').textContent='Wasm '+unit(engine.paramBytes+engine.codeBytes+(bundled?0:maskProgram.wbytes));
     }
     canvas.setAttribute('aria-label',enabled?t('逐实例分割图，可选择目标或画框','Instance masks. Select an object or draw a box.'):t('带目标框的检测画面','Image with detection boxes'));
     pick.setAttribute('aria-label',t('选中目标','Selected object'));
@@ -142,7 +144,9 @@ function createMaskEditor(){
   function renderControls(){
     masks.setAttribute('aria-pressed',String(enabled));
     boxes.setAttribute('aria-pressed',String(!enabled));
-    $('maskTools').hidden=$('maskCost').hidden=!enabled;
+    $('maskTools').hidden=!enabled;
+    // The Duo header already reports the complete program, including masks.
+    $('maskCost').hidden=!enabled||!!variants[modelName]?.bundled;
     const ready=state.ready&&!state.loading;
     const edit=enabled&&ready&&!isLive();
     const current=!!chosen?.mask;
@@ -200,8 +204,13 @@ function createMaskEditor(){
     return {width,height,rgba:inputCtx.getImageData(0,0,width,height).data};
   }
   async function process(){
-    if(!runner)runner=await connectMasks(await bytes(maskProgram.wasm));
     while(enabled&&state.ready){
+      if(!runner||loaded!==engine.maskAsset){
+        runner?.close();
+        loaded=engine.maskAsset;
+        runner=await connectMasks(await bytes(loaded));sent=-1;
+        continue;
+      }
       const active=items.filter(b=>!b.mask);
       if(!active.length)return;
       const generation=revision,current=frame;
@@ -247,6 +256,7 @@ function createMaskEditor(){
       if(on)u.searchParams.set('task','segment');else u.searchParams.delete('task');
       try{history.replaceState(null,'',u)}catch{}
     }
+    if(modelName)showBytes(variants[modelName]);
     info();update();
     if(state.width)paint();
   }

@@ -100,7 +100,7 @@ def score(trace, weight, total):
     return np.array([ap, auc]) / np.count_nonzero(total)
 
 
-def run(path, draws, seed):
+def run(path, draws, seed, all_pairs=False):
     truths, groups, cut = read(path)
     n = len(truths)
     rng = np.random.default_rng(seed)
@@ -159,9 +159,12 @@ def run(path, draws, seed):
         result["releases"][key] = dict(
             model_then_wasm_sha256=groups[key]["hash"], **summary(values[:, i])
         )
-        if i + 1 < len(names):
-            result["difference"][names[-1] + "_minus_" + key] = summary(
-                values[:, -1] - values[:, i]
+        if i == len(names) - 1:
+            continue
+        start = i + 1 if all_pairs else len(names) - 1
+        for j in range(start, len(names)):
+            result["difference"][names[j] + "_minus_" + key] = summary(
+                values[:, j] - values[:, i]
             )
     return result
 
@@ -185,6 +188,11 @@ if __name__ == "__main__":
     )
     p.add_argument("--draws", type=int, default=1000)
     p.add_argument(
+        "--all-pairs",
+        action="store_true",
+        help="Compare every pair in the same bootstrap draws",
+    )
+    p.add_argument(
         "--cut", type=int, default=40, help="Common threshold in percent when building"
     )
     p.add_argument("--seed", type=int, default=20270101)
@@ -204,7 +212,10 @@ if __name__ == "__main__":
             args.base,
             args.cut,
         )
-    results = json.dumps(run(args.archive, args.draws, args.seed), indent=2) + "\n"
+    results = (
+        json.dumps(run(args.archive, args.draws, args.seed, args.all_pairs), indent=2)
+        + "\n"
+    )
     if args.save:
         args.save.write_text(results)
     else:

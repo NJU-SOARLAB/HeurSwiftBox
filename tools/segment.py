@@ -12,7 +12,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 from swiftbox import Detector
-from swiftbox_mini import MiniDetector
+from swiftbox_mini import MiniDetector, default_threshold
 from swiftmask import Segmenter, GENERIC
 from detect import COLORS
 
@@ -30,11 +30,18 @@ def run(args):
     im = cv2.imread(str(args.image), cv2.IMREAD_COLOR)
     if im is None:
         raise ValueError(f"unable to read {args.image}")
+    if args.compact == "duo":
+        # Use both entry points from one shared object by default. The
+        # explicit Wasm switch selects the same mask function in duomask.wasm.
+        args.library = args.library or ROOT / "build/mini/duomask.so"
+        args.mask_library = args.mask_library or (
+            ROOT / "mask/release/duomask.wasm" if args.wasm_mask else args.library
+        )
     engine = Segmenter(args.mask_library, wasm=args.wasm_mask).prepare(im)
     if args.boxes:
         selected = [(tuple(box), GENERIC, "region", None) for box in args.boxes]
-    elif args.s10:
-        d = MiniDetector("s10", threshold=args.threshold, library=args.library)
+    elif args.compact:
+        d = MiniDetector(args.compact, threshold=args.threshold, library=args.library)
         selected = [
             (tuple(b[:4]), b.label, d.names[b.label], b.score) for b in d.detect(im)
         ]
@@ -114,9 +121,14 @@ if __name__ == "__main__":
     )
     models = p.add_mutually_exclusive_group()
     models.add_argument("--model", type=Path)
-    models.add_argument(
-        "--s10", action="store_true", help="Use the standalone compact CPU detector"
-    )
+    for name in ("s10", "duo", "weave"):
+        models.add_argument(
+            "--" + name,
+            dest="compact",
+            action="store_const",
+            const=name,
+            help=f"Use the standalone {name} CPU detector",
+        )
     p.add_argument("--threshold", type=float)
     p.add_argument("--library", type=Path)
     p.add_argument(
@@ -127,7 +139,7 @@ if __name__ == "__main__":
     p.add_argument("--mask-library", type=Path)
     args = p.parse_args()
     if args.threshold is None:
-        args.threshold = 0.28 if args.s10 else 0.40
+        args.threshold = default_threshold(args.compact) if args.compact else 0.40
     try:
         run(args)
     except (OSError, ValueError) as exc:

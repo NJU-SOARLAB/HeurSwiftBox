@@ -1,0 +1,107 @@
+{
+  "cpu": "AMD EPYC 9T24 96-Core Processor",
+  "platform": "linux",
+  "arch": "x64",
+  "threads": 1,
+  "node": "v24.22.0",
+  "v8": "13.6.233.17-node.57",
+  "method": "Warm V8 CPU time inside the browser adapters. One detector call per decoded frame and one SwiftMask call on its highest-scoring box, even below the display threshold. Excludes resize, JS copies, decoding, rendering, worker messaging and startup. Desktop measurement.",
+  "collection": "VOC 2007 val",
+  "width": 512,
+  "height": 384,
+  "photos": 128,
+  "warmup": 32,
+  "loops": 512,
+  "interleaving": "All programs see the same frame in the same iteration. Rotate which one goes first. A crop is selected independently for each detector.",
+  "programs": [
+    {
+      "name": "previous",
+      "bytes": 11505,
+      "mean_crop_pixels": 69114.6015625
+    },
+    {
+      "name": "s10",
+      "bytes": 11301,
+      "mean_crop_pixels": 69271.8828125
+    },
+    {
+      "name": "duo",
+      "bytes": 9730,
+      "mean_crop_pixels": 69296.4609375
+    }
+  ],
+  "rows": [
+    {
+      "kernel": "previous",
+      "wasm_bytes": 9993,
+      "wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad",
+      "mode": "fixed",
+      "calls": 512,
+      "mean_ms": 108.61001901953158,
+      "p50_ms": 105.24605950000114,
+      "p95_ms": 127.626554999996,
+      "p99_ms": 147.72833511000377,
+      "program": "previous"
+    },
+    {
+      "kernel": "swiftmask",
+      "wasm_bytes": 1512,
+      "wasm_sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c",
+      "mode": "top-1 crop",
+      "calls": 512,
+      "mean_ms": 9.956190585937296,
+      "p50_ms": 10.79738750000979,
+      "p95_ms": 18.20947844999755,
+      "p99_ms": 21.02161081999395,
+      "program": "previous"
+    },
+    {
+      "kernel": "s10",
+      "wasm_bytes": 9789,
+      "wasm_sha256": "127d52859f225b7d3b7e31df6afcdd700c43768576c32845e8c000d05edc161f",
+      "mode": "fixed",
+      "calls": 512,
+      "mean_ms": 88.90126997656236,
+      "p50_ms": 86.6933185000089,
+      "p95_ms": 103.56875859999782,
+      "p99_ms": 113.2890858599993,
+      "program": "s10"
+    },
+    {
+      "kernel": "swiftmask",
+      "wasm_bytes": 1512,
+      "wasm_sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c",
+      "mode": "top-1 crop",
+      "calls": 512,
+      "mean_ms": 9.971661998046955,
+      "p50_ms": 10.607883999990008,
+      "p95_ms": 19.20039545000345,
+      "p99_ms": 22.228892130001327,
+      "program": "s10"
+    },
+    {
+      "kernel": "duo",
+      "wasm_bytes": 9730,
+      "wasm_sha256": "7479973cd518e3ef904ca9e90f26da5dd5e66f72e05eecae07d170c9af6d1476",
+      "mode": "fixed",
+      "calls": 512,
+      "mean_ms": 100.94273218554667,
+      "p50_ms": 100.54127299999527,
+      "p95_ms": 114.3123708499974,
+      "p99_ms": 141.92280343999454,
+      "program": "duo"
+    },
+    {
+      "kernel": "duo",
+      "wasm_bytes": 9730,
+      "wasm_sha256": "7479973cd518e3ef904ca9e90f26da5dd5e66f72e05eecae07d170c9af6d1476",
+      "mode": "top-1 crop",
+      "calls": 512,
+      "mean_ms": 10.107456578124761,
+      "p50_ms": 10.022204000022612,
+      "p95_ms": 20.173643300001277,
+      "p99_ms": 22.579197519996516,
+      "program": "duo"
+    }
+  ]
+}

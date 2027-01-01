@@ -149,6 +149,9 @@ def run():
     moments = gram(mat, 0.38, sets)
     coded = ternary(mat, moments)
     np.savez(path("ternary", ".npz"), **coded)
+    # Higher cost for a nonzero trit leaves room for the mask kernel.
+    sparse = ternary(mat, moments, zero=0.219)
+    np.savez(path("duo", ".npz"), **sparse)
 
 
 if __name__ == "__main__":

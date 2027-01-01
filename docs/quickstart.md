@@ -4,10 +4,13 @@ SwiftBox finds everyday objects in photos or video on the CPU. The browser downl
 
 | Try a model | Source with parameters | Browser engine with parameters | VOC 2007 test mAP@50 | COCO shared AP50 |
 | --- | ---: | ---: | ---: | ---: |
-| [S10](https://www.soar-lab.org/swiftbox/?model=s10) | 9,828 B C | 9,993 B | 25.04% | 8.98% |
+| [Duo with masks](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) | 8,913 B C | 9,730 B | 24.22% | 8.46% |
+| [S10](https://www.soar-lab.org/swiftbox/?model=s10) | 9,782 B C | 9,789 B | 26.25% | 9.75% |
 | [Standard Max](https://www.soar-lab.org/swiftbox/) | 59,917 B C++ | 72,824 B | 44.74% | 17.56% |
 
-These figures use the shipping Wasm on all 4,952 VOC 2007 test images (11-point AP) and the 20 shared categories across all 5,000 COCO val2017 images (COCOeval). Standard uses 33,033 bytes of external parameters, counted in both totals. The website defaults to Max. At its 0.40 display threshold it finds 32.16% of VOC objects with 70.33% precision. [S10](../mini/s10/README.md) embeds all data and uses a 512×384 raster. At 0.28 its recall is 18.33% and precision is 50.91%. The [S10 camera page](https://www.soar-lab.org/swiftbox/s10.html) includes the UI and Wasm in 16,686 bytes.
+All rows report bounding boxes from the shipping Wasm. VOC uses 11-point AP on 4,952 test images. COCOeval scores the 20 shared classes on all 5,000 val2017 images. Both sizes include all fitted data, including the 33,033-byte parameter file in Standard. Only the Duo row includes segmentation. Standard Max opens by default and achieves 70.33% precision at 32.16% recall on VOC at its 0.40 display threshold.
+
+[S10](../mini/s10/README.md) and [Duo](../mask/release/duomask.c) use a 512×384 raster. S10 shows detections at 0.20 by default, giving 41.36% precision and 23.62% recall. Duo uses 0.21 for 41.21% precision and 20.89% recall. The [S10 camera](https://www.soar-lab.org/swiftbox/s10.html) and [Duo camera](https://www.soar-lab.org/swiftbox/duo.html) include the UI and scalar Wasm in 16,419 and 16,996 bytes respectively. Each works as one offline HTML file.
 
 - [Try the live demo](https://www.soar-lab.org/swiftbox/) on a phone or desktop. The interface follows your browser language. Use the language button to switch between Chinese and English.
 - For offline use, download [SwiftBox.html](https://github.com/NJU-SOARLAB/HeurSwiftBox/raw/main/SwiftBox.html) and open the file in a modern browser. Use the HTTPS demo for camera access if the browser limits local files.
@@ -35,7 +38,9 @@ Try the compact version with `python tools/compact_detect.py --model s10 example
 
 Run `python tools/segment.py examples/cyclist.jpg --out work/demo` after the native build. The [SwiftMask guide](../mask/README.md) covers manual rectangles, foreground and background corrections, and mask evaluation.
 
-[S10 plus SwiftMask](https://www.soar-lab.org/swiftbox/?model=s10&task=segment) takes 10,827 bytes of C or 11,505 bytes of Wasm. The mask program alone takes 999 bytes of C or 1,512 bytes of Wasm. On 210 VOC segmentation test images, automatic mask mAP@50 was 18.98% for S10 and 35.78% for Standard Max. These include missed detections. Supplying a correct box instead gives 73.79% mean IoU on 607 objects.
+[Duo](https://www.soar-lab.org/swiftbox/?model=duo&task=segment) exports both functions in [one Wasm module](../mask/release/duomask.wasm). Use `python tools/segment.py --duo examples/cyclist.webp --out work/duo` or the [C example](../examples/duo.c). [S10 plus SwiftMask](https://www.soar-lab.org/swiftbox/?model=s10&task=segment) takes 10,781 bytes of C or 11,301 bytes of Wasm. The standalone mask program takes 999 bytes of C or 1,512 bytes of Wasm.
+
+On 210 VOC segmentation test images, automatic mask mAP@50 was 18.06% for Duo, 20.60% for S10 and 35.78% for Standard Max. These scores include detection errors. With a ground-truth rectangle supplied for each of the 607 instances, SwiftMask achieves 73.79% mean IoU. Thin parts and nearby objects with similar colors are difficult.
 
 ## Verify and compare
 

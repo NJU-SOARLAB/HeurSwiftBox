@@ -15,9 +15,11 @@ NAMES = tuple(
     "aeroplane bicycle bird boat bottle bus car cat chair cow diningtable dog horse motorbike person pottedplant sheep sofa train tvmonitor".split()
 )
 RASTERS = {name: (576, 320) for name in ("seed", "grain", "fold", "sweep", "weave")}
-RASTERS.update(c100=(512, 320), pin=(512, 512), c320=(568, 320), s10=(512, 384))
-WORKSPACE = {"s10": 4 * 1024 * 1024}
-MULTIPLE = ("sweep", "weave", "s10")
+RASTERS.update(
+    c100=(512, 320), pin=(512, 512), c320=(568, 320), duo=(512, 384), s10=(512, 384)
+)
+WORKSPACE = {name: 4 * 1024 * 1024 for name in ("duo", "s10")}
+MULTIPLE = ("sweep", "weave", "duo", "s10")
 VARIANTS = (
     "c100",
     "pin",
@@ -30,8 +32,16 @@ VARIANTS = (
     "lite",
     "sweep",
     "weave",
+    "duo",
     "s10",
 )
+
+
+def default_threshold(name):
+    """Display defaults. S10 and Duo maximize micro F0.8 on the validation split."""
+    if name in ("pin", "seed", "c320", "byte"):
+        return 0.60
+    return {"c100": 0.90, "s10": 0.20, "duo": 0.21}.get(name, 0.28)
 
 
 class MiniDetector:
@@ -56,13 +66,7 @@ class MiniDetector:
         self.packed = name == "pin"
         self.fixed = RASTERS.get(name)
         self.slots = 60 if name in MULTIPLE else 20
-        self.threshold = (
-            (0.60 if name in ("pin", "seed", "c320", "byte") else 0.28)
-            if threshold is None
-            else threshold
-        )
-        if name == "c100" and threshold is None:
-            self.threshold = 0.90
+        self.threshold = default_threshold(name) if threshold is None else threshold
         if not 0 <= self.threshold <= 1:
             raise ValueError("Threshold must be in [0,1]")
         stem = name + ("-x64" if assembly else "")

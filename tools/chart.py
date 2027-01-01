@@ -12,13 +12,16 @@ def load(key):
 
 
 def rows():
-    sizes = load("sizes.json")["detectors"]
+    all_sizes = load("sizes.json")
+    sizes = all_sizes["detectors"]
     tiny = load("mini/eval.json")["models"]
     result = []
     for key, size in sizes.items():
         if size["classes"] != 20:
             continue
         score = tiny[key] if key in tiny else load(f"voc/{key}-quality.json")
+        if key == "duo":
+            size = all_sizes["segmentation"]["duomask"]
         assert score["images"] == 4952
         point = score.get("web_point", score["operating_point"])
         row = dict(
@@ -68,6 +71,69 @@ def history():
     return result
 
 
+def compact_series(detectors):
+    """All points use the same .28 cutoff, independently of the UI defaults."""
+    stats = load("mini/paired.json")
+    v11 = load("mini/history.json")["v11"]["s10"]
+    by_name = {d["key"]: d for d in detectors}
+    by_name["v11"] = dict(c=v11["size_c"], w=v11["size_wasm"])
+    rows = []
+    for key, name in (
+        ("weave", "Weave"),
+        ("duo", "Duo"),
+        ("v11", "S10 v11"),
+        ("s10", "S10 v12"),
+    ):
+        item = by_name[key]
+        report = stats["releases"][key]
+        gap = stats["difference"].get("s10_minus_" + key)
+        rows.append(
+            dict(
+                key=key,
+                name=name,
+                c=item["c"],
+                w=item["w"],
+                ap=100 * report["map07"]["estimate"],
+                p=100 * report["precision_028"]["estimate"],
+                r=100 * report["recall_028"]["estimate"],
+                cut=0.28,
+                compact=True,
+                gap=gap["map07"]
+                if gap
+                else stats["difference"]["s10_minus_v11"]["map07"],
+            )
+        )
+    return rows
+
+
+def masks(detectors):
+    kernel = load("sizes.json")["segmentation"]["swiftmask"]
+    by_name = {d["key"]: d for d in detectors}
+    rows = []
+    for key, label in (
+        ("weave", "Weave"),
+        ("duo", "Duo"),
+        ("s10", "S10"),
+        ("swiftbox", "Max"),
+    ):
+        tag = "auto" if key == "swiftbox" else key
+        v = load(f"masks/voc07-test-{tag}.json")
+        c = load(f"masks/coco-val-{tag}.json")
+        item = by_name[key]
+        rows.append(
+            dict(
+                key=key,
+                name=label,
+                c=item["c"] + (0 if key == "duo" else kernel["source_with_parameters"]),
+                w=item["w"] + (0 if key == "duo" else kernel["wasm_with_parameters"]),
+                ap=100 * v["mask"]["map07"],
+                filled=100 * v["filled_box"]["map07"],
+                coco=100 * c["mask"]["metrics"]["AP50"],
+            )
+        )
+    return rows
+
+
 def recall():
     comparison = load("web/paired.json")
     releases = comparison["releases"]
@@ -100,7 +166,14 @@ def recall():
 
 if __name__ == "__main__":
     doc = (ROOT / "tools/chart.in").read_text()
-    values = [rows(), history(), recall()]
+    detectors = rows()
+    values = [
+        detectors,
+        history(),
+        recall(),
+        compact_series(detectors),
+        masks(detectors),
+    ]
     result = doc.replace(
         "__METRICS__", json.dumps(values, ensure_ascii=False, separators=(",", ":"))
     )

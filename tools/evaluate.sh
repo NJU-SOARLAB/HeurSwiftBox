@@ -46,8 +46,16 @@ if [[ ${1:-all} = all || ${1:-all} = mini ]];then
   else
     grep '  mini/release/' reports/mini/programs.sha256 | sha256sum -c -
   fi
-  python -u mini/test_c.py --jobs "$jobs" --split test --save "$destination/mini/eval.json" --predictions "$destination/mini/s10-test.npz" "${extra[@]}"
-  python -u tools/eval_masks.py --predictions "$destination/mini/s10-test.npz" --jobs "$jobs" --save "$destination/masks/voc07-test-s10.json"
+  python -u mini/test_c.py --jobs "$jobs" --split test --save "$destination/mini/eval.json" --prediction-dir "$destination/mini" "${extra[@]}"
+  for key in s10 duo weave;do
+    kernel=()
+    if [[ $key == duo ]]; then kernel+=(--library mask/release/duomask.wasm); fi
+    python -u tools/eval_masks.py --predictions "$destination/mini/$key-test.npz" --jobs "$jobs" --save "$destination/masks/voc07-test-$key.json" "${kernel[@]}"
+    python -u tools/audit_voc.py "$destination/mini/$key-test.npz" --save "$destination/mini/audit-$key.json"
+    if [[ $key != weave ]]; then
+      python -u tools/audit_voc.py "$destination/mini/$key-test.npz" --web-threshold --save "$destination/mini/audit-web-$key.json"
+    fi
+  done
 fi
 if [[ ${1:-all} = all || ${1:-all} = web ]];then
   export SB_COCO=0
@@ -60,5 +68,7 @@ if [[ ${1:-all} = all || ${1:-all} = web-coco ]];then
   python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox.wasm --model models/swiftbox.sbx --shared --threshold .40 --save "$destination/coco/web-shared-swiftbox.json" --mask-report "$destination/masks/coco-val-auto.json"
   python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox80.wasm --model models/coco80.sbx --threshold .28 --save "$destination/coco/web-coco80.json"
   python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox80.wasm --model models/coco80.sbx --shared --threshold .28 --save "$destination/coco/web-shared-coco80.json"
-  python -u tools/eval_coco.py --s10 --jobs "$jobs" --cache "$destination/coco/web-blocks" --threshold .28 --save "$destination/coco/web-shared-s10.json" --mask-report "$destination/masks/coco-val-s10.json"
+  for key in s10 duo weave;do
+    python -u tools/eval_coco.py --compact "$key" --jobs "$jobs" --cache "$destination/coco/web-blocks" --threshold .28 --save "$destination/coco/web-shared-$key.json" --mask-report "$destination/masks/coco-val-$key.json"
+  done
 fi

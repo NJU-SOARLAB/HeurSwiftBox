@@ -1,0 +1,41 @@
+{
+  "cpu": "AMD EPYC 9T24 96-Core Processor",
+  "platform": "linux",
+  "arch": "x64",
+  "threads": 1,
+  "node": "v24.22.0",
+  "v8": "13.6.233.17-node.57",
+  "unique_wasm_bytes": 9730,
+  "method": "Warm V8 CPU time inside the browser adapters. One detector call per decoded frame and one SwiftMask call on its highest-scoring box, even below the display threshold. Excludes resize, JS copies, decoding, rendering, worker messaging and startup. Desktop measurement.",
+  "collection": "VOC 2007 val",
+  "width": 512,
+  "height": 384,
+  "photos": 128,
+  "warmup": 32,
+  "loops": 512,
+  "mean_crop_pixels": 69296.4609375,
+  "rows": [
+    {
+      "kernel": "duo",
+      "wasm_bytes": 9730,
+      "wasm_sha256": "7479973cd518e3ef904ca9e90f26da5dd5e66f72e05eecae07d170c9af6d1476",
+      "mode": "fixed",
+      "calls": 512,
+      "mean_ms": 118.58277479687493,
+      "p50_ms": 120.27990200000022,
+      "p95_ms": 133.71280195000054,
+      "p99_ms": 146.19936551000112
+    },
+    {
+      "kernel": "duo",
+      "wasm_bytes": 9730,
+      "wasm_sha256": "7479973cd518e3ef904ca9e90f26da5dd5e66f72e05eecae07d170c9af6d1476",
+      "mode": "top-1 crop",
+      "calls": 512,
+      "mean_ms": 13.471061802734477,
+      "p50_ms": 12.991876000000047,
+      "p95_ms": 25.937264200001664,
+      "p99_ms": 30.30440777999858
+    }
+  ]
+}

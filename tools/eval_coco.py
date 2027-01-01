@@ -21,7 +21,7 @@ from swiftbox import Detector
 
 
 def compact_predictions(images, cfg):
-    """Evaluate the actual, self-contained S10 module with its fixed input ABI."""
+    """Evaluate a self-contained three-slot detector on its native raster."""
     import cv2
     import threading
     from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +29,10 @@ def compact_predictions(images, cfg):
 
     sys.path.insert(0, str(ROOT / "mini"))
     from test_c import Wasm
+    from swiftbox_mini import RASTERS
+
+    name = cfg.compact
+    width, height = RASTERS[name]
 
     local = threading.local()
     engine = wm.Engine()
@@ -41,12 +45,12 @@ def compact_predictions(images, cfg):
         if not hasattr(local, "net"):
             local.net = Wasm(wm, engine, module)
         rgba = cv2.cvtColor(im.pixels(), cv2.COLOR_BGR2RGBA)
-        pixels = cv2.resize(rgba, (512, 384), interpolation=cv2.INTER_AREA)
+        pixels = cv2.resize(rgba, (width, height), interpolation=cv2.INTER_AREA)
         net = local.net
-        out = net.run(pixels, True, 60, "s10")
+        out = net.run(pixels, True, 60, name)
         assert np.isfinite(out).all() and np.all(out[:, 2:4] > out[:, :2])
         boxes = np.column_stack([out[:, :4], labels, out[:, 4]])
-        boxes[:, :4] *= [im.width / 512, im.height / 384] * 2
+        boxes[:, :4] *= [im.width / width, im.height / height] * 2
         return boxes[np.argsort(-boxes[:, 5], kind="stable")], net.memory.data_len(
             net.store
         )
@@ -58,7 +62,7 @@ def compact_predictions(images, cfg):
         for i in range(0, len(images), 500):
             batch = images[i : i + 500]
             file = (
-                cfg.cache / f"s10-{digest}-coval-{i}-{len(batch)}.npz"
+                cfg.cache / f"{name}-{digest}-coval-{i}-{len(batch)}.npz"
                 if cfg.cache
                 else None
             )
@@ -73,17 +77,21 @@ def compact_predictions(images, cfg):
                     temp.replace(file)
             boxes.extend(pred)
             ram.extend(memory)
-            print("S10", len(boxes), "images", flush=True)
-    return boxes, [[(512, 384)]] * len(images), ram, digest
+            print(name, len(boxes), "images", flush=True)
+    return boxes, [[(width, height)]] * len(images), ram, digest
 
 
 def main(cfg):
     from pycocotools.coco import COCO
     from pycocotools.cocoeval import COCOeval
 
-    if cfg.s10:
-        cfg.wasm = ROOT / "mini/release/s10.wasm"
-        cfg.model = ROOT / "mini/release/s10.c"
+    if cfg.compact:
+        cfg.wasm = (
+            ROOT / "mask/release/duomask.wasm"
+            if cfg.compact == "duo"
+            else ROOT / f"mini/release/{cfg.compact}.wasm"
+        )
+        cfg.model = cfg.wasm.with_suffix(".c")
         cfg.shared = True
         cfg.preset = "fixed"
     if cfg.mask_report and not cfg.wasm:
@@ -91,7 +99,7 @@ def main(cfg):
     t = time.monotonic()
     images = dataset("coval")
     assert len(images) == 5000
-    if cfg.s10:
+    if cfg.compact:
         labels = VOC_NAMES
     elif cfg.wasm:
         with cfg.model.open("rb") as stream:
@@ -112,7 +120,7 @@ def main(cfg):
         if not cfg.shared or name in shared
     ]
     assert len(wanted) == (20 if cfg.shared else 80)
-    if cfg.s10:
+    if cfg.compact:
         raw, dims, ram, digest = compact_predictions(images, cfg)
     elif cfg.wasm:
         from eval_wasm import infer_wasm
@@ -243,7 +251,7 @@ def main(cfg):
                 min_processed_side=min(min(pair) for r in dims for pair in r),
                 max_linear_memory_bytes=max(ram),
             )
-        if cfg.s10:
+        if cfg.compact:
             report.update(
                 external_parameter_bytes=0,
                 hash_scope="Wasm alone. The C file is the native source, not a runtime input.",
@@ -254,7 +262,15 @@ def main(cfg):
             from coco_masks import compare
 
             compare(
-                gt, images, raw, category_ids, wanted, report, cfg.mask_report, cfg.jobs
+                gt,
+                images,
+                raw,
+                category_ids,
+                wanted,
+                report,
+                cfg.mask_report,
+                cfg.jobs,
+                kernel=cfg.wasm if cfg.compact == "duo" else None,
             )
 
 
@@ -270,7 +286,16 @@ if __name__ == "__main__":
     engine.add_argument("--lib", type=Path)
     engine.add_argument("--wasm", type=Path, help="Measure the browser module directly")
     engine.add_argument(
-        "--s10", action="store_true", help="Measure S10 Wasm on all 20 shared classes"
+        "--s10",
+        action="store_const",
+        dest="compact",
+        const="s10",
+        help="Alias of --compact s10",
+    )
+    engine.add_argument(
+        "--compact",
+        choices=("s10", "duo", "weave"),
+        help="Evaluate a standalone Wasm on the 20 shared classes",
     )
     p.add_argument(
         "--preset",

@@ -13,7 +13,7 @@ if [ "${SB_STRIP:-0}" = 1 ]; then
 fi
 ctest --test-dir build --output-on-failure
 mkdir -p build/mini
-for source in mini/release/*.c; do
+for source in mini/release/*.c mask/release/duomask.c; do
     name=${source##*/}
     "${CC:-cc}" -std=c11 -O3 -ffp-contract=off -fno-math-errno -fPIC -shared \
         "$source" -lm -o "build/mini/${name%.c}.so"

@@ -25,17 +25,35 @@
   const buf=e.memory.buffer,raw=new Uint8Array(buf,base,@BYTES@);
   const boxes=@MARGINS@?new Uint32Array(buf,base+@BYTES@,20):@PACKED@?new Uint8Array(buf,base+@BYTES@,160):new Float32Array(buf,base+@BYTES@,@WORDS@);
   const scores=@PACKED@?new DataView(buf,base+@BYTES@):null;
-  function draw(){
+  // Duo runs both functions from the same module. Reuse the bytes after
+  // the last output row as the mask's seed and float workspace.
+  const layer=@MASKS@?C.cloneNode():null;
+  function shade(x,y,X,Y,label,h){
+    x=Math.floor(x);y=Math.floor(y);
+    const a=Math.min(@WIDTH@,Math.ceil(X))-x,b=Math.min(@HEIGHT@,Math.ceil(Y))-y;
+    const start=base+@BYTES@+1200;
+    const bits=new Uint8Array(buf,start,a*b).fill(0);
+    e.m(base,@WIDTH@,@HEIGHT@,x,y,a,b,label,start,start+@WIDTH@*@HEIGHT@);
+    const tint=ctx.createImageData(a,b),c=tint.data;
+    for(let k=0;k<bits.length;k++)if(bits[k]){
+      c[4*k]=(label*73+40)%256;c[4*k+1]=235;c[4*k+2]=255-label*11;c[4*k+3]=133;
+    }
+    layer.getContext('2d').putImageData(tint,0,0);
+    ctx.drawImage(layer,0,0,a,b,x,y*h/@HEIGHT@,a,b*h/@HEIGHT@);
+  }
+  function draw(fresh=false){
     O.value=R.value/100;
     if(!img&&!media)return;
     if(media){
       if(V.readyState<2)return;
       pixels.drawImage(V,0,0,@WIDTH@,@HEIGHT@);
     }
-    raw.set(pixels.getImageData(0,0,@WIDTH@,@HEIGHT@).data);
-    if(@MARGINS@)boxes.fill(0);
-    if(@PACKED@||@MARGINS@)e.d(base+@BYTES@,base);
-    else e.d(base,base+@BYTES@);
+    if(media||fresh){
+      raw.set(pixels.getImageData(0,0,@WIDTH@,@HEIGHT@).data);
+      if(@MARGINS@)boxes.fill(0);
+      if(@PACKED@||@MARGINS@)e.d(base+@BYTES@,base);
+      else e.d(base,base+@BYTES@);
+    }
     const ratio=media?V.videoHeight/V.videoWidth:img.height/img.width;
     C.hidden=false;const h=C.height=Math.min(1536,Math.max(1,Math.round(@WIDTH@*ratio)));
     ctx.drawImage(media?V:img,0,0,@WIDTH@,h);
@@ -47,25 +65,30 @@
       if(score<O.value)continue;
       const label=names[j%20];
       hits.push(label+' '+score.toFixed(2));
+      if(@MASKS@&&M.checked)shade(x,y,X,Y,j%20,h);
       y*=h/@HEIGHT@;
       ctx.strokeRect(x,y,X-x,Y*h/@HEIGHT@-y);
       ctx.fillText(label,x+4,y+24);
     }
     Z.textContent=hits.join(' · ')||t('未检出','No detections');
   }
-  R.oninput=draw;
+  R.oninput=()=>draw();
+  if(@MASKS@){
+    D.textContent=t('显示分割','Show masks');
+    M.onchange=R.oninput;
+  }
   draw();
   P.onchange=async()=>{
     const file=P.files[0];if(!file)return;
-    stop();img=null;
+    stop();img?.close();img=null;
     const id=pending;
     P.value='';
     try{
       const source=await createImageBitmap(file);
       if(id===pending){
         img=source;
-        pixels.drawImage(img,0,0,@WIDTH@,@HEIGHT@);draw();
-      }
+        pixels.drawImage(img,0,0,@WIDTH@,@HEIGHT@);draw(true);
+      }else source.close();
     }catch{error()}
   };
   K.disabled=false;
@@ -75,7 +98,7 @@
     try{
       const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{min:320},height:{min:320}}});
       if(id!==pending){close(stream);return}
-      img=null;
+      img?.close();img=null;
       V.srcObject=media=stream;
       K.textContent=t('关闭相机','Stop');
       await V.play();
