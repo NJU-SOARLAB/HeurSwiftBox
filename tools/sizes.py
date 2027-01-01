@@ -79,6 +79,16 @@ def sizes():
         "unit": "B",
         "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
         "offline_page_all_detectors": size("SwiftBox.html"),
+        "segmentation": {
+            "swiftmask": {
+                "source_language": "C",
+                "source_with_parameters": size("mask/release/swiftmask.c"),
+                "source_sha256": digest("mask/release/swiftmask.c"),
+                "wasm_with_parameters": size("mask/release/swiftmask.wasm"),
+                "wasm_sha256": digest("mask/release/swiftmask.wasm"),
+                "external_parameter_bytes": 0,
+            }
+        },
         "detectors": items,
     }
 

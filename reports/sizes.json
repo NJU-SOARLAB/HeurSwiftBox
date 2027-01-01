@@ -1,7 +1,17 @@
 {
   "unit": "B",
   "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
-  "offline_page_all_detectors": 612846,
+  "offline_page_all_detectors": 641259,
+  "segmentation": {
+    "swiftmask": {
+      "source_language": "C",
+      "source_with_parameters": 999,
+      "source_sha256": "ba7549a3720385c7be0a5c295b91a8ac5f425555f83ef058884073bcd47cd2d6",
+      "wasm_with_parameters": 1512,
+      "wasm_sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c",
+      "external_parameter_bytes": 0
+    }
+  },
   "detectors": {
     "c100": {
       "classes": 20,

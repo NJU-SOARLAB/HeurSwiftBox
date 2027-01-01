@@ -157,7 +157,9 @@ def build(path, variants, site=False):
         if name not in ("swiftbox", "coco80"):
             continue
         kernel = "swiftbox80" if n == 80 else "swiftbox"
-        engine_hash = hashlib.sha256(data + (ROOT / f"build/{kernel}.wasm").read_bytes()).hexdigest()
+        engine_hash = hashlib.sha256(
+            data + (ROOT / f"build/{kernel}.wasm").read_bytes()
+        ).hexdigest()
         for key, report_name in [
             ("shared", f"shared-{name}.json"),
             ("webShared", f"web-shared-{name}.json"),
@@ -177,7 +179,7 @@ def build(path, variants, site=False):
             ap = record["metrics"]
             summary = f"AP50 {ap['AP50']:.2%} · AP50:95 {ap['AP']:.2%}"
             if key == "web":
-                pt=record["operating_point"]
+                pt = record["operating_point"]
                 summary = f"COCO val2017 · {summary} · P {pt['precision']:.1%} / R {pt['recall']:.1%} @ {pt['threshold']:.2f}"
             models[name][key] = summary
     if "coco80" in variants and 20 in kernels:
@@ -204,7 +206,9 @@ def build(path, variants, site=False):
                 metric=metric(key),
             )
             if key == "c100":
-                check = json.loads((ROOT / "reports/mini/c100-shuffle.json").read_text())
+                check = json.loads(
+                    (ROOT / "reports/mini/c100-shuffle.json").read_text()
+                )
                 assert hashlib.sha256(c).hexdigest() == check["source_sha256"]
                 assert len(c) == 100 and check["images"] == 4952
                 models[key].update(
@@ -266,7 +270,23 @@ def build(path, variants, site=False):
     sample = put("cyclist.webp", (ROOT / "examples/cyclist.webp").read_bytes())
     if not site:
         sample = "data:image/webp;base64," + sample
-    cfg = dict(remote=site, kernels=kernels, variants=models, sample=sample)
+    mask_root = ROOT / "mask/release"
+    mask_c = (mask_root / "swiftmask.c").read_bytes()
+    mask_wasm = (mask_root / "swiftmask.wasm").read_bytes()
+    mask_data = dict(
+        code=put("swiftmask.c", mask_c),
+        wasm=put("swiftmask.wasm", mask_wasm),
+        cbytes=len(mask_c),
+        wbytes=len(mask_wasm),
+        voc=VOC,
+    )
+    cfg = dict(
+        remote=site,
+        kernels=kernels,
+        variants=models,
+        sample=sample,
+        maskProgram=mask_data,
+    )
     config = "\n".join(
         f"const {key} = {json.dumps(val, ensure_ascii=False)};"
         for key, val in cfg.items()
@@ -276,7 +296,14 @@ def build(path, variants, site=False):
         return (ROOT / "web" / file).read_text(encoding="utf-8")
 
     js = "\n".join(
-        ["'use strict';", config, web("runtime.js"), web("client.js"), web("app.js")]
+        [
+            "'use strict';",
+            config,
+            web("runtime.js"),
+            web("client.js"),
+            web("segment.js"),
+            web("app.js"),
+        ]
     )
     css = web("theme.css")
     template = web("template.html")

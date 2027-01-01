@@ -22,6 +22,8 @@ The build runs native tests and prepares the libraries used by Python. With NumP
 
 ## Instance masks
 
+[Try instance segmentation](https://www.soar-lab.org/swiftbox/?task=segment). Select a detection or draw a rectangle, mark foreground and background with the brushes, then save a transparent cutout, a mask PNG or JSON. All processing stays on the device.
+
 Run `python tools/segment.py examples/cyclist.jpg --out work/demo` after the native build. The [SwiftMask guide](../mask/README.md) covers manual rectangles, foreground and background corrections, and mask evaluation.
 
 ## Verify and compare

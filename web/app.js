@@ -128,7 +128,7 @@ function showBytes(v){
 }
 function labels(){
   document.documentElement.lang=en?'en':'zh-CN';
-  document.title=t('SwiftBox · 本地目标检测','SwiftBox · Object detection')+' | SOARLAB';
+  document.title=t('HeurSwiftBox · 本地检测与分割','HeurSwiftBox · Detection and segmentation')+' | SOARLAB';
   byId('language').textContent=t('EN','中文');
   byId('language').setAttribute('aria-label',t('Switch to English','切换到中文'));
   byId('home').href='https://www.soar-lab.org/'+(en?'':'zh/')+'open-source/';
@@ -204,6 +204,7 @@ function labels(){
     byId('modeNote').textContent=[t('一次扫描，适合实时预览。','One pass for live preview.'),t('一次扫描，保留更多候选框。','One pass with more candidate regions.'),t('综合三个视图，改善定位。','Three views refine box positions.'),t('综合 18 个视图，共用同一份参数。','18 views share one model.')][state.mode];
     byId('limits').textContent=t('单帧时间只统计浏览器内的 WebAssembly 检测。每次检测的短边至少 320 像素。预览会缩放大图和视频，低分辨率素材会标记放大。保存图使用画布尺寸，JSON 使用原图像素坐标。视频只导出当前帧。','Frame time measures WebAssembly inference only. Every pass analyzes a raster at least 320 pixels on its short edge. Large previews are scaled down. Smaller originals are marked as upscaled. Image exports use the canvas resolution. JSON uses the original pixel coordinates. Video exports save the current frame.');
   }
+  maskEditor.info();
   updateMetrics();
   control();
 }
@@ -238,6 +239,7 @@ function control(){
   byId('stage').classList.toggle('empty',!state.width);
   byId('busy').hidden=!state.loading&&!(state.busy&&!state.ready);
   byId('save').disabled=byId('json').disabled=!state.ready;
+  maskEditor.renderControls();
 }
 const cached=new Map();
 async function bytes(asset){
@@ -322,7 +324,7 @@ function stop(){
   state.url=null;state.kind=state.width?'image':'idle';control();
 }
 function clearResults(){
-  state.ready=false;state.active=state.boxes=[];state.hover=-1;
+  state.ready=false;state.active=state.boxes=[];state.hover=-1;maskEditor.reset();
   state.rasters=[];updateRaster();
   byId('count').textContent=byId('ms').textContent='—';
   byId('items').replaceChildren();byId('blank').hidden=true;
@@ -346,6 +348,7 @@ function scaleBox(b){
 function paint(force=false){
   ctx.drawImage(source,0,0);
   if(!byId('overlay').checked&&!force)return;
+  const segmenting=maskEditor.paint(force);
   const z=Math.max(.6,canvas.width/Math.max(220,canvas.clientWidth||730));
   const line=Math.max(2,Math.round(2.5*z)),size=Math.round(14*z),height=Math.round(25*z);
   const labels=[];
@@ -357,6 +360,7 @@ function paint(force=false){
     const alpha=state.hover<0||state.hover===i||force?1:.28;
     ctx.globalAlpha=alpha;
     const left=Math.max(line/2,b.x0),top=Math.max(line/2,b.y0),w=Math.min(canvas.width-line/2,b.x1)-left,h=Math.min(canvas.height-line/2,b.y1)-top;
+    if(segmenting&&b.mask)continue;
     ctx.strokeStyle='rgba(13,31,43,.65)';ctx.lineWidth=line+1.8*z;ctx.strokeRect(left,top,w,h);
     ctx.strokeStyle=color;ctx.lineWidth=line;ctx.strokeRect(left,top,w,h);
     const text=names[b.label]+'  '+b.score.toFixed(2),ww=ctx.measureText(text).width+15*z;
@@ -384,6 +388,7 @@ function paint(force=false){
 }
 function results(force){
   state.active=state.boxes.filter(b=>b.score>=state.cut);
+  maskEditor.update();
   paint();byId('count').textContent=state.active.length;
   if(!force&&performance.now()-state.lastDraw<160)return;
   state.lastDraw=performance.now();
@@ -392,12 +397,19 @@ function results(force){
   byId('items').replaceChildren(...state.active.map((b,i)=>{
     const li=document.createElement('li');
     li.innerHTML='<span class="swatch" style="background:'+palette[i%palette.length]+';box-shadow:0 0 0 1px #182b3822"></span><strong>'+names[b.label]+'</strong><span class="score">'+b.score.toFixed(3)+'</span><span class="loc">'+scaleBox(b).map(Math.round).join(' · ')+'</span>';
-    li.onclick=()=>{if(video.paused){state.hover=state.hover===i?-1:i;paint()}};
+    li.tabIndex=0;
+    li.setAttribute('role','button');
+    li.onclick=()=>{if(video.paused){
+      if(maskEditor.enabled)maskEditor.select(b);
+      else{state.hover=state.hover===i?-1:i;paint()}
+    }};
+    li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click()}};
     li.onmouseenter=()=>{if(video.paused){state.hover=i;li.classList.add('active');paint()}};
     li.onmouseleave=()=>{state.hover=-1;li.classList.remove('active');paint()};
     return li;
   }));
   byId('json').disabled=byId('save').disabled=false;
+  maskEditor.renderControls();
 }
 // Preserve the exact frame being analysed. While a request is in flight only
 // remember the latest user action. Never build up a queue of obsolete frames.
@@ -423,7 +435,8 @@ async function infer(force=true){
     }
     if(token!==state.token||active!==engine||mode!==state.mode)return;
     state.clock=ans.ms;state.boxes=ans.boxes;state.rasters=ans.rasters;updateRaster();state.hover=-1;
-    state.ready=true;results(force);
+    maskEditor.reset();state.ready=true;results(force);
+    if(maskEditor.pending)await maskEditor.pending;
   }catch(e){
     if(token===state.token&&active===engine){
       stop();
@@ -550,7 +563,7 @@ function download(blob,name){
 }
 byId('save').onclick=()=>{paint(true);canvas.toBlob(blob=>{if(blob)download(blob,'swiftbox.png')},'image/png');paint()};
 byId('json').onclick=()=>{
-  const obj={model:modelName,width:state.width,height:state.height,rasters:state.rasters,mode:variants[modelName].compact?'single':['fast','balanced','detail','quality'][state.mode],threshold:state.cut,boxes:state.active.map(b=>({id:b.label,label:english[b.label],name:names[b.label],score:Number(b.score.toFixed(6)),xyxy:scaleBox(b)}))};
+  const obj={...maskEditor.json(),model:modelName,width:state.width,height:state.height,rasters:state.rasters,mode:variants[modelName].compact?'single':['fast','balanced','detail','quality'][state.mode],threshold:state.cut,boxes:state.active.map(b=>({id:b.label,label:english[b.label],name:names[b.label],score:Number(b.score.toFixed(6)),xyxy:scaleBox(b)}))};
   download(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),'swiftbox.json');
 };
 window.ondragover=e=>{e.preventDefault();byId('stage').classList.add('over')};
@@ -571,4 +584,5 @@ async function start(){
     control();
   }
 }
+const maskEditor=createMaskEditor();
 start();

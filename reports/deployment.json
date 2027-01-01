@@ -1,7 +1,7 @@
 {
   "url": "https://www.soar-lab.org/swiftbox/",
-  "site_commit": "7ef6d107a6ab59ee3836ee0298c2a33c873b1309",
-  "pages_commit": "edec8d95331a9a05161fb2443ab36ac9db6d858f",
+  "site_commit": "9a43ac0e453ed306f34daead986570a350d19912",
+  "pages_commit": "cba0d72e5bde44fee442637bcbab6475e1203531",
   "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
   "initial_simd_files": [
     "index.html",
@@ -11,15 +11,15 @@
     "swiftbox.wasm",
     "swiftbox.sbx"
   ],
-  "initial_simd_bytes": 201798,
+  "initial_simd_bytes": 222443,
   "assets": {
     "SwiftBox-Core.zip": {
       "bytes": 50104,
       "sha256": "7d77224da8d8199702cd27fe6e429327b392a401860e20d5b4e5d39267ea9177"
     },
     "app.js": {
-      "bytes": 46380,
-      "sha256": "02a5c1a801576a7fd457dea5f35bc3eb32a76283f03c8f80f1445d609ced3528"
+      "bytes": 60746,
+      "sha256": "93340ee04a608bc1240e4c6daf7c14107fd9cad2ea89e97df953fe2a47c862e9"
     },
     "byte.c": {
       "bytes": 824,
@@ -82,8 +82,8 @@
       "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
     },
     "index.html": {
-      "bytes": 10470,
-      "sha256": "5956db19aaf1fd38bca391405d4acd030dcf942022e5645b4dd076fa1fc797d4"
+      "bytes": 13227,
+      "sha256": "b39ff766300f9d079fda8e15a61bb25b2fdcb324335a26df62bb3badfd796586"
     },
     "lite.c": {
       "bytes": 3450,
@@ -177,9 +177,17 @@
       "bytes": 38019,
       "sha256": "ea81866b914103d5832f5f931f136bcab90eab11d4b94045ac31b9960a8f72b9"
     },
+    "swiftmask.c": {
+      "bytes": 999,
+      "sha256": "ba7549a3720385c7be0a5c295b91a8ac5f425555f83ef058884073bcd47cd2d6"
+    },
+    "swiftmask.wasm": {
+      "bytes": 1512,
+      "sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c"
+    },
     "theme.css": {
-      "bytes": 15464,
-      "sha256": "f9c2a93dea23e5df1b0f4f9a6fbe31be1d5fd8e55c72a97c9f4d58f2ba060bb9"
+      "bytes": 18986,
+      "sha256": "668761bf941a8d8c962050ef10dfa907b5bd3b6e097bd36cdba864470ac2df3e"
     },
     "trit.c": {
       "bytes": 2559,

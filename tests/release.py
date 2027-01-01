@@ -45,6 +45,7 @@ def check():
     for path in [
         *ROOT.glob("mini/release/*.c"),
         *ROOT.glob("mini/release/*.wasm"),
+        *ROOT.glob("mask/release/*"),
         *ROOT.glob("portable/*.cpp"),
         *ROOT.glob("models/*.sbx"),
         *ROOT.glob("build/*.wasm"),
@@ -73,6 +74,17 @@ def check():
     def embedded(path):
         f = ROOT / path
         assert base64.b64encode(f.read_bytes()) in offline, path
+
+    for suffix in ("c", "wasm"):
+        embedded(f"mask/release/swiftmask.{suffix}")
+    assert "swiftmask.wasm" not in deployed["initial_simd_files"]
+    mask = table["segmentation"]["swiftmask"]
+    for split, images, objects in (("voc07-test", 210, 607), ("voc12-val", 1128, 2504)):
+        for method in ("prompt", "generic"):
+            row = load(f"masks/{split}-{method}.json")
+            assert row["images"] == images and row["instances"] == objects
+            assert row["mask_sha256"] == mask["wasm_sha256"]
+            assert row["mean_iou"] > row["box_mean_iou"]
 
     for key, row in table["detectors"].items():
         if key in small["models"]:
@@ -181,7 +193,8 @@ def check():
         "model_sha256"
     ] == digest("models/swiftbox.sbx")
     print(
-        "Verified all 15 detectors, source, Wasm, offline page and benchmark identities."
+        f"Verified {len(table['detectors'])} detectors, SwiftMask, source, Wasm, "
+        "offline page and benchmark identities."
     )
 
 

@@ -14,6 +14,8 @@ SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程
 
 ## 实例分割
 
+[手机上试用分割](https://www.soar-lab.org/swiftbox/?task=segment)　可以从检测结果选中一个物体，或自行框选。用前景、背景画笔修正边沿，下载透明抠图、黑白蒙版或 JSON。网页在本机处理照片，分割程序按需加载。
+
 [SwiftMask](mask/README.md) 用 **999 B** 的独立 C 源码按框生成逐实例掩码，WebAssembly 为 **1,512 B**。数值仅包含分割器。VOC 2007 的 607 个实例给定真实框时平均 IoU 为 73.79%，再给定类别为 75.27%。在 Linux 上构建后运行 `python tools/segment.py examples/cyclist.jpg --out work/demo` 即可自动检测并导出透明 PNG。
 
 ## 怎么选
