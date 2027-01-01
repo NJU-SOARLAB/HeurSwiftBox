@@ -1,5 +1,7 @@
 # SwiftBox
 
+**Small non-neural detectors for browsers and CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [English quick start](docs/quickstart.md) · [Source](https://github.com/NJU-SOARLAB/SwiftBox)
+
 用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
 
 [打开手机演示](https://www.soar-lab.org/swiftbox/) · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
@@ -22,7 +24,7 @@
 
 ## 本机命令行
 
-项目附带 Linux x86-64 构建产物。以下命令从解压后的项目根目录执行。命令行程序已嵌入各自的参数，动态依赖系统图像解码库。
+Git 版已包含模型、Wasm 和可直接打开的离线网页。若要使用命令行，在 Linux 上先安装 CMake、C++17 编译器、JPEG、PNG 和 WebP 的开发库，然后从仓库根目录运行 `sh tools/build_native.sh`。附带 Linux x86-64 程序的发行压缩包可跳过构建。命令行程序已嵌入各自的参数，动态依赖系统图像解码库。
 
 ```sh
 ./build/swiftbox --mode quality --threshold .40 --out result.png examples/cyclist.webp
@@ -94,4 +96,4 @@ with Detector(preset="quality", threshold=0.40) as detector:
 | [tests](tests) · [reports](reports) | 自动化测试、真实数据评测、内存与延时记录 |
 | [examples/CREDITS.md](examples/CREDITS.md) | 示例图片来源 |
 
-用 `sha256sum --quiet -c SHA256SUMS` 校验解压得到的文件。用 `python tests/release.py` 离线检查每个模型、网页、源码与评测摘要是否一致。用 `python tools/sizes.py --check` 核对体积与标准版 Wasm 评测所用文件的指纹。训练集、测试集和中间特征缓存均不随包分发。
+发行压缩包可用 `sha256sum --quiet -c SHA256SUMS` 校验。包内的 `python tests/release.py` 和 `python tools/sizes.py --check` 会核对模型、网页、源码与实测文件的指纹以及 Linux 二进制体积。自行构建的原生二进制大小受编译器和链接器版本影响。训练集、测试集和中间特征缓存均不随包分发。

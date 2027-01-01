@@ -11,6 +11,8 @@ __pycache__/
 # Generated in release archives
 /SHA256SUMS
 /venv/
+/out/
+/.pytest_cache/
 .env
 .env.*
 *.o
