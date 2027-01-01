@@ -45,12 +45,12 @@ p{font-size:12px;color:var(--small);line-height:1.55;margin:5px 0 0}
 </style></head>
 <body>
 <nav aria-label="图表设置">
-<div><button data-mode="1" aria-pressed="true">标准版迭代</button><button data-mode="0" aria-pressed="false">14 款对比</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
+<div><button data-mode="1" aria-pressed="true">标准版迭代</button><button data-mode="0" aria-pressed="false">__COUNT__ 款对比</button><button data-mode="2" aria-pressed="false">按大小看召回</button></div>
 <div id="unit"><button data-unit="data" aria-pressed="true">模型参数</button><button data-unit="c" aria-pressed="false">含参数源码</button><button data-unit="w" aria-pressed="false">含参数 Wasm</button></div>
 </nav>
 <div class="grid axis"><span id="name">检测器</span><span id="left">体积 · B</span><span id="right">mAP@50</span></div>
 <div id="plot" aria-label="体积与精度条形图"></div>
-<button id="more" type="button">展开全部 14 款</button>
+<button id="more" type="button">展开全部 __COUNT__ 款</button>
 <div id="detail" aria-live="polite"></div>
 <p id="note"></p>
 <script>
@@ -85,7 +85,7 @@ function draw(){
   $('more').hidden=!!mode||unit==='data';
   $('more').textContent=expanded?'收起':'展开全部 '+data[0].length+' 款';
   const ceiling=unit==='data'?(mode?80000:40000):mode?120000:80000;
-  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave'].includes(x.key))));
+  const visible=data[mode].filter(x=>mode||(!x.compact||unit!=='data'&&(expanded||['c100','pin','fold','sweep','weave','s10'].includes(x.key))));
   $('plot').replaceChildren(...visible.map(t=>{
     const b=document.createElement('button');
     b.className='grid row';b.dataset.key=t.key;

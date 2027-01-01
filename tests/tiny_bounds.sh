@@ -13,6 +13,7 @@ for src in mini/release/*.c;do
         seed.c) flags+=(-DCHAR_INPUT);;
         c320.c) width=568;;
         sweep.c|weave.c) slots=60;;
+        s10.c) width=512;height=384;slots=60;flags+=(-DWORKSPACE=4194304);;
         byte.c|lite.c|trit.c) width=0;;
     esac
     "${CC:-cc}" -O1 -std=c11 -ffp-contract=off -fno-math-errno -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all \

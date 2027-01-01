@@ -10,7 +10,7 @@ from swiftbox_mini import MiniDetector, VARIANTS
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("input", type=Path)
-    p.add_argument("--model", choices=VARIANTS, default="weave")
+    p.add_argument("--model", choices=VARIANTS, default="s10")
     p.add_argument("--threshold", type=float)
     p.add_argument("--assembly", action="store_true", help="Pin or Seed, Linux x86-64")
     p.add_argument("--out", type=Path, help="New image file for the annotated result")

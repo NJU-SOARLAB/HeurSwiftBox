@@ -10,7 +10,8 @@ async function startEngine(bytes,model) {
          (model.fixed&&(w!==model.fixed||h!==model.height)))throw new Error("Unsupported image dimensions");
       const output=base+rgba.length;
       const slots=20*model.slots;
-      const diff=output+slots*(model.packed?8:20)-wasm.memory.buffer.byteLength;
+      const scratch=output+slots*(model.packed?8:20);
+      const diff=scratch+(model.work||0)-wasm.memory.buffer.byteLength;
       if(diff>0)wasm.memory.grow(Math.ceil(diff/65536));
       new Uint8Array(wasm.memory.buffer,base,rgba.length).set(rgba);
       const t0=performance.now();
@@ -18,6 +19,7 @@ async function startEngine(bytes,model) {
         new Uint32Array(wasm.memory.buffer,output,slots).fill(0);
         wasm.d(output,base);
       }else if(model.packed)wasm.d(output,base);
+      else if(model.work)wasm.d(base,output,scratch);
       else if(model.fixed)wasm.d(base,output);
       else wasm.d(base,w,h,output);
       const ms=performance.now()-t0;

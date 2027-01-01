@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "training"))
 from data import NAMES, dataset
 
 
-def verify(path, report, images, trace=None):
+def verify(path, report, images, trace=None, cut=40):
     a = np.load(path)
     rows = a["detections"].astype(np.float64)
     ids = np.repeat(np.arange(len(images)), a["counts"])
@@ -36,14 +36,15 @@ def verify(path, report, images, trace=None):
     # A signed, one-based image index for each ranked non-ignored box
     # suffices to reconstruct the precision-recall curves under resampling.
     ranks = [[] for _ in NAMES] if trace is not None else None
-    # The same 0.40 operating point for all releases, even when an older
-    # page had a different default. Store counts per photo, never pixels.
+    # Compare at a common threshold within each archive. Store counts,
+    # never pixels. Use the same float32 boundary as the primary evaluator.
     if trace is not None:
         counts = np.zeros((len(images), 7), dtype="<i2")
         for group_id, group in enumerate(groups):
             for photo_id, _ in group:
                 counts[photo_id, group_id] += 1
-        trace["counts_040"] = counts
+        trace[f"counts_{cut:03d}"] = counts
+        at_cut = float(np.float32(cut / 100))
     at_score = np.zeros((20, 2), int)
     got = np.zeros(3, int)
     for l in np.argsort(-rows[:, 5], kind="stable"):
@@ -71,7 +72,7 @@ def verify(path, report, images, trace=None):
         tp[c].append(correct)
         if ranks is not None:
             ranks[c].append((int(j) + 1) * (1 if correct else -1))
-            if score >= 0.40:
+            if score >= at_cut:
                 counts[j, 3 + best[5] if correct else 6] += 1
         if score >= report["threshold"]:
             at_score[c, int(correct)] += 1

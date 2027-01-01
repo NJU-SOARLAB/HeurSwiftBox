@@ -81,6 +81,22 @@
       "precision": 0.683525746747297,
       "recall": 0.3100066489361702
     },
-    "model_then_wasm_sha256": "1e4cd3d8e1fd13431ddd14492a2af9322d476c56964b6914d98cdc37e508b724"
+    "model_then_wasm_sha256": "1e4cd3d8e1fd13431ddd14492a2af9322d476c56964b6914d98cdc37e508b724",
+    "map07_iou75": 0.09876502307594026
+  },
+  {
+    "release": "v11",
+    "parameter_bytes": 33033,
+    "source_with_parameters": 59917,
+    "wasm_with_parameters": 72824,
+    "views": 18,
+    "map07": 0.4473515630682499,
+    "integral_ap": 0.44229193552976087,
+    "map07_iou75": 0.16066492910473354,
+    "at_040": {
+      "precision": 0.7033266678785676,
+      "recall": 0.3215591755319149
+    },
+    "model_then_wasm_sha256": "6bdd8b1e038229d1c5eb5a35df4dd60e0cfd3caa2964b6969a52759443eadc98"
   }
 ]

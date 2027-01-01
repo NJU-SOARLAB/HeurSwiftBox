@@ -8,6 +8,9 @@ export SB_COCO=0 PYTHONPATH="$PWD/build:$PWD/training:$PWD/tools:$PWD/python${PY
 export OPENBLAS_NUM_THREADS=${SB_BLAS_THREADS:-1} OMP_NUM_THREADS=${OMP_NUM_THREADS:-12}
 mkdir -p "$SB_WORK"
 sh training/build.sh
+fit_s10() {
+  bash mini/s10/reproduce.sh
+}
 fit_c100() {
   python -u mini/c100/fit.py
 }
@@ -39,9 +42,9 @@ fit_lite() {
   python -u mini/lite/pack.py --level 9 --out "$SB_WORK/lite.c"
 }
 case ${1:-all} in
-  c100|pin|seed|fold|sweep|byte|lite) "fit_$1";;
-  all) fit_c100;fit_pin;fit_seed;fit_fold;fit_sweep;fit_byte;fit_lite;;
-  *) echo "Expected c100, pin, seed, fold, sweep, byte, lite or all" >&2; exit 2;;
+  c100|pin|seed|fold|sweep|byte|lite|s10) "fit_$1";;
+  all) fit_c100;fit_pin;fit_seed;fit_fold;fit_sweep;fit_byte;fit_lite;fit_s10;;
+  *) echo "Expected c100, pin, seed, fold, sweep, byte, lite, s10 or all" >&2; exit 2;;
 esac
 python mini/pack_source.py "$SB_WORK"
 fail=0

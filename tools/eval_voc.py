@@ -154,6 +154,7 @@ def run(cfg):
             preset=cfg.preset,
             threshold=cfg.threshold,
             ranking=metrics,
+            ranking_iou75=evaluate(images, preds, overlap=0.75, verbose=False),
             operating_point=point,
         )
         if result["model"] == "swiftbox.sbx":

@@ -4,6 +4,7 @@ Runs offline with the Python standard library. Also checks that the single HTML
 file contains the actual binary kernels and parameters.
 """
 
+import argparse
 import base64
 from hashlib import sha256
 import json
@@ -13,7 +14,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from sizes import sizes
+from sizes import sizes, comparable
 
 
 def load(file):
@@ -33,10 +34,10 @@ def manifests():
             assert key == digest(file), file
 
 
-def check():
+def check(portable=False):
     manifests()
     table = load("sizes.json")
-    assert table == sizes()
+    assert comparable(table, portable) == sizes(portable)
     deployed = load("deployment.json")
     assets = deployed["assets"]
     assert deployed["initial_simd_bytes"] == sum(
@@ -68,7 +69,7 @@ def check():
     offline = (ROOT / "SwiftBox.html").read_bytes()
     small = load("mini/eval.json")
     assert (
-        small["split"] == "test" and small["n"] == 4952 and len(small["models"]) == 11
+        small["split"] == "test" and small["n"] == 4952 and len(small["models"]) == 12
     )
 
     def embedded(path):
@@ -79,6 +80,78 @@ def check():
         embedded(f"mask/release/swiftmask.{suffix}")
     assert "swiftmask.wasm" not in deployed["initial_simd_files"]
     mask = table["segmentation"]["swiftmask"]
+    assert mask["source_with_parameters"] < 1000
+    compact = table["detectors"]["s10"]
+    assert (
+        max(compact["source_with_parameters"], compact["wasm_with_parameters"]) < 10000
+    )
+    assert compact["external_parameter_bytes"] == 0
+    assert (
+        compact["source_sha256"]
+        == verified["s10"]["release_sha256"]
+        == verified["s10"]["rebuilt_sha256"]
+    )
+    assert compact["wasm_sha256"] == verified["s10"]["wasm_sha256"]
+    assert compact["scratch_buffer_bytes"] == small["models"]["s10"]["workspace_bytes"]
+    assert compact["wasm_table_bytes"] < compact["embedded_table_bytes"]
+    mini_paired = load("mini/paired.json")
+    assert mini_paired["draws"] == 1000 and mini_paired["images"] == 4952
+    for name in ("weave", "s10"):
+        audit = load(f"mini/audit-{name}.json")
+        result = small["models"][name]
+        assert result["max_absolute_error"] == 0 and result["input"].endswith(" RGBA")
+        assert result["wasm_sha256"] == table["detectors"][name]["wasm_sha256"]
+        assert result["source_sha256"] == table["detectors"][name]["source_sha256"]
+        checked = mini_paired["releases"][name]
+        assert checked["model_then_wasm_sha256"] == result["wasm_sha256"]
+        assert abs(checked["map07"]["estimate"] - result["ranking"]["map07"]) < 1e-10
+        assert audit["max_ap_error"] < 1e-10 and audit["images"] == 4952
+        assert audit["tp"] == sum(result["web_point"]["tp"])
+    assert (
+        load("mini/s10-overlap.json")["model_then_wasm_sha256"]
+        == compact["wasm_sha256"]
+    )
+    assert (
+        load("development/s10-dev.json")["models"]["s10"]["source_sha256"]
+        == compact["source_sha256"]
+    )
+    for key, tag in (("swiftbox", "auto"), ("s10", "s10")):
+        voc = load(f"masks/voc07-test-{tag}.json")
+        coco = load(f"masks/coco-val-{tag}.json")
+        boxes = load(f"coco/web-shared-{key}.json")
+        assert voc["images"] == 210 and voc["instances"] == 607
+        assert mask["wasm_sha256"] == voc["mask_sha256"] == coco["mask_sha256"]
+        assert voc["mask"]["map07"] > voc["filled_box"]["map07"]
+        assert coco["mask"]["metrics"]["AP50"] > coco["filled_box"]["metrics"]["AP50"]
+        assert coco["images"] == boxes["images"] == 5000
+        assert (
+            coco["detections"] == boxes["num_detections"]
+            and coco["category_ids"] == boxes["category_ids"]
+        )
+        det = (
+            small["models"]["s10"]
+            if key == "s10"
+            else load("web/swiftbox-quality.json")
+        )
+        assert voc["prediction_sha256"] == det["prediction_sha256"]
+        assert (
+            boxes["build_hash"]
+            == coco["build_hash"]
+            == (compact["wasm_sha256"] if key == "s10" else det["build_hash"])
+        )
+        assert (
+            min(
+                voc["min_processed_side"],
+                coco["min_processed_side"],
+                boxes["min_processed_side"],
+            )
+            >= 320
+        )
+    compact_time = load("web/s10-latency.json")
+    assert [r["wasm_sha256"] for r in compact_time["rows"]] == [
+        compact["wasm_sha256"],
+        mask["wasm_sha256"],
+    ]
     for split, images, objects in (("voc07-test", 210, 607), ("voc12-val", 1128, 2504)):
         for method in ("prompt", "generic"):
             row = load(f"masks/{split}-{method}.json")
@@ -199,4 +272,8 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--portable", action="store_true", help="Exclude untracked Linux binaries"
+    )
+    check(p.parse_args().portable)

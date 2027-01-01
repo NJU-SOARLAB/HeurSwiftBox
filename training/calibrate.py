@@ -194,6 +194,12 @@ if __name__ == "__main__":
         help="Training-only library that returns raw, resolution-weighted votes",
     )
     p.add_argument("--reg", type=float, default=42.0)
+    p.add_argument(
+        "--cross-weight",
+        type=float,
+        default=1.0,
+        help="Scale the cross-domain interpolation",
+    )
     p.add_argument("--jobs", type=int, default=9)
     p.add_argument("--pack-only", action="store_true")
     args = p.parse_args()
@@ -208,7 +214,8 @@ if __name__ == "__main__":
                 p.error("shared calibration requires 20 classes")
             a, b = collect(args, cross=True)
             with threadpool_limits(1):
-                selected = blend(selected, fit(a, b, 260.0))
+                mixed = blend(selected, fit(a, b, 260.0))
+                selected = selected + args.cross_weight * (mixed - selected)
         raw = append(raw, selected)
     args.output.write_bytes(raw)
     print(args.output, len(raw), "bytes")

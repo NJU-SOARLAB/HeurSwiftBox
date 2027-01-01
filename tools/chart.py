@@ -104,4 +104,5 @@ if __name__ == "__main__":
     result = doc.replace(
         "__METRICS__", json.dumps(values, ensure_ascii=False, separators=(",", ":"))
     )
+    result = result.replace("__COUNT__", str(len(values[0])))
     (REPORTS / "tradeoff.html").write_text(result, encoding="utf-8")

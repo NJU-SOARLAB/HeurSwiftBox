@@ -12,6 +12,8 @@ extern void d(int *, int *);
 extern void d(int *, char *);
 #elif defined(CHAR_INPUT)
 extern void d(char *, float *);
+#elif defined(WORKSPACE)
+extern void d(unsigned char *, float *, void *);
 #else
 extern void d(unsigned char *, float *);
 #endif
@@ -24,6 +26,11 @@ static void frame(int w, int h) {
     float *pred = malloc(5 * SLOTS * sizeof(float));
     if (!im || !pred)
         abort();
+#ifdef WORKSPACE
+    void *scratch = malloc(WORKSPACE);
+    if (!scratch)
+        abort();
+#endif
     for (int test = 0; test < 4; test++) {
         for (size_t j = 0; j < z; j++)
             im[j] = test < 2    ? test * 255
@@ -50,6 +57,9 @@ static void frame(int w, int h) {
                 pred[5 * i + k] = ((b >> (8 * k)) & 255u) * 2;
             pred[5 * i + 4] = words[2 * i + 1] / 1044480.f;
         }
+#elif defined(WORKSPACE)
+        memset(scratch, test ? 0xff : 0, WORKSPACE);
+        d(im, pred, scratch);
 #elif FIXED
         d((void *)im, pred);
 #else
@@ -62,6 +72,9 @@ static void frame(int w, int h) {
                 abort();
         }
     }
+#ifdef WORKSPACE
+    free(scratch);
+#endif
     free(pred);
     free(im);
 }

@@ -1,7 +1,7 @@
 {
   "url": "https://www.soar-lab.org/swiftbox/",
-  "site_commit": "9a43ac0e453ed306f34daead986570a350d19912",
-  "pages_commit": "cba0d72e5bde44fee442637bcbab6475e1203531",
+  "site_commit": "8bf865f2bc3656e766dec1d5cf77e641bf897ab9",
+  "pages_commit": "ccce56a5a6a72fee6c994143a6d1d6a78d03e74b",
   "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
   "initial_simd_files": [
     "index.html",
@@ -11,15 +11,15 @@
     "swiftbox.wasm",
     "swiftbox.sbx"
   ],
-  "initial_simd_bytes": 222443,
+  "initial_simd_bytes": 224867,
   "assets": {
     "SwiftBox-Core.zip": {
-      "bytes": 50104,
-      "sha256": "7d77224da8d8199702cd27fe6e429327b392a401860e20d5b4e5d39267ea9177"
+      "bytes": 47945,
+      "sha256": "e0ba2b29b70841bd45aea358a3668dcc32efceb381dfa92071c3235d21011af1"
     },
     "app.js": {
-      "bytes": 60746,
-      "sha256": "93340ee04a608bc1240e4c6daf7c14107fd9cad2ea89e97df953fe2a47c862e9"
+      "bytes": 63644,
+      "sha256": "f13b48684f8c494d82c9d30836af41d61fdf595d3e55e01c113e4472b1c0cfcc"
     },
     "byte.c": {
       "bytes": 824,
@@ -62,8 +62,8 @@
       "sha256": "1c88aae40c800bb250c708f70942d9faff8569209aea70876413884d1ccb7e88"
     },
     "detected.jpg": {
-      "bytes": 175393,
-      "sha256": "9518ab7e23d04a47d868a530c2ac206eb9ad4f245a77ed97fb4466b57b6f3de6"
+      "bytes": 175163,
+      "sha256": "a282504d0dce0463826a5e4be408dca82453f438a16457928ab52836bf332dbe"
     },
     "fold.c": {
       "bytes": 1791,
@@ -82,8 +82,8 @@
       "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
     },
     "index.html": {
-      "bytes": 13227,
-      "sha256": "b39ff766300f9d079fda8e15a61bb25b2fdcb324335a26df62bb3badfd796586"
+      "bytes": 13285,
+      "sha256": "2f5f46b35ed14c207de23deab2016c5c7d3a083653de321198d6f7fcc107a175"
     },
     "lite.c": {
       "bytes": 3450,
@@ -121,6 +121,18 @@
       "bytes": 24561,
       "sha256": "c97bc3d626740110d2bb1c7e4cf5292fa6dbd76deceb3f8fde1047bb8f770641"
     },
+    "s10.c": {
+      "bytes": 9828,
+      "sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd"
+    },
+    "s10.html": {
+      "bytes": 16686,
+      "sha256": "1c24d66f7f2d8e7459bdb45c905ed0c3d1762d5c3d62ae718a623d0da6459983"
+    },
+    "s10.wasm": {
+      "bytes": 9993,
+      "sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad"
+    },
     "seed-x64.bin": {
       "bytes": 255,
       "sha256": "2ed84670c36e46d4a444b487b2cb8e4d681492d9eb707203cead3186bed51d8e"
@@ -150,28 +162,28 @@
       "sha256": "eab7ef6ee6cec66aa6abaa68ff73e5a3930930555a56bf4204e08d6416a2a4ce"
     },
     "swiftbox-scalar.wasm": {
-      "bytes": 36399,
-      "sha256": "5a6a4ad451cc95a67d708f1d6e72958bcbcd5f0df456cce9a797d6d0e9020416"
+      "bytes": 38501,
+      "sha256": "73c5cf9ae8c6f3b1e989dd5c3626d25f221ac7e09b24e16f41248737745abb57"
     },
     "swiftbox.cpp": {
-      "bytes": 25575,
-      "sha256": "377cd0540d7f255802675d7f6728cc6aeb05a01806ab442ab117444035601aef"
+      "bytes": 26884,
+      "sha256": "da86325bd76e04dde0e4c44ed93ea53f495d57f19804b60e9497604163e8f27c"
     },
     "swiftbox.sbx": {
-      "bytes": 35822,
-      "sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e"
+      "bytes": 33033,
+      "sha256": "c4b679eaa5b1f27535c37b10145a3be676e7d1dbed877c012bef99617c869cf7"
     },
     "swiftbox.wasm": {
-      "bytes": 37534,
-      "sha256": "7878713505001c0fb46d54d0f5c8b05435493be1be35c169bc0e2b384c299eb5"
+      "bytes": 39791,
+      "sha256": "26b156e5ea5fac72e1d929d303789f9b7bef858eb710d1718c50a1587e77d41a"
     },
     "swiftbox80-scalar.wasm": {
       "bytes": 36792,
       "sha256": "ed6ab05a32265356da580c6c0027497620e987708941492c9d3e5cc47322a8ef"
     },
     "swiftbox80.cpp": {
-      "bytes": 26181,
-      "sha256": "905acddaa635587bced9c50ed90bab54712b0dcb6497d97ce367fbc58969ad0f"
+      "bytes": 26070,
+      "sha256": "5e54c8c59a581dcd1018698e070471014068627f4790927bc8c89dbef14a9ea7"
     },
     "swiftbox80.wasm": {
       "bytes": 38019,

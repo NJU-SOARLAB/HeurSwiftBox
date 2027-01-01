@@ -149,18 +149,21 @@ def run(cfg):
         min_processed_side=min(min(pair) for r in dims for pair in r),
         max_linear_memory_bytes=max(ram),
         ranking=m,
+        ranking_iou75=evaluate(records, boxes, overlap=0.75, verbose=False),
         threshold_counts=curve,
         operating_point=point,
         at_040=evaluate(records, boxes, min_score=0.40, verbose=False),
         native_320=dict(images=len(native), ranking=rank),
     )
     if cfg.save:
-        cfg.save.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n")
+        output = cfg.save.with_suffix(".npz")
         np.savez_compressed(
-            cfg.save.with_suffix(".npz"),
+            output,
             detections=np.concatenate(boxes),
             counts=[len(b) for b in boxes],
         )
+        info["prediction_sha256"] = hashlib.sha256(output.read_bytes()).hexdigest()
+        cfg.save.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n")
 
 
 if __name__ == "__main__":

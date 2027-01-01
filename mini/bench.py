@@ -5,7 +5,7 @@ import hashlib
 import argparse, json, platform
 from time import perf_counter_ns
 import cv2, numpy as np
-from test_c import detector, dataset, RELEASE, FIXED, height
+from test_c import detector, dataset, RELEASE, FIXED, height, WORKSPACE, MULTIPLE
 
 
 def main(cfg):
@@ -18,7 +18,7 @@ def main(cfg):
         names.append("seed-x64")
         if "bmi2" in Path("/proc/cpuinfo").read_text().split():
             names.append("pin-x64")
-    for width, h in [(576, 320), (568, 320), (512, 512), (512, 320)]:
+    for width, h in [(576, 320), (568, 320), (512, 512), (512, 320), (512, 384)]:
         frames = [
             cv2.cvtColor(
                 cv2.resize(im, (width, h), interpolation=cv2.INTER_AREA),
@@ -30,17 +30,19 @@ def main(cfg):
             if (FIXED.get(name, 576), height(name)) != (width, h):
                 continue
             f = detector(name)
-            count = 60 if name in ("sweep", "weave") else 20
+            count = 60 if name in MULTIPLE else 20
             output = np.zeros((count, 5), np.float32)
             if name in ("pin", "pin-x64"):
                 output = np.zeros((count, 2), np.uint32)
             elif name == "c100":
                 output = np.zeros(count, np.uint32)
+            scratch = np.empty(WORKSPACE[name], "B") if name in WORKSPACE else None
             args = [
                 (
                     a.ctypes.data,
                     *(() if name in FIXED else (width, 320)),
                     output.ctypes.data,
+                    *(() if scratch is None else (scratch.ctypes.data,)),
                 )
                 for a in frames
             ]

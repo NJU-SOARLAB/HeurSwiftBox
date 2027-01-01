@@ -15,7 +15,9 @@ NAMES = tuple(
     "aeroplane bicycle bird boat bottle bus car cat chair cow diningtable dog horse motorbike person pottedplant sheep sofa train tvmonitor".split()
 )
 RASTERS = {name: (576, 320) for name in ("seed", "grain", "fold", "sweep", "weave")}
-RASTERS.update(c100=(512, 320), pin=(512, 512), c320=(568, 320))
+RASTERS.update(c100=(512, 320), pin=(512, 512), c320=(568, 320), s10=(512, 384))
+WORKSPACE = {"s10": 4 * 1024 * 1024}
+MULTIPLE = ("sweep", "weave", "s10")
 VARIANTS = (
     "c100",
     "pin",
@@ -28,6 +30,7 @@ VARIANTS = (
     "lite",
     "sweep",
     "weave",
+    "s10",
 )
 
 
@@ -52,7 +55,7 @@ class MiniDetector:
         self.name = name
         self.packed = name == "pin"
         self.fixed = RASTERS.get(name)
-        self.slots = 60 if name in ("sweep", "weave") else 20
+        self.slots = 60 if name in MULTIPLE else 20
         self.threshold = (
             (0.60 if name in ("pin", "seed", "c320", "byte") else 0.28)
             if threshold is None
@@ -67,7 +70,13 @@ class MiniDetector:
         self._lib = C.CDLL(str(path.resolve()))
         self._d = self._lib.d
         self._d.argtypes = (
-            [C.c_void_p] + ([] if self.fixed else [C.c_int, C.c_int]) + [C.c_void_p]
+            [C.c_void_p]
+            + ([] if self.fixed else [C.c_int, C.c_int])
+            + [C.c_void_p]
+            + ([C.c_void_p] if name in WORKSPACE else [])
+        )
+        self._scratch = (
+            C.create_string_buffer(WORKSPACE[name]) if name in WORKSPACE else None
         )
         self._d.restype = None
         self.rasters = []
@@ -110,7 +119,12 @@ class MiniDetector:
                 )
             )
         values = np.empty((self.slots, 5), np.float32)
-        self._d(rgba.ctypes.data, *(() if self.fixed else (w, h)), values.ctypes.data)
+        if self._scratch is not None:
+            self._d(rgba.ctypes.data, values.ctypes.data, self._scratch)
+        else:
+            self._d(
+                rgba.ctypes.data, *(() if self.fixed else (w, h)), values.ctypes.data
+            )
         return values
 
     def detect(self, image, *, rgb=False):

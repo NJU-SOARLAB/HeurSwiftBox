@@ -6,7 +6,7 @@ file=$1
 name=${file%.c}
 stack=65536
 case "${name##*/}" in
-  sweep|weave) stack=393216;;
+  sweep|weave|s10) stack=393216;;
 esac
 "${CC:-cc}" -std=c11 -O3 -ffp-contract=off -fno-math-errno -Wall -Wextra -fPIC -shared "$file" -o "$name.so"
 python -m ziglang cc -std=c11 -Oz -ffp-contract=off -fno-math-errno -flto -mbulk-memory -target wasm32-freestanding -nostdlib \

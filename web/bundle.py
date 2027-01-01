@@ -49,6 +49,7 @@ def core_archive():
 
 
 TINY = {
+    "s10": "S10",
     "c100": "C100",
     "pin": "Pin",
     "seed": "Seed",
@@ -62,6 +63,7 @@ TINY = {
     "weave": "Weave",
 }
 FIXED = {
+    "s10": 512,
     "c100": 512,
     "pin": 512,
     "c320": 568,
@@ -109,6 +111,54 @@ def reference_ap(key):
         result = json.loads((ROOT / f"reports/voc/{key}-quality.json").read_text())
     assert result["images"] == 4952
     return round(100 * result["ranking"]["map07"], 4)
+
+
+def scores_for_masks(models, mask):
+    """Only show automatic AP when both Wasm modules match the measurement."""
+    root = ROOT / "reports"
+
+    def load(name):
+        return json.loads((root / name).read_text())
+
+    digest = hashlib.sha256(mask).hexdigest()
+    prompt = [load(f"masks/voc07-test-{k}.json") for k in ("generic", "prompt")]
+    assert all(i["mask_sha256"] == digest and i["instances"] == 607 for i in prompt)
+    for key, tag in (("swiftbox", "auto"), ("s10", "s10")):
+        if key not in models:
+            continue
+        compact = key == "s10"
+        detector = (
+            load("mini/eval.json")["models"][key]
+            if compact
+            else load("web/swiftbox-quality.json")
+        )
+        voc = load(f"masks/voc07-test-{tag}.json")
+        coco = load(f"masks/coco-val-{tag}.json")
+        boxes = load(f"coco/web-shared-{key}.json")
+        assert voc["mask_sha256"] == coco["mask_sha256"] == digest
+        assert voc["prediction_sha256"] == detector["prediction_sha256"]
+        assert voc["images"] == 210 and coco["images"] == boxes["images"] == 5000
+        engine = (
+            (ROOT / "mini/release/s10.wasm").read_bytes()
+            if compact
+            else (ROOT / "models/swiftbox.sbx").read_bytes()
+            + (ROOT / "build/swiftbox.wasm").read_bytes()
+        )
+        check = hashlib.sha256(engine).hexdigest()
+        if (
+            check != detector["wasm_sha256" if compact else "build_hash"]
+            or check != boxes["build_hash"]
+            or check != coco["build_hash"]
+        ):
+            continue
+        models[key]["maskAP"] = [
+            f"{voc['mask']['map07']:.2%}",
+            f"{coco['mask']['metrics']['AP50']:.2%}",
+        ]
+        if compact:
+            m = boxes["metrics"]
+            models[key]["webShared"] = f"AP50 {m['AP50']:.2%} · AP50:95 {m['AP']:.2%}"
+    return [f"{row['mean_iou']:.2%}" for row in prompt]
 
 
 def build(path, variants, site=False):
@@ -196,8 +246,8 @@ def build(path, variants, site=False):
                 count=20,
                 compact=True,
                 fixed=FIXED.get(key),
-                height=512 if key == "pin" else 320,
-                slots=3 if key in ("sweep", "weave") else 1,
+                height={"pin": 512, "s10": 384}.get(key, 320),
+                slots=3 if key in ("sweep", "weave", "s10") else 1,
                 pbytes=params,
                 cbytes=len(c),
                 wbytes=len(wasm),
@@ -205,6 +255,8 @@ def build(path, variants, site=False):
                 code=put(key + ".c", c),
                 metric=metric(key),
             )
+            if key == "s10":
+                models[key]["work"] = 4 * 1024 * 1024
             if key == "c100":
                 check = json.loads(
                     (ROOT / "reports/mini/c100-shuffle.json").read_text()
@@ -229,7 +281,7 @@ def build(path, variants, site=False):
                     native=put(key + "-x64.bin", binary),
                     x64=len(binary),
                 )
-            if key in ("c100", "pin", "seed", "weave"):
+            if key in ("c100", "pin", "seed", "weave", "s10"):
                 raw = (ROOT / "tiny" / f"{key}.html").read_bytes()
                 assert encode(wasm).encode() in raw, f"Rebuild {key}.html"
                 models[key].update(tiny=put(key + ".html", raw), pageSize=len(raw))
@@ -278,6 +330,7 @@ def build(path, variants, site=False):
         wasm=put("swiftmask.wasm", mask_wasm),
         cbytes=len(mask_c),
         wbytes=len(mask_wasm),
+        promptIoU=scores_for_masks(models, mask_wasm),
         voc=VOC,
     )
     cfg = dict(

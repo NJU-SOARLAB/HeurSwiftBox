@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = {
@@ -28,7 +29,7 @@ def digest(*paths):
     return hashlib.sha256(b"".join(read(p) for p in paths)).hexdigest()
 
 
-def sizes():
+def sizes(portable=False):
     items = {}
     for c in sorted(
         (ROOT / "mini/release").glob("*.c"), key=lambda p: p.stat().st_size
@@ -43,16 +44,24 @@ def sizes():
             "embedded_table_bytes": len(literal),
             "external_parameter_bytes": 0,
             "source_language": "C",
+            "source_sha256": digest(c),
             "source_with_parameters": size(c),
             "wasm_with_parameters": size(wasm),
             "wasm_sha256": digest(wasm),
         }
+        if name == "s10":
+            pack = runpy.run_path(str(ROOT / "mini/s10/package.py"))
+            payload = pack["binary"](literal)
+            assert read(wasm).count(payload) == 1
+            row["wasm_table_bytes"] = len(payload)
+            row["scratch_buffer_bytes"] = 4 * 1024**2
         if (ROOT / "tiny" / (name + ".html")).exists():
             row["standalone_page"] = size(f"tiny/{name}.html")
         if (ROOT / "mini" / name / "detector.S").exists():
             row["assembly_source"] = size(f"mini/{name}/detector.S")
             row["x86_64_text_with_parameters"] = size(f"build/mini/{name}-x64.bin")
-            row["x86_64_shared_object"] = size(f"build/mini/{name}-x64.so")
+            if not portable:
+                row["x86_64_shared_object"] = size(f"build/mini/{name}-x64.so")
         items[name] = row
     for name, exe in NATIVE.items():
         base = "swiftbox80" if name == "coco80" else "swiftbox"
@@ -71,10 +80,12 @@ def sizes():
             "wasm_with_parameters": wasm + params,
             "scalar_wasm_with_parameters": size(f"build/{base}-scalar.wasm") + params,
             "model_then_wasm_sha256": digest(path, binary),
-            "linux_x86_64_cli_with_parameters": size(f"build/{exe}"),
-            "linux_x86_64_shared_object_with_parameters": size(f"build/lib{base}.so")
-            + params,
         }
+        if not portable:
+            items[name]["linux_x86_64_cli_with_parameters"] = size(f"build/{exe}")
+            items[name]["linux_x86_64_shared_object_with_parameters"] = (
+                size(f"build/lib{base}.so") + params
+            )
     return {
         "unit": "B",
         "scope": "File lengths. C and C++ include inference, all fitted data and decoding of boxes. Excludes image codecs, platform, UI and language runtime unless counting a full page or CLI. The table inside a C string is a subset of the source, not a separate file.",
@@ -93,17 +104,35 @@ def sizes():
     }
 
 
+def comparable(table, portable=False):
+    """Only the platform-specific Linux binaries are absent from a Git checkout."""
+    if portable:
+        for row in table["detectors"].values():
+            for name in (
+                "x86_64_shared_object",
+                "linux_x86_64_cli_with_parameters",
+                "linux_x86_64_shared_object_with_parameters",
+            ):
+                row.pop(name, None)
+    return table
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--check", action="store_true", help="Compare with reports/sizes.json"
     )
     ap.add_argument("--save", type=Path, help="Output JSON file")
+    ap.add_argument(
+        "--portable",
+        action="store_true",
+        help="Check tracked files without Linux binaries",
+    )
     args = ap.parse_args()
-    result = sizes()
+    result = sizes(args.portable)
     if args.check:
         expected = json.loads(read("reports/sizes.json"))
-        if expected != result:
+        if comparable(expected, args.portable) != result:
             raise SystemExit(
                 "Byte counts or digests differ. Check the build and reports."
             )

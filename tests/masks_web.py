@@ -80,6 +80,9 @@ def run(path, folder):
             assert page.locator("#maskTask").get_attribute("aria-pressed") == "true"
             assert page.locator("#maskPick option").count() >= 2
             assert page.locator("#maskBadge").inner_text() == "+999 B"
+            assert page.evaluate(
+                "variants.swiftbox.maskAP.every(x=>byId('maskScore').textContent.includes(x))"
+            )
             assert page.locator("#combined").inner_text().count("1,512 B") >= 1
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             obj = download(page, "#json", folder)
@@ -136,6 +139,26 @@ def run(path, folder):
             manual = download(page, "#json", folder)
             assert (
                 min(manual["maskRaster"]) >= 320 and manual["instances"][-1]["manual"]
+            )
+            page.goto(path.resolve().as_uri() + "?model=s10&task=segment")
+            ready(page)
+            assert page.evaluate(
+                """modelName==='s10' && state.rasters[0].join()==='512,384' &&
+                   !byId('maskScore').hidden && variants.s10.maskAP.every(
+                     x=>byId('maskScore').textContent.includes(x)) &&
+                   byId('sharedScore').textContent.includes(variants.s10.webShared)"""
+            )
+            assert "10,827 B" in page.locator("#totalCodeBytes").inner_text()
+            assert "11,505 B" in page.locator("#totalEngineBytes").inner_text()
+            page.evaluate(
+                "byId('cut').value=15;byId('cut').dispatchEvent(new Event('input'))"
+            )
+            ready(page)
+            obj = download(page, "#json", folder)
+            assert obj["model"] == "s10" and len(obj["instances"]) > 0
+            assert all(
+                sum(e["counts"]) == e["crop"][2] * e["crop"][3]
+                for e in obj["instances"]
             )
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             assert not remote and not errors, (remote, errors)

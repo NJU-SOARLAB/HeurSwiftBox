@@ -11,15 +11,22 @@ def make(key):
     raw = (ROOT / "mini/release" / f"{key}.wasm").read_bytes()
     c = (ROOT / "mini/release" / f"{key}.c").read_bytes()
     w, h = (512, 512) if key == "pin" else (512 if key == "c100" else 576, 320)
+    if key == "s10":
+        w, h = 512, 384
     size = 4 * w * h
+    work = 4194304 if key == "s10" else 0
     js = (HERE / "tiny.js").read_text()
+    if work:
+        js = js.replace(
+            "e.d(base,base+@BYTES@);", "e.d(base,base+@BYTES@,base+@BYTES@+1200);"
+        )
     for token, value in {
         "WIDTH": w,
         "HEIGHT": h,
         "BYTES": size,
-        "PAGES": (size + 1200 + 65535) // 65536,
+        "PAGES": (size + 1200 + work + 65535) // 65536,
         "WASM": base64.b64encode(raw).decode(),
-        "WORDS": 300 if key == "weave" else 100,
+        "WORDS": 300 if key in ("weave", "s10") else 100,
         "PACKED": "true" if key == "pin" else "false",
         "MARGINS": "true" if key == "c100" else "false",
         "WB": len(raw),
@@ -67,5 +74,5 @@ def make(key):
 
 
 if __name__ == "__main__":
-    for key in ["c100", "pin", "seed", "weave"]:
+    for key in ["c100", "pin", "seed", "weave", "s10"]:
         make(key)

@@ -101,9 +101,7 @@ def encode_loops(tokens):
     # Restrict arguments to simple identifiers, indices and arithmetic.
     # Keep each invocation atomic until the dictionary has been emitted.
     # Otherwise a macro could consume a comma or closing parenthesis.
-    pattern = re.compile(
-        r"for\(int (\w+)=0;\1<([\w.*/\[\]]+);(\1\+\+|\+\+\1)\)"
-    )
+    pattern = re.compile(r"for\(int (\w+)=0;\1<([\w.*/\[\]]+);(\1\+\+|\+\+\1)\)")
     stream, end = [], 0
     for match in pattern.finditer(text):
         stream.extend(CPP.findall(text[end : match.start()]))
@@ -117,6 +115,43 @@ def encode_loops(tokens):
         "#define loopB(i,j)for(int i=0;i<j;++i)\n"
         + encode(stream, window=22, delta=1.9, limit=12, margin=2, minimum=2)
     )
+
+
+def remove_costly_definitions(payload):
+    """Inline dictionary entries that cost more bytes than their actual uses.
+
+    Later macros sometimes absorb enough uses to erase a phrase's initial
+    saving. Walk back through the emitted definitions after renaming. The
+    existing preprocessing check validates every expansion in the result.
+    """
+    rows = payload.splitlines()
+    for i in reversed(range(len(rows))):
+        definition = re.match(r"^#define (\w+) (.+)$", rows[i])
+        if not definition:
+            continue
+        name, body = definition.groups()
+        expansion = CPP.findall(body)
+        edits = {}
+        saving = len(rows[i]) + 1
+        for j in range(i + 1, len(rows)):
+            row = rows[j]
+            if name not in row:
+                continue
+            header = re.match(r"^#define \w+(?:\(\w+,\w+\)| )", row)
+            start = header.end() if header else 0
+            tokens = CPP.findall(row[start:])
+            if name not in tokens:
+                continue
+            replaced = [
+                item for t in tokens for item in (expansion if t == name else (t,))
+            ]
+            edits[j] = row[:start] + fmt(replaced)
+            saving += len(row) - len(edits[j])
+        if saving > 0:
+            rows[i] = ""
+            for j, replacement in edits.items():
+                rows[j] = replacement
+    return "\n".join(row for row in rows if row) + "\n"
 
 
 def build(coco=False):
@@ -282,6 +317,7 @@ def build(coco=False):
     )
     rename = {x: next(after) for x, _ in counts.most_common()}
     payload = TOKEN.sub(lambda m: rename.get(m[0], m[0]), payload)
+    payload = remove_costly_definitions(payload)
     tokens = [rename.get(x, x) for x in tokens]
     # Headers are separate. The preprocessor must recover the same token
     # sequence, including class names in the label strings and ABI symbols.

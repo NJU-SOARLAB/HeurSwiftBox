@@ -3,6 +3,7 @@
 #include "filter.hpp"
 #include "words.hpp"
 #include "packed_templates.hpp"
+#include "border.hpp"
 #include <limits>
 
 namespace sb {
@@ -134,6 +135,9 @@ struct Model {
     int dim = 0;
     float shared[18]{};
     Buffer<float> adjustment;
+#ifndef SB_COCO80
+    Buffer<float> localization;
+#endif
     bool load(const void *data, size_t bytes) {
         if (!data || bytes < 36 || bytes > 32u * 1024 * 1024 || std::memcmp(data, "SBX", 3) != 0)
             return false;
@@ -153,6 +157,12 @@ struct Model {
         head.trees = int(r.u32());
         head.depth = int(r.u32());
         unsigned flags = r.u32();
+#ifndef SB_COCO80
+        bool refine = (flags & 256) != 0;
+        if (refine && !(flags & 128))
+            return false;
+        flags &= ~256U;
+#endif
         if ((flags & ~143U) != 112U)
             return false;
         int projection_bits = int(flags & 15);
@@ -207,6 +217,15 @@ struct Model {
             if (!r.packed(adjustment, NCLS == 20 ? 29 : 9, NCLS, 6, false))
                 return false;
         }
+#ifndef SB_COCO80
+        if (refine) {
+            localization.resize(EDGE_STEPS * STEP_SIZE);
+            for (int i = 0; i < EDGE_STEPS * STEP_SIZE; i++) {
+                int j = i % STEP_SIZE;
+                localization[i] = (int(r.get()) - 128) / (j < 60 ? 768.f : j < 196 ? 4096.f : 1024.f);
+            }
+        }
+#endif
         return r.valid && r.p == r.end;
     }
 };

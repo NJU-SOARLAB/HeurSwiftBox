@@ -12,6 +12,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 from swiftbox import Detector
+from swiftbox_mini import MiniDetector
 from swiftmask import Segmenter, GENERIC
 from detect import COLORS
 
@@ -32,6 +33,11 @@ def run(args):
     engine = Segmenter(args.mask_library, wasm=args.wasm_mask).prepare(im)
     if args.boxes:
         selected = [(tuple(box), GENERIC, "region", None) for box in args.boxes]
+    elif args.s10:
+        d = MiniDetector("s10", threshold=args.threshold, library=args.library)
+        selected = [
+            (tuple(b[:4]), b.label, d.names[b.label], b.score) for b in d.detect(im)
+        ]
     else:
         with Detector(
             args.model, preset=args.mode, threshold=args.threshold, library=args.library
@@ -106,8 +112,12 @@ if __name__ == "__main__":
     p.add_argument(
         "--mode", choices=("fast", "balanced", "detail", "quality"), default="quality"
     )
-    p.add_argument("--model", type=Path)
-    p.add_argument("--threshold", type=float, default=0.40)
+    models = p.add_mutually_exclusive_group()
+    models.add_argument("--model", type=Path)
+    models.add_argument(
+        "--s10", action="store_true", help="Use the standalone compact CPU detector"
+    )
+    p.add_argument("--threshold", type=float)
     p.add_argument("--library", type=Path)
     p.add_argument(
         "--wasm-mask",
@@ -116,6 +126,8 @@ if __name__ == "__main__":
     )
     p.add_argument("--mask-library", type=Path)
     args = p.parse_args()
+    if args.threshold is None:
+        args.threshold = 0.28 if args.s10 else 0.40
     try:
         run(args)
     except (OSError, ValueError) as exc:

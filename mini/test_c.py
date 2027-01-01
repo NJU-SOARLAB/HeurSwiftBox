@@ -2,6 +2,7 @@
 
 import argparse
 import ctypes as C
+import hashlib
 from concurrent.futures import ThreadPoolExecutor
 import json, sys, threading
 from pathlib import Path
@@ -9,27 +10,18 @@ import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "training"))
+sys.path[:0] = [str(ROOT / "training"), str(ROOT / "python")]
 from data import dataset, evaluate, NAMES
+from swiftbox_mini import MULTIPLE, RASTERS, WORKSPACE
 
 cv2.setNumThreads(1)
 RELEASE = ROOT / "mini/release"
-FIXED = {
-    "c100": 512,
-    "pin": 512,
-    "pin-x64": 512,
-    "c320": 568,
-    "seed": 576,
-    "seed-x64": 576,
-    "fold": 576,
-    "sweep": 576,
-    "weave": 576,
-    "grain": 576,
-}
+FIXED = {name: wh[0] for name, wh in RASTERS.items()}
+FIXED.update({name + "-x64": FIXED[name] for name in ("pin", "seed")})
 
 
 def height(name):
-    return 512 if name in ("pin", "pin-x64") else 320
+    return RASTERS.get(name.removesuffix("-x64"), (0, 320))[1]
 
 
 def pin_rows(raw):
@@ -56,7 +48,10 @@ def detector(name):
     f = C.CDLL(str(ROOT / "build/mini" / f"{name}.so")).d
     f.restype = None
     f.argtypes = (
-        [C.c_void_p] + ([] if name in FIXED else [C.c_int, C.c_int]) + [C.c_void_p]
+        [C.c_void_p]
+        + ([] if name in FIXED else [C.c_int, C.c_int])
+        + [C.c_void_p]
+        + ([C.c_void_p] if name in WORKSPACE else [])
     )
     return f
 
@@ -73,7 +68,8 @@ class Wasm:
 
     def run(self, rgba, fixed, slots, name):
         n = rgba.nbytes
-        end = self.base + n + 20 * slots
+        work = self.base + n + 20 * slots
+        end = work + WORKSPACE.get(name, 0)
         room = self.memory.data_len(self.store)
         if end > room:
             self.memory.grow(self.store, (end - room + 65535) // 65536)
@@ -89,14 +85,20 @@ class Wasm:
                 C.string_at(ptr + self.base + n, 160), dtype="<u4"
             ).reshape(20, 2)
         args = [] if fixed else [rgba.shape[1], rgba.shape[0]]
-        self.invoke(self.store, self.base, *args, self.base + n)
+        self.invoke(
+            self.store,
+            self.base,
+            *args,
+            self.base + n,
+            *([work] if name in WORKSPACE else []),
+        )
         return np.frombuffer(
             C.string_at(ptr + self.base + n, 20 * slots), dtype="<f4"
         ).reshape(slots, 5)
 
 
 def run_one(name, photos, cfg):
-    slots = 60 if name in ("sweep", "weave") else 20
+    slots = 60 if name in MULTIPLE else 20
     fixed = name in FIXED
     asm = (
         detector(name + "-x64")
@@ -136,6 +138,10 @@ def run_one(name, photos, cfg):
             words = np.empty((20, 2), "u4")
             f(words.ctypes.data, pix.ctypes.data)
             out = pin_rows(words)
+        elif name in WORKSPACE:
+            if not hasattr(local, "work"):
+                local.work = C.create_string_buffer(WORKSPACE[name])
+            f(pix.ctypes.data, out.ctypes.data, local.work)
         else:
             f(pix.ctypes.data, *args, out.ctypes.data)
         if asm:
@@ -193,6 +199,42 @@ def run_one(name, photos, cfg):
         )
 
     result = report(photos, pred)
+    if name in WORKSPACE:
+        result["workspace_bytes"] = WORKSPACE[name]
+    if name in WORKSPACE or name == "weave":
+        result["source_sha256"] = hashlib.sha256(
+            (RELEASE / f"{name}.c").read_bytes()
+        ).hexdigest()
+        result["wasm_sha256"] = hashlib.sha256(wasm_file.read_bytes()).hexdigest()
+        result["ranking_iou75"] = evaluate(photos, pred, overlap=0.75, verbose=False)
+        if cfg.prediction_dir or (cfg.predictions and name == "s10"):
+            output = (
+                cfg.prediction_dir / f"{name}-{cfg.split}.npz"
+                if cfg.prediction_dir
+                else cfg.predictions
+            )
+            if not str(output).endswith(".npz"):
+                output = Path(str(output) + ".npz")
+            np.savez_compressed(
+                output,
+                detections=np.concatenate(pred),
+                counts=[len(b) for b in pred],
+            )
+            result["prediction_sha256"] = hashlib.sha256(
+                output.read_bytes()
+            ).hexdigest()
+            if cfg.prediction_dir:
+                metadata = dict(
+                    **result,
+                    preset="fixed",
+                    model=name + ".c",
+                    split=cfg.split,
+                    threshold=cfg.threshold,
+                    build_hash=result["wasm_sha256"],
+                )
+                output.with_suffix(".json").write_text(
+                    json.dumps(metadata, indent=2) + "\n"
+                )
     result["max_per_class"] = slots // 20
     chosen = [i for i, im in enumerate(photos) if min(im.width, im.height) >= 320]
     result["native_320"] = report(
@@ -240,7 +282,20 @@ if __name__ == "__main__":
     p.add_argument("--threshold", type=float, default=0.28)
     p.add_argument("--native-only", action="store_true")
     p.add_argument("--save", type=Path)
+    group = p.add_mutually_exclusive_group()
+    group.add_argument(
+        "--predictions", type=Path, help="Save the S10 detections for automatic mask AP"
+    )
+    group.add_argument(
+        "--prediction-dir",
+        type=Path,
+        help="Save Weave and S10 predictions with sidecars for audits",
+    )
     args = p.parse_args()
+    if args.prediction_dir:
+        if args.native_only:
+            p.error("--prediction-dir requires full C/Wasm verification")
+        args.prediction_dir.mkdir(parents=True, exist_ok=True)
     photos = dataset(args.split)[: args.limit]
     results = dict(
         split=args.split,

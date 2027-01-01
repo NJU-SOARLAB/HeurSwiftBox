@@ -537,7 +537,22 @@ int sb_detect(sb_detector *h, const unsigned char *src, int width, int height, i
 #if defined(__cpp_exceptions)
     try {
 #endif
+#ifdef SB_COCO80
         return h->dispatch(src, width, height, stride, fmt, o, out, cap);
+#else
+        int n = h->dispatch(src, width, height, stride, fmt, o, out, cap);
+#ifdef SB_BROWSER
+        auto &m = *h->active;
+#else
+        auto &m = h->m;
+#endif
+        if (!m.localization.empty()) {
+            sb::Border border{src, width, height, stride, 3 + (fmt >> 1)};
+            for (int i = 0; i < n; i++)
+                border.refine(out[i], m.localization.data());
+        }
+        return n;
+#endif
 #if defined(__cpp_exceptions)
     } catch (...) {
         return -2;

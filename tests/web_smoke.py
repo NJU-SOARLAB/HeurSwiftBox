@@ -137,7 +137,7 @@ const waitFor=(ready)=>new Promise((resolve,reject)=>{
   assert(state.active.some(b=>english[b.label]==='bicycle'),'return to original');
   assert(state.cut===.28,'restore the manual threshold for this detector only');
   assert(!state.stream,'camera is inactive');
-  for(const id of ['c100','pin','seed','weave']){
+  for(const id of ['c100','pin','seed','weave','s10']){
     const a=byId(id+'Page'),v=variants[id];
     assert(a.download===id+'.html'&&a.href.endsWith(v.tiny),'single-file download');
     assert(base64(v.tiny).length===v.pageSize,'whole page byte count');
@@ -215,11 +215,12 @@ with tempfile.TemporaryDirectory() as d:
         page.set_viewport_size(dict(width=320, height=730))
         page.locator("#compareTitle").click()
         rows = page.locator("#compareRows button")
-        assert rows.count() == 14
+        assert rows.count() == 15
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         assert "C100" in rows.first.inner_text()
         assert (
-            str((root / "mini/release/c100.c").stat().st_size) in rows.first.inner_text()
+            str((root / "mini/release/c100.c").stat().st_size)
+            in rows.first.inner_text()
         )
         assert page.evaluate(
             "Array.from(document.querySelectorAll('#compareRows button')).every(b=>b.scrollWidth<=b.clientWidth+1)"
@@ -231,6 +232,11 @@ with tempfile.TemporaryDirectory() as d:
         wait_for("modelName==='swiftbox'&&state.ready&&!state.busy")
         print("PASS 320 px model table, file sizes and one-click switching")
         page.locator("#quick").click()
+        wait_for("modelName==='s10'&&state.ready&&!state.busy")
+        assert page.evaluate(
+            "engine.codeBytes===variants.s10.wbytes && engine.paramBytes===0 && variants.s10.cbytes<=10000 && variants.s10.wbytes<=10000"
+        )
+        page.locator("#variant").select_option("c100")
         wait_for("modelName==='c100'&&state.ready")
         assert page.evaluate(
             "engine.codeBytes===variants.c100.wbytes && engine.paramBytes===0"

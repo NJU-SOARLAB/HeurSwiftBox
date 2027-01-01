@@ -5,6 +5,7 @@
 #include "words.hpp"
 #include "context.hpp"
 #include "filter.hpp"
+#include "border.hpp"
 #include <random>
 #include <chrono>
 
@@ -336,6 +337,28 @@ static A design(A rect, A scores, A stats, A edges, A sizes, Arr<int> starts, in
 }
 
 PYBIND11_MODULE(_sb, m) {
+#ifndef SB_COCO80
+    m.def("profiles", [](Arr<byte> pixels, A boxes) {
+        if (pixels.ndim() != 3 || pixels.shape(2) != 3 || pixels.shape(0) < 1 || pixels.shape(1) < 1 ||
+            pixels.shape(0) > 65536 || pixels.shape(1) > 65536 || boxes.ndim() != 2 ||
+            boxes.shape(1) != 6)
+            throw py::value_error("expected BGR and rows of x0,y0,x1,y1,class,score");
+        int n = int(boxes.shape(0)), w = int(pixels.shape(1)), h = int(pixels.shape(0));
+        A out({n, 4, EDGE_PROFILE});
+        auto *p = out.mutable_data();
+        const float *b = boxes.data();
+        Border border{pixels.data(), w, h, w * 3, 3};
+        py::gil_scoped_release release;
+        for (int i = 0; i < n; i++, b += 6) {
+            if (!(b[0] >= 0 && b[1] >= 0 && b[0] < b[2] && b[1] < b[3] && b[2] <= w && b[3] <= h &&
+                  b[5] >= 0 && b[5] <= 1))
+                throw py::value_error("invalid detection");
+            for (int k = 0; k < 4; k++, p += EDGE_PROFILE)
+                border.profile(b, b[5], k, p);
+        }
+        return out;
+    });
+#endif
     m.def("design", &design);
     m.def("reduce", &reduce);
     m.attr("ROOT_DIM") = ROOT_DIM;

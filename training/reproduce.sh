@@ -31,7 +31,7 @@ stage dedup python -u training/extra.py
 refit() (
   local key=$1 dest=$SB_WORK k=24 bits=4 trees=166 steps=80 rate=.20
   case "$key" in
-    swiftbox) k=48;bits=5;trees=172;rate=.195;;
+    swiftbox) k=48;bits=5;trees=150;rate=.205;;
     nano) k=10;trees=68;steps=48;rate=.285;;
   esac
   export SB_WORK="$dest/fit-$key"
@@ -55,17 +55,26 @@ refit() (
   stage hardwide python -u training/mine.py --wide --positives --source a9 --save hardwide --jobs "$jobs" --per-image 6
   stage fswide python -u training/samples.py --name fswide --split 12trainval "${common[@]}" --wide --batch 32 --n 260 --pool 2450 --bg 7 --pos 3
   stage csw python -u training/samples.py --name csw --split 07train "${common[@]}" --wide --batch 20 --n 324 --pool 3020 --eval
-  stage mix python -u training/experiment.py "${fit[@]}" --save mix --trees 172 --lr .195 --extra hard1:1.2 coextra:.69 hardwide:1.45 fswide:.96
-  stage ternary python -u training/compact.py --source mix --save final --cache fsf --bits 3 --ternary --samples 49152 --jobs 7 --loops 8 --reg .19
+  if [[ $key == swiftbox ]]; then
+    # End the first solver process before allocating a second full feature matrix.
+    stage mix-pair-base python -u training/paired_fit.py base
+    stage mix-pair-focused python -u training/paired_fit.py focused
+    stage mix-pair python -u training/paired_fit.py blend
+    stage sparse-pair python -u training/compact.py --source mix --save final --cache fsf --bits 3 --ternary --samples 49152 --jobs 7 --loops 10 --reg .17 --zero-limit .61
+  else
+    stage mix python -u training/experiment.py "${fit[@]}" --save mix --trees 172 --lr .195 --extra hard1:1.2 coextra:.69 hardwide:1.45 fswide:.96
+    stage ternary python -u training/compact.py --source mix --save final --cache fsf --bits 3 --ternary --samples 49152 --jobs 7 --loops 8 --reg .19
+  fi
   stage forest python -u training/experiment.py --name fsf --save final --resume --cal-wide csw --trees "$trees" --lr "$rate" --short --jobs 7
   stage encode python training/export.py final --steps "$steps" --trees "$trees"
-  local cross=()
   if [[ $key == swiftbox ]]; then
     "${CXX:-c++}" -std=c++17 -O3 -ffast-math -DNDEBUG -fPIC -shared -Iinclude -Isrc \
       -DSB_CALIBRATION_VIEWS src/core.cpp -o "$SB_WORK/views.so"
-    cross=(--cross-library "$SB_WORK/views.so")
+    stage calibrate-pair python -u training/calibrate.py "$SB_WORK/final-v8.sbx" "$SB_WORK/adjusted.sbx" --library "$SB_WORK/views.so" --reg 90 --cross-library "$SB_WORK/views.so" --cross-weight .5 --jobs "$jobs"
+    stage localize python -u training/localize.py "$SB_WORK/adjusted.sbx" "$dest/$key.sbx" --library "$runtime" --jobs "$jobs"
+  else
+    stage adjust python -u training/calibrate.py "$SB_WORK/final-v8.sbx" "$dest/$key.sbx" --library "$runtime" --jobs "$jobs"
   fi
-  stage adjust python -u training/calibrate.py "$SB_WORK/final-v8.sbx" "$dest/$key.sbx" --library "$runtime" --jobs "$jobs" "${cross[@]}"
   sha256sum "$dest/$key.sbx"
   stage validation python -u tools/eval_voc.py --lib "$runtime" --model "$dest/$key.sbx" --split dev --jobs "$jobs" --preset quality --short --save "$dest/dev-$key"
 )

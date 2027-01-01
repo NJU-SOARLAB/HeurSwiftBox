@@ -16,9 +16,10 @@ From the repository root on Linux, install NumPy and OpenCV, then build the nati
 sh tools/build_native.sh
 python tools/segment.py examples/cyclist.jpg --out work/street
 python tools/segment.py examples/cat.png --box 10 5 390 292 --out work/cat
+python tools/segment.py --s10 examples/cyclist.webp --out work/s10
 ```
 
-The second command skips detection. With the optional Python package `wasmtime`, add `--wasm-mask` to run the exact browser mask kernel. From Python, pass a crop-sized signed seed array to refine a manual prompt.
+The `--box` command skips detection. With the optional Python package `wasmtime`, add `--wasm-mask` to run the exact browser mask kernel. From Python, pass a crop-sized signed seed array to refine a manual prompt.
 
 ```python
 import sys
@@ -38,6 +39,19 @@ cv2.imwrite("rider.png", result.cutout(image))
 ```
 
 ## Measurements
+
+### Automatic instance masks
+
+These runs use each detector's own boxes and labels, without manual corrections. A control fills the same rectangles in the same score order. The VOC test has 210 images and 607 annotated instances. COCO uses all 5,000 val2017 images and the 20 categories shared with VOC.
+
+| Detector | VOC filled mAP@50 | VOC mask mAP@50 | COCO filled AP50 | COCO mask AP50 | COCO mask AP50:95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [S10](../mini/s10/README.md) | 14.84% | [18.98%](../reports/masks/voc07-test-s10.json) | 4.75% | [6.93%](../reports/masks/coco-val-s10.json) | 2.92% |
+| Standard Max | 23.97% | [35.78%](../reports/masks/voc07-test-auto.json) | 7.40% | [13.01%](../reports/masks/coco-val-auto.json) | 5.16% |
+
+Including detection, S10 uses 10,827 B of C or 11,505 B of Wasm. Standard Max uses 60,916 B of C/C++ and parameters, or 74,336 B of Wasm and parameters. The COCO runs retain all scores, including 456 empty masks from 300,000 S10 predictions and 264 from 177,689 Standard predictions.
+
+### Supplied rectangles
 
 The following measurements use the shipped Wasm. Each prompt is the tight box around the visible instance. Pixels marked 255 are ignored. The score is the arithmetic mean of instance IoUs including empty results, with one vote per annotated instance. Automatic mask AP includes detection errors and uses a separate evaluation.
 
@@ -72,6 +86,7 @@ python tools/eval_wasm.py --split test --preset quality --save work/max
 python tools/eval_masks.py --predictions work/max.npz --save work/voc-masks.json
 python tools/eval_coco.py --shared --wasm build/swiftbox.wasm --model models/swiftbox.sbx \
     --preset quality --threshold .40 --cache work/cache --mask-report work/coco-masks.json
+python tools/eval_coco.py --s10 --threshold .28 --cache work/cache --mask-report work/coco-s10-masks.json
 python tests/masks_coco.py
 ```
 
@@ -79,4 +94,4 @@ python tests/masks_coco.py
 
 SwiftMask 用一个矩形框提示程序抠出物体，也可逐个处理检测器输出的框。完整 C 源码为 999 B，含 21 个先验值。Wasm 为 1,512 B，无导入函数。两个数字都单独计算分割程序，目标检测、编解码、网页和工作内存另计。
 
-先运行 `sh tools/build_native.sh`，然后用上面的 `tools/segment.py` 示例。省略 `--box` 会自动检测，指定框则直接分割。需要修正时传入与框等大的有符号字节数组，前景填 1，背景填 −1，其他位置填 0。表中列出的两项提示分割成绩使用真实框，第三个分数还提供了真实类别。头发、车轮辐条、近似背景色和框外部分容易丢失。
+先运行 `sh tools/build_native.sh`，然后用上面的 `tools/segment.py` 示例。省略 `--box` 会自动检测，指定框则直接分割。需要修正时传入与框等大的有符号字节数组，前景填 1，背景填 −1，其他位置填 0。第一张表用于评估从检测到分割的整体效果，漏检和误检都计入。第二张表给定真实框，最后一列还提供真实类别。头发、车轮辐条、近似背景色和框外部分容易丢失。

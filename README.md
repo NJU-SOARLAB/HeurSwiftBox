@@ -1,14 +1,21 @@
 # HeurSwiftBox
 
-**Heuristic Learning for compact object detection on CPUs and in browsers.** [Live demo](https://www.soar-lab.org/swiftbox/) · [English quick start](docs/quickstart.md) · [Source](https://github.com/NJU-SOARLAB/HeurSwiftBox)
+**Heuristic Learning for compact object detection and instance segmentation on CPUs.** [Live demo](https://www.soar-lab.org/swiftbox/) · [S10 under 10 kB](https://www.soar-lab.org/swiftbox/?model=s10) · [English quick start](docs/quickstart.md)
 
 SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程序，给日常照片和视频中的物体画框。输出包含类别、原图坐标和排序分数，识别全程在本机 CPU 完成。
 
 [打开手机演示](https://www.soar-lab.org/swiftbox/) · [含参 C++ 源码包](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) · [精度与体积交互图](reports/tradeoff.html) · [实测与限制](docs/report.md) · [算法原理](docs/method.md) · [复现实验](docs/training.md)
 
-标准版有 **35,822 字节**模型参数。含参数的便携 C++ 源码共 **61,397 字节**，浏览器执行的 SIMD Wasm 加参数共 **73,356 字节**。完整字节清单见 [sizes.json](reports/sizes.json)。
+**[S10](mini/s10/README.md) 把 20 类检测器放进了一个 9,828 字节的 C 文件。** [源码](mini/release/s10.c)包含全部参数。浏览器只需下载 [9,993 字节的 Wasm](mini/release/s10.wasm) 即可运行检测核心。S10 处理 512×384 RGBA 图像，每类最多输出三个框。独立的[极简相机网页](https://www.soar-lab.org/swiftbox/s10.html)连同界面和内嵌程序共 16,686 字节。
 
-用网页发布的 Wasm 在 VOC 2007 测试集 4,952 张照片上评测，高精度档的 20 类 mAP@50 为 **42.40%**（11 点法）。默认显示阈值 0.40 时，精确率 68.35%，召回率 31.00%。在更复杂的 COCO val2017 全部 5,000 张照片上，同样 20 类的官方 AP50 为 16.79%。小目标、相互遮挡和密集场景容易漏检。
+手机首页默认使用精度更高的标准版 Max。下表按未压缩的文件字节数计，源码和 Wasm 分别包含全部推理参数。精度取发布的 Wasm 在 VOC 2007 测试集 4,952 张图上的 11 点法 mAP@50，以及 COCO val2017 全部 5,000 张图上 20 个共有类别的官方 AP50。
+
+| 在线试用 | 含参数源码 | 含参数 Wasm | VOC 检测 | COCO 检测 |
+| --- | ---: | ---: | ---: | ---: |
+| [S10](https://www.soar-lab.org/swiftbox/?model=s10) | C · 9,828 B | 9,993 B | [25.04%](reports/mini/eval.json) | [8.98%](reports/coco/web-shared-s10.json) |
+| [标准版 Max](https://www.soar-lab.org/swiftbox/) | C++ · 59,917 B | 72,824 B | [44.74%](reports/web/swiftbox-quality.json) | [17.56%](reports/coco/web-shared-swiftbox.json) |
+
+标准版的 33,033 B 模型已计入上表。默认分数阈值 0.40 时，VOC 精确率 70.33%，召回率 32.16%。S10 使用阈值 0.28，分别为 50.91% 和 18.33%。小物体、相互遮挡和密集场景容易漏检。完整[体积清单](reports/sizes.json)单列各个文件，运行内存和图像解码另计。
 
 ![演示照片上的人和自行车](reports/cyclist.jpg)
 
@@ -16,7 +23,7 @@ SwiftBox 系列采用 Heuristic Learning 思路，用很小的非神经网络程
 
 [手机上试用分割](https://www.soar-lab.org/swiftbox/?task=segment)　可以从检测结果选中一个物体，或自行框选。用前景、背景画笔修正边沿，下载透明抠图、黑白蒙版或 JSON。网页在本机处理照片，分割程序按需加载。
 
-[SwiftMask](mask/README.md) 用 **999 B** 的独立 C 源码按框生成逐实例掩码，WebAssembly 为 **1,512 B**。数值仅包含分割器。VOC 2007 的 607 个实例给定真实框时平均 IoU 为 73.79%，再给定类别为 75.27%。在 Linux 上构建后运行 `python tools/segment.py examples/cyclist.jpg --out work/demo` 即可自动检测并导出透明 PNG。
+[SwiftMask](mask/README.md) 用 **999 B** 独立 C 源码按框生成逐实例掩码，WebAssembly 为 **1,512 B**。[S10 加分割](https://www.soar-lab.org/swiftbox/?model=s10&task=segment)合计 10,827 B 源码或 11,505 B Wasm。VOC 2007 分割测试集有 210 张图片、607 个实例。包含检测错误时，掩码 mAP@50 在 S10 上为 [18.98%](reports/masks/voc07-test-s10.json)，在标准版上为 [35.78%](reports/masks/voc07-test-auto.json)。给定真实框时，分割器本身的平均 IoU 为 73.79%，再给定类别为 75.27%。
 
 ## 怎么选
 
@@ -70,6 +77,9 @@ python tools/detect.py --library ./libportable.so --mode quality --threshold .40
 python tools/detect.py --mode detail --out boxes.png examples/cat.png
 python tools/detect.py --mode quality --threshold .40 --out annotated.mp4 --json boxes.jsonl clip.mp4
 python tools/detect.py --camera 0 --mode fast --show
+python tools/compact_detect.py --model s10 examples/cyclist.webp
+python tools/segment.py --s10 examples/cyclist.webp --out work/s10-masks
+python tools/segment.py examples/cyclist.webp --threshold .40 --out work/standard-masks
 python tools/compact_detect.py --model weave examples/cyclist.jpg
 python tools/compact_detect.py --model c100 examples/cyclist.jpg
 python tools/compact_detect.py --model pin --assembly examples/cyclist.jpg
@@ -97,6 +107,7 @@ with Detector(preset="quality", threshold=0.40) as detector:
 | [src](src) · [include](include) | 可读的 C++ 实现、C 接口和命令行程序 |
 | [models](models) · [portable](portable) | 完整二进制参数与压缩后的便携推理源码 |
 | [mini](mini) · [mini/release](mini/release) | C 模板与拟合程序、含参数的独立 C 文件及对应的 Wasm |
+| [S10](mini/s10) · [SwiftMask](mask) | 紧凑检测器、按框分割器、C 接口与拟合说明 |
 | [web](web) · [tiny](tiny) | 手机页面、Wasm 入口、单文件生成器与极简成品 |
 | [training](training) · [tools](tools) | 训练、量化、评估、字节统计及推理示例 |
 | [tests](tests) · [reports](reports) | 自动化测试、真实数据评测、内存与延时记录 |

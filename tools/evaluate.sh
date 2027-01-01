@@ -8,7 +8,7 @@ export PYTHONPATH="$PWD/training:$PWD/python:$PWD/tools${PYTHONPATH:+:$PYTHONPAT
 export OPENBLAS_NUM_THREADS=1
 destination=${SB_OUTPUT:-$SB_WORK/evaluation}
 jobs=${SB_JOBS:-8}
-mkdir -p "$destination"/{voc,coco,mini,web}
+mkdir -p "$destination"/{voc,coco,mini,web,masks}
 case "${1:-all}" in
   all|voc|coco|mini|web|web-coco) ;;
   *) echo 'Usage: bash tools/evaluate.sh [voc|coco|mini|web|web-coco|all]' >&2;exit 2;;
@@ -46,16 +46,19 @@ if [[ ${1:-all} = all || ${1:-all} = mini ]];then
   else
     grep '  mini/release/' reports/mini/programs.sha256 | sha256sum -c -
   fi
-  python -u mini/test_c.py --jobs "$jobs" --split test --save "$destination/mini/eval.json" "${extra[@]}"
+  python -u mini/test_c.py --jobs "$jobs" --split test --save "$destination/mini/eval.json" --predictions "$destination/mini/s10-test.npz" "${extra[@]}"
+  python -u tools/eval_masks.py --predictions "$destination/mini/s10-test.npz" --jobs "$jobs" --save "$destination/masks/voc07-test-s10.json"
 fi
 if [[ ${1:-all} = all || ${1:-all} = web ]];then
   export SB_COCO=0
   python -u tools/eval_wasm.py --split test --preset quality --jobs "$jobs" --cache "$destination/web/blocks" --save "$destination/web/swiftbox-quality"
   python -u tools/audit_voc.py "$destination/web/swiftbox-quality.npz" --save "$destination/web/audit-quality.json"
+  python -u tools/eval_masks.py --predictions "$destination/web/swiftbox-quality.npz" --save "$destination/masks/voc07-test-auto.json" --jobs "$jobs"
 fi
 if [[ ${1:-all} = all || ${1:-all} = web-coco ]];then
   cfg=(--preset quality --jobs "$jobs" --cache "$destination/coco/web-blocks")
-  python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox.wasm --model models/swiftbox.sbx --shared --threshold .40 --save "$destination/coco/web-shared-swiftbox.json"
+  python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox.wasm --model models/swiftbox.sbx --shared --threshold .40 --save "$destination/coco/web-shared-swiftbox.json" --mask-report "$destination/masks/coco-val-auto.json"
   python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox80.wasm --model models/coco80.sbx --threshold .28 --save "$destination/coco/web-coco80.json"
   python -u tools/eval_coco.py "${cfg[@]}" --wasm build/swiftbox80.wasm --model models/coco80.sbx --shared --threshold .28 --save "$destination/coco/web-shared-coco80.json"
+  python -u tools/eval_coco.py --s10 --jobs "$jobs" --cache "$destination/coco/web-blocks" --threshold .28 --save "$destination/coco/web-shared-s10.json" --mask-report "$destination/masks/coco-val-s10.json"
 fi

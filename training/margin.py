@@ -64,13 +64,13 @@ def factor(xp, gram):
     return solve
 
 
-def fit(x, Y, w, cfg, xp=None):
+def fit(x, Y, w, cfg, xp=None, *, normalize=preprocess):
     if xp is None:
         xp = backend()
     t0 = time.monotonic()
     n, d = x.shape
     print("examples", n, d, "backend", xp.__name__, flush=True)
-    mu, scale = preprocess(x, xp, cfg)
+    mu, scale = normalize(x, xp, cfg)
     zz = xp.empty((n, d), xp.float16)
     y = xp.asarray(Y, xp.float32)
     ws = xp.sqrt(xp.asarray(w, xp.float32))[:, None]

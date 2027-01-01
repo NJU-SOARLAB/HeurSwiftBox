@@ -36,9 +36,9 @@ data/
 - 20 类训练使用 VOC 2012 trainval 的 11,540 张照片及其翻转视图。VOC 2007 train 的 2,501 张图用于候选框与分数校准。VOC 2007 val 的 2,510 张图用于比较候选程序。VOC 2007 test 的 4,952 张图只用于冻结版本的报告和去重检查。
 - 20 类主系列还使用 COCO train2017 中类别重叠的 46,000 张图。先保留至少有一个非 crowd 目标、其面积平方根占照片面积平方根至少 0.135 的照片。再从 77,015 张合格照片中剔除 18 张疑似近重复。去重时将图像缩到 32×32 灰度，取 DCT 左上角 8×8 系数的中位数二值指纹，对 VOC 2007 val、test 的原图与左右翻转图排除位差小于等于 7 的照片。这里只用像素和图片清单，不读保留集的类别或框。这个筛查无法保证排除所有近重复。
 - COCO 80 类版按 train2017 图像 ID 对 20 取余。0 用于校准，1 用于选择超参数，其余用于拟合。内部校准和开发分别使用原 ZIP 前 60,000 个 JPEG 中的 2,998 张和 3,066 张。拟合划分覆盖整个训练归档。按前 60,000 张、接下来 24,000 张和剩余部分取出 53,936、21,542、30,927 张，合计 106,405 张。最后一组用五种较大的网格，中间一组另采困难样本。三值压缩使用 `--zero-limit .60`。最终用全部 5,000 张 val2017 图片和官方 pycocotools 计算边界框指标。
-- 11 款独立 C 程序使用 VOC 的训练图片，验证集选规则，测试集只用于报告。各自的搜索和拟合代码均在 `mini/`。示例骑行照片和猫照片只参与功能检查。
+- 12 款独立 C 程序使用 VOC 的训练图片，验证集选规则。S10 也使用上面筛选的 46,000 张 COCO 训练图。各自的搜索和拟合代码均在 `mini/`。骑行照片和猫照片用于功能检查。掩码实验还需解压 VOC 的 `ImageSets/Segmentation`、`SegmentationClass` 和 `SegmentationObject`。SwiftMask 拟合时排除文件名以 `2007_` 开头的 2012 分割照片。
 
-标准版另从 COCO train2017 的完整归档中使用 ID 对 20 取余为 0 的 5,917 张照片做跨场景校准。它们全部通过了同样的像素去重筛查。即使图片里没有重合类别也保留，用于估计误报。通过对 20 取余为 1 的 3,066 张开发图选择混合比例。选定后，再用归档第 60,001 张 JPEG 起、同属余数 1 的另外 2,899 张做复核。这两批内部检查使用 VOC 式匹配，不能直接与官方 COCO AP 比较。
+标准版另从 COCO train2017 的完整归档中使用 ID 对 20 取余为 0 的 5,917 张照片做跨场景校准。它们全部通过了同样的像素去重筛查。即使图片里没有重合类别也保留，用于估计误报。另一组余数为 1 的照片用于开发。V11 的选择过程抽取了其中 1,750 张，范围与归档第 60,001 张 JPEG 起的 2,899 张复核图有交集。这一组结果只作内部诊断，采用 VOC 式匹配。正式跨数据集评测另用 COCO val2017 的全部 5,000 张图和 COCOeval。
 
 训练时要额外保存局部特征。一次拟合标准版的临时文件约 32 GiB，多个模型的缓存会累积。磁盘有限时，逐项运行并将 `SB_WORK` 设到有足够空间的独立目录。
 
@@ -49,9 +49,11 @@ cmake -S . -B out -DSB_EXTRA=ON -DSB_FOOTPRINT=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build out --parallel 4
 ctest --test-dir out --output-on-failure
 mkdir -p build
-cp out/libswiftbox.so out/libswiftbox80.so build/
+cp out/libswiftbox.so out/libswiftbox80.so out/libswiftmask.so build/
 cp out/swiftbox out/swiftbox-mini out/swiftbox-nano out/swiftbox-80 build/
 python tools/amalgamate.py
+./out/footprint models/nano.sbx models/pocket.sbx models/swiftbox.sbx
+./out/footprint80 models/coco80.sbx
 ```
 
 `-DSB_PORTABLE=ON` 关闭 x86 专用优化，适合与压缩版 C++ 源码逐项比较。用 `-DSB_NO_AVX512=ON` 可单独检查 AVX2 路径。调试时可配置 `-DSB_ASAN=ON` 同时检查越界和未定义行为。发布版 Linux 可执行文件已用 `strip --strip-unneeded` 去掉调试符号。ARM 等其他架构需从源码构建。
@@ -66,6 +68,8 @@ export WASM_OPT="$SB_WORK/web-tools/node_modules/.bin/wasm-opt"
 export TERSER="$SB_WORK/web-tools/node_modules/.bin/terser"
 bash web/build.sh --extra
 sh mini/build.sh
+python mask/build.py --check
+python mini/s10/package.py --check --readable "$SB_WORK/s10-readable.c"
 sh mini/pin/build.sh
 sh mini/seed/build.sh
 python web/tiny.py
@@ -95,9 +99,13 @@ bash mini/reproduce.sh all
 3. 用第一版模型采集高分背景和得分偏低的正例。加入 COCO 重合类别的训练样本，再在较大尺度上进行第二轮挖掘。用五种额外尺度生成训练窗口，七种额外尺度采集困难窗口。
 4. 按 64 个系数分组，从训练样本估计特征协方差，迭代选择三值系数和缩放值，减小量化前后的打分差。控制最终分类精度的是还原后的离散模板。
 5. 用两个尺度分布的独立训练窗口拟合共享决策树。在拟合时第二组窗口权重为 0.72。对每张校准图运行 18 个视图，用几何、同类和异类得分修正最终排序。导出文件含全部常量表、投影、模板和校准参数。
-6. 标准版先在 VOC 2007 train 的等权合并结果上拟合残差，再对 COCO 校准图片使用按分辨率加权的候选框。第二次拟合的正则系数为 260。按共享项、类别偏置和其他项分别混入 15%、50%、35%，再量化一次。`SB_CALIBRATION_VIEWS` 只在训练时导出校正前的加权候选，发布版保持完整的分数修正。
+6. V11 标准版的第 4 步使用 [paired_fit.py](../training/paired_fit.py) 生成的模板。在 1,471,579 个窗口上分别执行 130 轮和 167 轮间隔拟合。分两次启动进程以释放中间矩阵。按每类残差系数的标准差缩放第二组解，混入 72%。三值量化参数为 `--loops 10 --reg .17 --zero-limit .61`。第 5 步的重排树为 150 棵，学习率为 0.205。
+7. 标准版在 VOC 2007 train 和 COCO 校准图片上都使用按分辨率加权的候选框。正则系数分别为 90 和 260。共享项、类别偏置和其他项分别混入第二组的 7.5%、25%、17.5%，再量化一次。`SB_CALIBRATION_VIEWS` 只在训练时导出校正前的加权候选，发布版保持完整的分数修正。
+8. [localize.py](../training/localize.py) 在 VOC 2007 train 的输出框上学习两轮边界修正。每轮按当前框重新计算与标注的重合度，训练下限分别为 0.50 和 0.59，保留 4,743 和 3,656 个匹配框。每轮 202 个有符号单字节参数嵌入 SBX8。V11 加载器兼容不带这段数据的配套小模型。
 
 ### 独立 C 程序的拟合
+
+单独运行 `bash mini/reproduce.sh s10`。独立目录由 `$SB_WORK/compact-fit` 提供。只需重建 S10 时也能直接使用 `SB_WORK="$SB_WORK/s10-run" bash mini/s10/reproduce.sh`。[S10](../mini/s10/README.md) 先估计 10 个局部词和窗口筛选参数，再从训练图及误报中采样。对 1,548,375 个窗口拟合线性模板，利用协方差联合选择三值系数、类别增益和 96 个通道缩放量。最后用 VOC 2007 train 校准各类偏置。共享斜率已取整写入推理公式，拟合脚本打印未取整值供核查。核对记录见 [rebuild.json](../reports/development/rebuild.json)。两种检测器的复现记录均来自同一台机器。
 
 [C100 的拟合脚本](../mini/c100/fit.py) 在 VOC 训练划分搜索每类的一个可打印字符。统计对应条带上红色通道最高位为 1 的像素数，在所有候选边距上计算软 IoU 得分，再对排序较靠前的响应增加权重。位掩码、异或形式和乘数通过验证集比较确定。运行 `bash mini/reproduce.sh c100` 可从图像重新选出 20 个字符并逐字节核对完整源文件。运行 `python tools/check_c100.py --save "$SB_WORK/shuffle.json"` 可独立核对位运算，并在 4,952 张测试照片间整体打乱分数和边距 1,000 次。
 
@@ -106,6 +114,8 @@ Sweep 与 Weave 使用 VOC 2007 train 和 VOC 2012 trainval 共 14,041 张照片
 训练和推理使用不同密度的窗口。发布时只有一个线性模板和一套推理程序。旧模板、追加窗口和原图不会写入 C 字符串。用 `SB_WORK=/path/to/empty-dir bash mini/reproduce.sh sweep` 可以同时重建这两个独立 C 文件并核对字节。
 
 ## 评测与交叉检查
+
+刚克隆 Git 仓库时可以先用 `python tests/release.py --portable` 和 `python tools/sizes.py --check --portable`。它们只需 Python 标准库，跳过 Git 中没有的 Linux 可执行文件与共享库大小。以下两条无选项的校验命令针对附带预编译文件的发行包。
 
 ```sh
 python tools/sizes.py --check
@@ -120,9 +130,22 @@ python tools/check_domain.py --cache "$SB_WORK/transfer-blocks" --save "$SB_WORK
 python tools/bench.py --model models/swiftbox.sbx models/pocket.sbx models/nano.sbx models/coco80.sbx --resolution 640x480 1280x720 --photos 128 --loops 256 --warmup 32 --save "$SB_WORK/latency.json"
 python mini/bench.py --assembly --save "$SB_WORK/mini-latency.json"
 python tools/bench_wasm.py --compare build/swiftbox-scalar.wasm --save "$SB_WORK/wasm-latency.json"
+python tools/bench_wasm.py --s10 --photos 128 --warmup 32 --loops 512 --save "$SB_WORK/s10-latency.json"
 ```
 
 `tools/evaluate.sh` 输出到 `$SB_WORK/evaluation`，也可指定 `SB_OUTPUT`。VOC、COCO 和 Wasm 的分块缓存放在各自的 `blocks` 子目录。保持环境和数据不变即可从中断处继续。升级工具链、重写解码逻辑或更换数据集时请指定新的输出目录。
+
+`web` 和 `mini` 还会在 VOC 2007 分割测试集上用冻结的预测框测掩码 AP。`web-coco` 对标准版和 S10 的相同检测列表分别计算 COCO 边界框、自动掩码和填满框的掩码指标。手工提示的 mIoU 另见 [SwiftMask 指南](../mask/README.md)。若只需要边界框，直接运行对应的 `tools/eval_wasm.py`、`mini/test_c.py` 或 `tools/eval_coco.py` 即可。
+
+以下命令在 0.28 阈值下复核两款紧凑检测器。只重算区间可直接运行 `python tools/paired.py --archive reports/mini/paired.npz`。主系列的 0.40 阈值归档也能用 `--base 旧归档.npz --build v11=预测.npz --archive 新归档.npz` 追加，程序会核对逐图标注数量和阈值。
+
+```sh
+d="$SB_WORK/evaluation/compact"
+python mini/test_c.py --models weave s10 --split test --prediction-dir "$d"
+python tools/audit_voc.py "$d/s10-test.npz" --save "$d/audit-s10.json"
+python tools/paired.py --build "weave=$d/weave-test.npz" "s10=$d/s10-test.npz" \
+  --cut 28 --archive "$d/paired.npz" --save "$d/paired.json"
+```
 
 完成 20 类主模型的拟合后，`$SB_WORK/extra-ids.npy` 会保留所用的 46,000 个 COCO 图片 ID。用以下命令筛查近重复对结果的影响。它不会修改主评测的样本或分数。
 
@@ -144,6 +167,9 @@ bash tests/tiny_bounds.sh
 node tests/wasm.cjs
 node tests/wasm.cjs --stress --save "$SB_WORK/memory.json"
 python tests/web_smoke.py SwiftBox.html
+python tests/masks.py
+python tests/masks_coco.py
+python tests/masks_web.py SwiftBox.html
 python tests/tiny_web.py
 sh training/build.sh
 PYTHONPATH=build:training:tools:python python tests/training_checks.py

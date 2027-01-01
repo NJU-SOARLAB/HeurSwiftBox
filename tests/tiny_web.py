@@ -34,6 +34,8 @@ with sync_playwright() as api:
         ("zh-CN", "pin", "zh"),
         ("en-US", "pin", "en"),
         ("zh-CN", "seed", "zh"),
+        ("en-US", "s10", "en"),
+        ("zh-CN", "s10", "zh"),
         ("en-US", "weave", "en"),
         ("zh-TW", "weave", "zh"),
         ("de-DE", "seed", "en"),

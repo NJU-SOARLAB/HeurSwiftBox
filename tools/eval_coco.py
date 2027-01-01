@@ -20,16 +20,80 @@ from extra import aliases
 from swiftbox import Detector
 
 
+def compact_predictions(images, cfg):
+    """Evaluate the actual, self-contained S10 module with its fixed input ABI."""
+    import cv2
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    import wasmtime as wm
+
+    sys.path.insert(0, str(ROOT / "mini"))
+    from test_c import Wasm
+
+    local = threading.local()
+    engine = wm.Engine()
+    module = wm.Module.from_file(engine, str(cfg.wasm))
+    assert not module.imports
+    digest = hashlib.sha256(cfg.wasm.read_bytes()).hexdigest()
+    labels = np.arange(60, dtype="f") % 20
+
+    def one(im):
+        if not hasattr(local, "net"):
+            local.net = Wasm(wm, engine, module)
+        rgba = cv2.cvtColor(im.pixels(), cv2.COLOR_BGR2RGBA)
+        pixels = cv2.resize(rgba, (512, 384), interpolation=cv2.INTER_AREA)
+        net = local.net
+        out = net.run(pixels, True, 60, "s10")
+        assert np.isfinite(out).all() and np.all(out[:, 2:4] > out[:, :2])
+        boxes = np.column_stack([out[:, :4], labels, out[:, 4]])
+        boxes[:, :4] *= [im.width / 512, im.height / 384] * 2
+        return boxes[np.argsort(-boxes[:, 5], kind="stable")], net.memory.data_len(
+            net.store
+        )
+
+    boxes, ram = [], []
+    if cfg.cache:
+        cfg.cache.mkdir(exist_ok=True, parents=True)
+    with ThreadPoolExecutor(cfg.jobs) as pool:
+        for i in range(0, len(images), 500):
+            batch = images[i : i + 500]
+            file = (
+                cfg.cache / f"s10-{digest}-coval-{i}-{len(batch)}.npz"
+                if cfg.cache
+                else None
+            )
+            if file and file.is_file():
+                with np.load(file, allow_pickle=False) as data:
+                    pred, memory = data["boxes"], data["ram"]
+            else:
+                pred, memory = zip(*pool.map(one, batch))
+                if file:
+                    temp = file.with_suffix(".partial.npz")
+                    np.savez(temp, boxes=pred, ram=memory)
+                    temp.replace(file)
+            boxes.extend(pred)
+            ram.extend(memory)
+            print("S10", len(boxes), "images", flush=True)
+    return boxes, [[(512, 384)]] * len(images), ram, digest
+
+
 def main(cfg):
     from pycocotools.coco import COCO
     from pycocotools.cocoeval import COCOeval
 
+    if cfg.s10:
+        cfg.wasm = ROOT / "mini/release/s10.wasm"
+        cfg.model = ROOT / "mini/release/s10.c"
+        cfg.shared = True
+        cfg.preset = "fixed"
     if cfg.mask_report and not cfg.wasm:
         raise ValueError("the automatic mask benchmark requires a Wasm detector")
     t = time.monotonic()
     images = dataset("coval")
     assert len(images) == 5000
-    if cfg.wasm:
+    if cfg.s10:
+        labels = VOC_NAMES
+    elif cfg.wasm:
         with cfg.model.open("rb") as stream:
             code = int.from_bytes(stream.read(16)[12:16], "little")
         labels = {1: VOC_NAMES, 80: COCO_NAMES}[code]
@@ -48,7 +112,9 @@ def main(cfg):
         if not cfg.shared or name in shared
     ]
     assert len(wanted) == (20 if cfg.shared else 80)
-    if cfg.wasm:
+    if cfg.s10:
+        raw, dims, ram, digest = compact_predictions(images, cfg)
+    elif cfg.wasm:
         from eval_wasm import infer_wasm
 
         raw, dims, ram, digest = infer_wasm(images, cfg, labels)
@@ -177,6 +243,11 @@ def main(cfg):
                 min_processed_side=min(min(pair) for r in dims for pair in r),
                 max_linear_memory_bytes=max(ram),
             )
+        if cfg.s10:
+            report.update(
+                external_parameter_bytes=0,
+                hash_scope="Wasm alone. The C file is the native source, not a runtime input.",
+            )
         if cfg.save:
             Path(cfg.save).write_text(json.dumps(report, indent=2) + "\n")
         if cfg.mask_report:
@@ -198,6 +269,9 @@ if __name__ == "__main__":
     engine = p.add_mutually_exclusive_group()
     engine.add_argument("--lib", type=Path)
     engine.add_argument("--wasm", type=Path, help="Measure the browser module directly")
+    engine.add_argument(
+        "--s10", action="store_true", help="Measure S10 Wasm on all 20 shared classes"
+    )
     p.add_argument(
         "--preset",
         choices=["fast", "balanced", "detail", "quality"],

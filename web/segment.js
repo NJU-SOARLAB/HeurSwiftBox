@@ -114,9 +114,17 @@ function createMaskEditor(){
       const a=$(id);a.href=remote?url:'data:application/octet-stream;base64,'+url;
       a.download=file;a.textContent=file+' · '+unit(n);
     }
-    $('maskNote').textContent=t('SwiftMask 按框逐个分割。VOC 2007 分割测试集 607 个实例，给定真实框时平均 IoU 为 73.79%，额外给定真实类别为 75.27%。自动模式还受漏检和框偏移影响。','SwiftMask extracts a mask for each box. With true boxes on 607 VOC 2007 test instances, mean IoU was 73.79%, or 75.27% with true labels. Automatic masks depend on the detected boxes.');
+    const [generic,labeled]=maskProgram.promptIoU;
+    $('maskNote').textContent=t(
+      '给定标注框时，SwiftMask 在 VOC 2007 分割测试集的 607 个实例上平均 IoU 为 '+generic+'。额外给定类别时为 '+labeled+'。',
+      'On 607 VOC 2007 test instances, SwiftMask averaged '+generic+' IoU with ground-truth boxes and '+labeled+' with both boxes and labels.');
     if(modelName){
       const a=variants[modelName];
+      const score=$('maskScore');
+      score.hidden=!a.maskAP||engine.scalar||(!a.compact&&state.mode!==3);
+      if(!score.hidden)score.textContent=t(
+        '全自动实例分割，包含漏检和误检。VOC 2007 分割测试集 210 张图，掩码 mAP@50 为 '+a.maskAP[0]+'。COCO val2017 的 20 个共有类别，掩码 AP50 为 '+a.maskAP[1]+'。',
+        'Automatic instance masks include missed objects and false alarms. Mask mAP@50 was '+a.maskAP[0]+' on the 210 VOC 2007 segmentation test images. Mask AP50 was '+a.maskAP[1]+' on the 20 shared classes of COCO val2017.');
       $('maskCodeBytes').textContent='C '+unit(maskProgram.cbytes);
       $('maskEngineBytes').textContent='Wasm '+unit(maskProgram.wbytes);
       $('totalCodeBytes').textContent=t('源码 ','Source ')+unit((a.cbytes||a.source)+maskProgram.cbytes);

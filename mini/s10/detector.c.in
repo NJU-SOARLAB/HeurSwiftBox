@@ -1,0 +1,162 @@
+#include "features.h"
+// Labels repeat in VOC order for three rows of twenty detections.
+// Each output holds left, top, right, bottom and a ranking score.
+#define ZC 320
+#define X0 512
+#define ST 384
+#define BIAS 480
+#define CAL 540
+#define DATA 560
+#ifdef S10_CALIBRATION
+void record(U *i, F *o, void *scratch, F rows[60][14]) {
+    F raw[20][NUM], scale[NUM];
+#else
+void d(U *i, F *o, void *scratch) {
+#endif
+    S *s = scratch;
+    F w[DIM][20], p[DIM], y[20], G[NUM][4], g[20][NUM], Z[20][NUM], A0 = 0, B0 = 0, U, V, u, v, r, z, m;
+    int h = DATA, k = 0, l, j, t, c, n;
+#ifdef S10_PACKED
+    unsigned char *e = (unsigned char *)"@DATA@";
+#else
+    char *e = "@DATA@";
+#endif
+    // Centers, residual scales and proposal coefficients come first.
+    for (t = 0; t < ZC; t++) {
+        c = t / 32;
+        if (!(t % 32))
+            s->C[c] = 0;
+        u = s->dic[c][t % 32] = (e[t] - 80) / 80.f;
+        s->C[c] -= .5f * u * u;
+    }
+    for (t = 32; t--;) {
+        s->sd[t] = (e[t + ZC] - 35) * .25f;
+        s->obj[t] = (e[t + ZC + 32] - 80) / 24.f;
+    }
+    // A single rANS stream of ternary class templates. Renormalize using
+    // radix 92 for printable C, or radix 256 for the binary module.
+    for (t = 0; t < DIM * 20; t++) {
+#ifdef S10_PACKED
+        while (k < LOWER)
+            k = k * 256 + e[h++];
+#else
+        while (k < LOWER)
+            k = k * 92 + e[h++] - 35;
+#endif
+        l = k % TOTAL;
+        k = l < 2 ? k / TOTAL : k / TOTAL * ZEROS + l - 2;
+        j = t % DIM;
+        c = t / DIM;
+        u = e[ST + (j < X0     ? j % 16
+                    : j < BASE ? 16 + j - X0
+                               : 32 + (j - BASE) % 32 + 32 * (j >= BASE + ZC))] -
+            35;
+        w[j][c] = (l < 2 ? l * 2 - 1 : 0) * u * u * (e[BIAS + c] - 35) / 524288;
+    }
+    for (t = 0; t < NLEVEL; t++) {
+        grid(s, i, t);
+        words(s, t);
+        anchors(s, t);
+    }
+    for (n = 0; n < NUM; n++) {
+        B b = s->b[n];
+        describe(s, b, p);
+        for (c = 20; c--;)
+            y[c] = (90 * e[BIAS + 20 + c] + e[BIAS + 40 + c] - 7235) / 4096.f;
+        for (j = DIM; j--;)
+            for (c = 20; c--;)
+                y[c] += p[j] * w[j][c];
+        r = 0;
+        m = -99;
+        v = 0;
+        for (c = 20; c--;) {
+            z = y[c];
+            m = H(m, z);
+            r += A(z);
+            v += z;
+        }
+        F *f = p + X0;
+        // Combine normalized class evidence with location and objectness.
+        u = 1.2f * b.s - .15f * Q(48.f * b.a * b.b) / N(b.n) - .4f * *f - .18f * f[2] + .22f * f[1] +
+            .06f * A((3.f * b.a - 4.f * b.b) / (3 * b.a + 4 * b.b));
+        r /= 20;
+#ifdef S10_CALIBRATION
+        scale[n] = r;
+#endif
+        for (c = 20; c--;) {
+#ifdef S10_CALIBRATION
+            raw[c][n] = y[c];
+#endif
+            g[c][n] = (y[c] + .08f * m + .038f * v) / (.15f + r) + u;
+            Z[c][n] = 1.278f * b.s + .195f * *f + .093f * f[1] - .314f * f[3] + 4.849f * y[c] -
+                      3.197f * r + 1.096f * y[c] / (.15f + r);
+        }
+        F *d = G[n];
+        for (t = 2; t--;) {
+            d[t * 2] = (b.x + (2 * t - 1) * BOD * b.a) * 512.f / N(b.n);
+            d[t * 2 + 1] = (b.y + (2 * t - 1) * BOD * b.b) * 512.f / N(b.n);
+        }
+    }
+    // Select three peaks. Close windows vote with the fourth power of an
+    // inverse score gap. The lower IoU cutoff suppresses duplicate peaks.
+    for (c = 20; c--;)
+        for (j = 0; j < 3; j++) {
+            F *q = g[c], *d = o + 5 * c + 100 * j;
+            for (k = n = 0; ++n < NUM;)
+                if (q[n] > q[k])
+                    k = n;
+            F *b = G[k];
+            z = q[k];
+            U = V = r = 0;
+            for (t = 4; t--;)
+                d[t] = 0;
+            for (n = NUM; n--;) {
+                F *f = G[n];
+                u = H(0, L(b[2], f[2]) - H(*b, *f)) * H(0, L(b[3], f[3]) - H(b[1], f[1]));
+                u /= ((b[2] - *b) * (b[3] - b[1]) + (f[2] - *f) * (f[3] - f[1]) - u);
+                if (u > .38f) {
+                    v = 1 / (1 + 5 * (z - q[n]));
+                    U += v *= v;
+                    V += v *= v;
+                    r++;
+                    for (t = 4; t--;)
+                        d[t] += v * f[t];
+                }
+                if (u > .28f)
+                    q[n] = -1e5f;
+            }
+            if (!j)
+                m = z, A0 += z, B0 += z * z;
+            for (t = 4; t--;)
+                d[t] /= V;
+            // A shared logistic fit scores support, position and window shape.
+#ifdef S10_CALIBRATION
+            F *row = rows[20 * j + c];
+            row[0] = z;
+            row[1] = m;
+            row[4] = 1 / U;
+            row[5] = s->b[k].s;
+            row[6] = A((*b + b[2]) / 512 - 1);
+            row[7] = (b[1] + b[3]) / 384 - 1;
+            row[8] = (b[2] - *b) / 512 + (b[3] - b[1]) / 384;
+            row[9] = raw[c][k];
+            row[10] = scale[k];
+            row[11] = raw[c][k] / (.15f + scale[k]);
+            row[12] = r;
+            row[13] = U / r;
+#endif
+            d[4] = 1.683f * z + .284f * m - 1.042f / U + Z[c][k] + .0007f * r + .274f * U / r;
+        }
+    A0 /= 20;
+#ifdef S10_CALIBRATION
+    for (j = 0; j < 60; j++) {
+        rows[j][2] = A0;
+        rows[j][3] = Q(H(0, B0 / 20 - A0 * A0));
+    }
+#endif
+    B0 = 2.589f * A0 + 4.126f * Q(H(0, B0 / 20 - A0 * A0));
+    for (j = 0; j < 60; j++, o += 5) {
+        u = o[4] - B0 + (e[CAL + j % 20] - 127) * .0625f;
+        o[4] = (1 + u / Q(4 + u * u)) * .5f;
+    }
+}

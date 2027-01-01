@@ -1,5 +1,5 @@
 {
-  "method": "Replayed public-data fitting, reused exact completed feature and template stages, then reran SBX8 export and calibration in separate output directories. Rebuilt the 80-class gate twice. No comparison against other machines.",
+  "method": "Same-host replay. Standard v11 reused extracted features and training splits, reran both margin fits, quantization, tree and calibration stages, edge regression and SBX8 export. S10 used a separate fit directory and regenerated its C source. Pocket, Nano and the 80-class model retain the v10 replay checks.",
   "models": {
     "nano": {
       "files_bytes": 15310,
@@ -36,20 +36,24 @@
       }
     },
     "swiftbox": {
-      "files_bytes": 35822,
-      "release_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
-      "rebuilt_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e",
+      "files_bytes": 33033,
+      "release_sha256": "c4b679eaa5b1f27535c37b10145a3be676e7d1dbed877c012bef99617c869cf7",
+      "rebuilt_sha256": "c4b679eaa5b1f27535c37b10145a3be676e7d1dbed877c012bef99617c869cf7",
       "export_inputs": {
         "vs.npz": "629cf03c3cdf2051733c4af784e1e17f3b6d7412d6a2b85b32a054abd996fa58",
-        "final.npz": "3600575e7838df7a47e61b913dbee332d2df46e9f3e83a783ad427610227b8a2",
-        "final-head.npz": "3a43318277c651b2c5919de6ca4206bee6bcb88511f7588361d7baa410995867",
-        "filter.npz": "21605cf4b27c80210160bffc2e6477f818f3c4c064b5681514404a80b72af081"
+        "final.npz": "43d674d1e35bc72812b2a79c87708ba34892fec255ef9b7c8d46fbc8ba60f4fa",
+        "final-head.npz": "297fc651384d00fcfe31d4cb05e66348eee10520f7b331304daeefa42e896e57",
+        "filter.npz": "21605cf4b27c80210160bffc2e6477f818f3c4c064b5681514404a80b72af081",
+        "pair-base.npz": "5db7ac2fa33259a83f75d2440be67c8fcab86e590c0eca288d9e50df833904cb",
+        "pair-focused.npz": "21fec1ac71fd85e1ba0700850ff973dacc1384dd3c67930e74838cd6f15397f8",
+        "mix.npz": "a8fb7f03670eed9593c9e9e16de7fbe5ff2a1a762f8aa13809bf2b9fa3065836",
+        "adjusted.sbx": "4e9bccf61b5fe0b75500806b7aa5e7f261d4a79250b266564adfdf931eea7d21"
       },
       "native_internal_dev": {
         "split": "dev",
         "images": 2510,
-        "ap07": 0.4255016565392517,
-        "integral_ap": 0.41493299878289863
+        "ap07": 0.43926960095962614,
+        "integral_ap": 0.4313192999039456
       }
     },
     "coco80": {
@@ -73,5 +77,10 @@
   "c100": {
     "release_sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1",
     "rebuilt_sha256": "9afd5bc3788a57fda4f8d84e2d8ddca48a58f247da3ed6049b7081e0fc2b71f1"
+  },
+  "s10": {
+    "release_sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd",
+    "rebuilt_sha256": "f0722c98f57edb3a0f21ca29a6709c624a977150331e36b8b423bc49818720bd",
+    "wasm_sha256": "20d7a63e0eafe1efefd2a933f8cc25ca48692eabbc4671c286cbf53d2f999bad"
   }
 }

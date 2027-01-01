@@ -1,7 +1,7 @@
 {
   "split": "train2017 after the first 60000 JPEGs, image id modulo 20 = 1",
   "metric": "20 common classes, VOC-style matching at IoU > 0.5. Crowd treated as difficult. Not official COCO AP.",
-  "method": "Training and selection exclude these 2899 photos. Native CPU. For the first two rows, replay the same cached native fused candidates through the actual score adjustment. For the last row run the shipped detector. Matched recall uses 1587 true positives, about 13.3% recall. A negative image has no listed annotation from the 20 categories. Thresholds for matched recall are diagnostic, not the website settings.",
+  "method": "Native CPU development diagnostic. The photos are excluded from fitting, but overlap the v11 model selection pool. The first two historical rows replay identical candidates. v10 and released run the full detector. Matched recall fixes 1587 true positives. Empty images have no annotation in the shared categories. Matched thresholds are diagnostic only.",
   "calibration_photos": 5917,
   "with_no_noncrowd_target": 1139,
   "model_comparisons": {
@@ -57,7 +57,7 @@
       },
       "model_sha256": "1490bfef83f2e4bf18c28ce28a3364b8ea5519f3e44b7aec36d5bdb6f4a669a1"
     },
-    "released": {
+    "v10": {
       "images": 2899,
       "objects": 11936,
       "empty_images": 535,
@@ -82,6 +82,32 @@
         "empty_detections": 174
       },
       "model_sha256": "f4dcbdb98391199532854d0e344f6709a57527bda59cc38f959eb7005ee0ad8e"
+    },
+    "released": {
+      "images": 2899,
+      "objects": 11936,
+      "empty_images": 535,
+      "map07": 0.2020734793256605,
+      "integral_ap": 0.17680256895814198,
+      "fixed": {
+        "threshold": 0.4,
+        "precision": 0.5665562913907285,
+        "recall": 0.14334785522788204,
+        "tp": 1711,
+        "fp": 1309,
+        "empty_with_detection": 202,
+        "empty_detections": 235
+      },
+      "matched_recall": {
+        "threshold": 0.4469825029373169,
+        "precision": 0.5886498516320475,
+        "recall": 0.13295911528150134,
+        "tp": 1587,
+        "fp": 1109,
+        "empty_with_detection": 175,
+        "empty_detections": 196
+      },
+      "model_sha256": "c4b679eaa5b1f27535c37b10145a3be676e7d1dbed877c012bef99617c869cf7"
     }
   }
 }
