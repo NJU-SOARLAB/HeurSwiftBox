@@ -8,6 +8,8 @@ SwiftMask extracts an instance mask from a rectangle in an RGBA image. Run it on
 
 ## Try it
 
+[Open the phone demo](https://www.soar-lab.org/swiftbox/?task=segment), select a detected object or draw a rectangle and export the PNG with transparency. The page can also save each mask as a binary PNG or a row-major run-length array in JSON.
+
 From the repository root on Linux, install NumPy and OpenCV, then build the native libraries. Each example writes an overlay, a full-resolution binary PNG, a cropped transparent PNG per instance and an index in JSON. Use a different empty output directory on each run.
 
 ```sh
@@ -60,6 +62,17 @@ python tools/eval_masks.py --year 2012 --split val
 python tools/eval_masks.py --year 2012 --split val --generic
 python tools/eval_masks.py
 python tools/eval_masks.py --generic
+```
+
+To include false detections and missed objects, feed frozen detector outputs to the two automatic benchmarks. The COCO run uses the 20 shared classes and all 5,000 images. It compares each mask with a filled rectangle at the identical detection rank and uses the official `segm` metric with COCO's column-major RLE. Empty masks retain their scores. This benchmark requires the COCO validation images, annotations, Wasmtime and pycocotools.
+
+```sh
+mkdir -p work
+python tools/eval_wasm.py --split test --preset quality --save work/max
+python tools/eval_masks.py --predictions work/max.npz --save work/voc-masks.json
+python tools/eval_coco.py --shared --wasm build/swiftbox.wasm --model models/swiftbox.sbx \
+    --preset quality --threshold .40 --cache work/cache --mask-report work/coco-masks.json
+python tests/masks_coco.py
 ```
 
 ## 中文

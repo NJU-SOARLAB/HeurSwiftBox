@@ -24,6 +24,8 @@ def main(cfg):
     from pycocotools.coco import COCO
     from pycocotools.cocoeval import COCOeval
 
+    if cfg.mask_report and not cfg.wasm:
+        raise ValueError("the automatic mask benchmark requires a Wasm detector")
     t = time.monotonic()
     images = dataset("coval")
     assert len(images) == 5000
@@ -112,7 +114,7 @@ def main(cfg):
         recall=tp / max(1, gt_count),
     )
     print("operating point", point)
-    if cfg.save:
+    if cfg.save or cfg.mask_report:
         report = dict(
             model=cfg.model.name,
             split="val2017",
@@ -175,7 +177,14 @@ def main(cfg):
                 min_processed_side=min(min(pair) for r in dims for pair in r),
                 max_linear_memory_bytes=max(ram),
             )
-        Path(cfg.save).write_text(json.dumps(report, indent=2) + "\n")
+        if cfg.save:
+            Path(cfg.save).write_text(json.dumps(report, indent=2) + "\n")
+        if cfg.mask_report:
+            from coco_masks import compare
+
+            compare(
+                gt, images, raw, category_ids, wanted, report, cfg.mask_report, cfg.jobs
+            )
 
 
 if __name__ == "__main__":
@@ -200,6 +209,11 @@ if __name__ == "__main__":
         "--cache", type=Path, help="Optional folder for completed 500-image blocks"
     )
     p.add_argument("--save", type=Path)
+    p.add_argument(
+        "--mask-report",
+        type=Path,
+        help="Also measure SwiftMask and filled boxes using COCOeval segm",
+    )
     p.set_defaults(
         profile=False, size=None, candidates=None, nms=None, density=None, split="coval"
     )
