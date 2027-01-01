@@ -1,7 +1,7 @@
 {
   "url": "https://www.soar-lab.org/swiftbox/",
-  "site_commit": "4ef0674cd4a7ca1105d419d484837fdb72928d78",
-  "pages_commit": "166f7d61e81ad46272dff9e4fcd9f348ea890002",
+  "site_commit": "dde80a5899f93d1b61958d5674f91b120bc46e7c",
+  "pages_commit": "0fb60be3ca64c2f5dc76d7819c5a5576af6dd659",
   "scope": "Actual Jekyll output, before transport compression, excluding request headers. Inputs and runtime memory measured separately.",
   "initial_simd_files": [
     "index.html",
@@ -11,7 +11,7 @@
     "swiftbox.wasm",
     "swiftbox.sbx"
   ],
-  "initial_simd_bytes": 230338,
+  "initial_simd_bytes": 230453,
   "assets": {
     "SwiftBox-Core.zip": {
       "bytes": 47945,
@@ -130,8 +130,8 @@
       "sha256": "3988c201dadf8e61c162231eb45c9c98178a90580e44d5fca30f6929c81ec83a"
     },
     "index.html": {
-      "bytes": 13813,
-      "sha256": "c188f31ef175532fe44f3452e9bb6c411e027ff986abd39d921a715bca477b5f"
+      "bytes": 13948,
+      "sha256": "32eb8c4b993f5302dfa88525eff77304bf643e24db956f93ccf38a55c47048b7"
     },
     "lite.c": {
       "bytes": 3450,
@@ -250,8 +250,8 @@
       "sha256": "1c56e3b42173ac03e854a5b33f95cab24838a007f97df926f0a5d3e89dceef9c"
     },
     "theme.css": {
-      "bytes": 19600,
-      "sha256": "4969dcf0b24973bc63d59263aeceb412baf8263bf5c7d7c80fd025d021cbc5d1"
+      "bytes": 19580,
+      "sha256": "91422797f5cedcf9a56d528f96be79ef0d7af54f85d260f93a4e13dd64920aca"
     },
     "trit.c": {
       "bytes": 2559,

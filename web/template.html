@@ -17,10 +17,16 @@ __HEAD__
 <a href="https://github.com/NJU-SOARLAB/HeurSwiftBox" class="repo" target="_blank" rel="noreferrer">GitHub ↗</a>
 <button id="language" aria-label="Switch language / 切换语言">EN</button>
 </div>
-<div class="actions">
 <span class="status" id="status" role="status">载入中</span>
+<div class="actions">
 <button id="cam"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3z"/></svg><span>打开相机</span></button>
 <label class="choose primary"><svg class="icon" viewBox="0 0 24 24"><path d="M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M12 4v11m-5-6 5-5 5 5"/></svg><span data-en="Photo or video">选图片或视频</span><input id="file" type="file" accept="image/*,video/*"></label>
+<a id="benchLink" href="https://www.soar-lab.org/swiftbox/benchmarks/" target="_blank" rel="noopener noreferrer">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V8"/></svg>
+<span data-en="Benchmark">Benchmark 评测</span>
+<small><span data-en="32 test groups">32 组实测</span><span data-en=" · 10 neural models"> · 10 款神经网络</span></small>
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+</a>
 </div></header>
 <section id="footprint" hidden>
 <div class="bytes"><small id="sizeLabel"></small><strong id="modelSize"></strong></div>
@@ -37,10 +43,6 @@ __HEAD__
 <div id="compareRows"></div>
 <p data-en="Choose a row to try it. Both sizes include all parameters. Duo also includes masks. Box accuracy uses native C or C++ on all 4,952 VOC 2007 test images with 11-point AP. Multi-mode detectors use Max. The 80-class detector is evaluated separately on COCO.">点选一行即可试用。两种大小都含全部参数，Duo 还含分割。框精度按 C 或 C++ 原生版在 VOC 2007 测试集全部 4,952 张图上的 11 点法计算，多档模型取高精度档。80 类版使用 COCO 单独评测。</p>
 </details>
-<a id="benchLink" href="https://www.soar-lab.org/swiftbox/benchmarks/" target="_blank" rel="noopener noreferrer">
-<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-4m5 4V5m5 10V8"/></svg>
-<span data-en="32 test groups">32 组实测</span><span data-en="vs. 10 tiny neural models">与 10 款微型神经网络对比</span><b aria-hidden="true">↗</b>
-</a>
 </section>
 <p id="error" hidden class="notice" role="alert"><span id="message"></span><label id="cameraFallback" hidden><span data-en="Take a photo">直接拍张照</span><input id="capture" type="file" accept="image/*" capture="environment"></label></p>
 <div class="layout">

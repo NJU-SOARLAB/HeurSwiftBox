@@ -85,8 +85,8 @@ VOC 使用 11 点 AP50。COCO 使用 5,000 张验证图上 20 个共同类别的
 
 - S10 的 C 字符串解码后为 4,462 B，Wasm 内部二进制表是 3,653 B。这些参数都计入相应文件的大小。两款 512×384 检测器共用 1,548,375 个拟合窗口。Duo 的非零三值系数更少，其[纯检测 C 文件](../mini/release/duo.c)为 7,953 B，Wasm 为 8,306 B。Duo 一体版对检测与分割共用的代码重新压缩。1 kB 按 1,000 B 计，1 KiB 按 1,024 B 计。
 - 标准版 [C++17 源码](../portable/swiftbox.cpp)为 26,884 B，加 [SBX8 参数](../models/swiftbox.sbx)合计 59,917 B。两个文件的 [ZIP](https://www.soar-lab.org/swiftbox/SwiftBox-Core.zip) 为 47,945 B。浏览器使用 SIMD 版，缺少 SIMD 支持时，标量 38,501 B 加同一参数共 71,534 B。
-- 网站按需下载程序。默认桌面或手机浏览器在支持 SIMD 时首次打开标准版，页面、界面脚本、样式、示例照片、程序和模型六项共 230,338 B，不含 HTTP 压缩、缓存和请求头。[网站部署清单](../reports/deployment.json)记录实际发布文件的长度及 SHA-256。
-- [极简 S10 相机](../tiny/s10.html)连同界面和内嵌程序为 16,419 B，[Duo 相机](../tiny/duo.html)含分割为 16,996 B。二者内嵌兼容版 Wasm，大小分别为 9,743 B 和 9,684 B。[C100](../tiny/c100.html) 为 3,873 B，[Pin](../tiny/pin.html) 为 3,921 B，[Seed](../tiny/seed.html) 为 4,124 B，[Weave](../tiny/weave.html) 为 11,025 B。含检测器、分割器、源码和示例照片的[离线主页面](../SwiftBox.html)共 773,136 B。
+- 网站按需下载程序。默认桌面或手机浏览器在支持 SIMD 时首次打开标准版，页面、界面脚本、样式、示例照片、程序和模型六项共 230,453 B，不含 HTTP 压缩、缓存和请求头。[网站部署清单](../reports/deployment.json)记录实际发布文件的长度及 SHA-256。
+- [极简 S10 相机](../tiny/s10.html)连同界面和内嵌程序为 16,419 B，[Duo 相机](../tiny/duo.html)含分割为 16,996 B。二者内嵌兼容版 Wasm，大小分别为 9,743 B 和 9,684 B。[C100](../tiny/c100.html) 为 3,873 B，[Pin](../tiny/pin.html) 为 3,921 B，[Seed](../tiny/seed.html) 为 4,124 B，[Weave](../tiny/weave.html) 为 11,025 B。含检测器、分割器、源码和示例照片的[离线主页面](../SwiftBox.html)共 773,239 B。
 - [Pin 的汇编源码](../mini/pin/detector.S)为 1,067 B，x86-64 代码段含参数恰好 100 B。它需要 BMI2 指令和宿主程序。网页运行 319 B Wasm。
 - 以上字节是文件长度。图像解码、操作系统、编译器、标准库、工作内存和训练过程单独考虑。除整页一项外，界面也另计。
 

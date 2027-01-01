@@ -6,8 +6,9 @@ import json
 import shutil
 from hashlib import sha256
 from pathlib import Path
-from zipfile import ZipFile
 from urllib.parse import urljoin, urlsplit
+from zipfile import ZipFile
+
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,7 @@ def files(root, draft):
     assert len(classes) == sum(d["scope"] for d in data["rows"])
     keys = ("model", "task", "split", "view")
     packed_classes = iter(classes)
-    assert len(set(tuple(row[k] for k in keys) for row in rows)) == len(rows)
+    assert len({tuple(row[k] for k in keys) for row in rows}) == len(rows)
     for csv_row, raw in zip(rows, data["rows"], strict=True):
         assert csv_row["dataset_name"] == data["dataset_names"][raw["split"]]
         assert (
@@ -463,6 +464,17 @@ def downloads(browser, root, origin):
 
 def camera_link(browser, origin, draft):
     """Open the adjacent real build, checking both the request path and model selection."""
+    # The report must be discoverable even when the detector cannot start.
+    static = browser.new_page(
+        java_script_enabled=False, viewport={"width": 320, "height": 640}
+    )
+    static.goto(urljoin(origin, "../"))
+    link = static.locator("header").get_by_role("link", name="Benchmark")
+    assert link.is_visible() and not static.locator("#footprint").is_visible()
+    assert static.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    assert link.get_attribute("href") == "https://www.soar-lab.org/swiftbox/benchmarks/"
+    static.close()
+
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="zh-CN")
     page = ctx.new_page()
     fetched = []
@@ -522,7 +534,7 @@ def main():
         browser = getattr(pw, args.engine).launch(
             headless=True,
             **(
-                dict(executable_path=executable, args=["--disable-gpu"])
+                {"executable_path": executable, "args": ["--disable-gpu"]}
                 if args.engine == "chromium"
                 else {}
             ),

@@ -1,13 +1,14 @@
 """Exercise the self-contained offline file in an isolated headless Chrome profile."""
 
 import base64
+import shutil
 import subprocess
 import sys
-import time
-import shutil
-from playwright.sync_api import sync_playwright
 import tempfile
+import time
 from pathlib import Path
+
+from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 browser = next(
@@ -214,11 +215,37 @@ with tempfile.TemporaryDirectory() as d:
             raise ValueError(msg)
         print(msg)
         page.locator("#web-test").evaluate("el=>el.remove()")
-        for width in [320, 360, 375, 390, 430, 600, 720, 721, 768, 980, 1350]:
-            page.set_viewport_size(dict(width=width, height=860))
+        benchmark = page.get_by_role("link", name="Benchmark")
+        assert "评测" in benchmark.inner_text()
+        for width in [
+            320,
+            360,
+            375,
+            380,
+            390,
+            430,
+            600,
+            601,
+            720,
+            721,
+            768,
+            980,
+            1080,
+            1081,
+            1350,
+        ]:
+            page.set_viewport_size({"width": width, "height": 860})
             assert page.evaluate(
                 "document.documentElement.scrollWidth<=innerWidth+1"
             ), width
+            assert benchmark.evaluate("""el => {
+                const link = el.getBoundingClientRect();
+                const header = el.closest('header').getBoundingClientRect();
+                const card = document.getElementById('footprint').getBoundingClientRect();
+                return link.height>=44 && link.top>=0 && link.bottom<=card.top
+                    && el.scrollWidth<=el.clientWidth+1
+                    && (innerWidth>600 || link.width>=header.width-1);
+            }"""), width
             assert page.evaluate("""() => {
                 const top = Array.from(document.querySelectorAll('#footprint .bytes'));
                 const r = top.map(x=>x.getBoundingClientRect());
@@ -226,7 +253,7 @@ with tempfile.TemporaryDirectory() as d:
                     && r.every((b,i)=>!i||b.left>=r[i-1].right)
                     && r.every(b=>Math.abs(b.top+b.bottom-r[0].top-r[0].bottom)<2);
             }"""), width
-        page.set_viewport_size(dict(width=320, height=730))
+        page.set_viewport_size({"width": 320, "height": 730})
         page.locator("#compareTitle").click()
         rows = page.locator("#compareRows button")
         assert rows.count() == 16
@@ -262,6 +289,10 @@ with tempfile.TemporaryDirectory() as d:
         wait_for("modelName==='swiftbox'&&state.ready")
         page.locator("#language").click()
         assert page.locator("html").get_attribute("lang") == "en"
+        assert (
+            "32 test groups" in benchmark.inner_text()
+            and "评测" not in benchmark.inner_text()
+        )
         assert page.evaluate("names[1]") == "bicycle"
         page.locator("#cam").click()
         wait_for("state.kind==='camera'&&state.stream!==null&&state.ready")
